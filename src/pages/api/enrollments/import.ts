@@ -1,0 +1,198 @@
+import type { APIRoute } from 'astro';
+import { eq, and } from 'drizzle-orm';
+import { createDb } from '../../../db/client';
+import { students, enrollments } from '../../../db/schema';
+import { parseTSV, type ImportRow, type RowError } from '../../../lib/tsv';
+import { checkClassroomActive } from '../../../lib/guards';
+
+export const POST: APIRoute = async ({ locals, request }) => {
+  const db = createDb(locals.runtime.env.TMS_DB);
+
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: 'Invalid JSON body', code: 'INVALID_JSON' }, { status: 422 });
+  }
+
+  const classroomId = Number(body?.classroom_id);
+  if (!Number.isInteger(classroomId) || classroomId <= 0) {
+    return Response.json(
+      { error: 'classroom_id must be a positive integer', code: 'INVALID_CLASSROOM_ID' },
+      { status: 422 },
+    );
+  }
+
+  // Active semester guard
+  const guard = await checkClassroomActive(db, classroomId);
+  if (guard.notFound) {
+    return Response.json(
+      { error: 'Classroom not found', code: 'NOT_FOUND' },
+      { status: 404 },
+    );
+  }
+  if (guard.archived) {
+    return Response.json(
+      { error: 'Cannot modify archived semester', code: 'SEMESTER_ARCHIVED' },
+      { status: 403 },
+    );
+  }
+
+  let validRows: ImportRow[] = [];
+  const errors: RowError[] = [];
+
+  if (typeof body?.tsv === 'string') {
+    const parsed = parseTSV(body.tsv);
+    validRows = parsed.valid;
+    errors.push(...parsed.errors);
+  } else if (Array.isArray(body?.rows)) {
+    const rawRows = body.rows;
+    if (rawRows.length > 100) {
+      return Response.json(
+        { error: 'maximum of 100 data rows per import', code: 'MAX_ROWS_EXCEEDED' },
+        { status: 422 },
+      );
+    }
+
+    const seenNIS = new Set<string>();
+    for (let i = 0; i < rawRows.length; i++) {
+      const row = rawRows[i];
+      const line = i + 1;
+
+      const no = Number(row?.no);
+      const nis = String(row?.nis ?? '').trim();
+      const name = String(row?.name ?? '').trim();
+
+      if (!Number.isInteger(no) || no <= 0) {
+        errors.push({ line, reason: 'No must be a positive integer' });
+        continue;
+      }
+      if (!nis || nis.length > 20) {
+        errors.push({ line, reason: 'NIS must be 1–20 characters' });
+        continue;
+      }
+      if (!name || name.length > 100) {
+        errors.push({ line, reason: 'Name must be 1–100 characters' });
+        continue;
+      }
+
+      if (seenNIS.has(nis)) {
+        errors.push({ line, reason: `duplicate NIS: ${nis}` });
+        continue;
+      }
+      seenNIS.add(nis);
+
+      validRows.push({ no, nis, name });
+    }
+  } else {
+    return Response.json(
+      { error: 'either rows array or tsv string is required', code: 'INVALID_PAYLOAD' },
+      { status: 422 },
+    );
+  }
+
+  let created = 0;
+  let updated = 0;
+  let skipped = errors.length;
+
+  for (let i = 0; i < validRows.length; i++) {
+    const row = validRows[i];
+    try {
+      // 1. Match or upsert student
+      const [existingStudent] = await db
+        .select()
+        .from(students)
+        .where(eq(students.nis, row.nis))
+        .limit(1);
+
+      let studentId: number;
+      if (existingStudent) {
+        studentId = existingStudent.id;
+        if (existingStudent.name !== row.name) {
+          await db
+            .update(students)
+            .set({ name: row.name })
+            .where(eq(students.id, studentId));
+        }
+      } else {
+        const [newStudent] = await db
+          .insert(students)
+          .values({ nis: row.nis, name: row.name })
+          .returning();
+        studentId = newStudent.id;
+      }
+
+      // 2. Check enrollment in this classroom
+      const [existingEnrollment] = await db
+        .select()
+        .from(enrollments)
+        .where(
+          and(
+            eq(enrollments.classroom_id, classroomId),
+            eq(enrollments.student_id, studentId),
+          ),
+        )
+        .limit(1);
+
+      // Check if attendance_number is taken by someone else
+      const [attendanceTaken] = await db
+        .select()
+        .from(enrollments)
+        .where(
+          and(
+            eq(enrollments.classroom_id, classroomId),
+            eq(enrollments.attendance_number, row.no),
+          ),
+        )
+        .limit(1);
+
+      if (existingEnrollment) {
+        if (attendanceTaken && attendanceTaken.id !== existingEnrollment.id) {
+          skipped++;
+          errors.push({
+            line: i + 1,
+            reason: `attendance number ${row.no} already taken in classroom`,
+          });
+          continue;
+        }
+
+        if (existingEnrollment.attendance_number !== row.no) {
+          await db
+            .update(enrollments)
+            .set({ attendance_number: row.no })
+            .where(eq(enrollments.id, existingEnrollment.id));
+        }
+        updated++;
+      } else {
+        if (attendanceTaken) {
+          skipped++;
+          errors.push({
+            line: i + 1,
+            reason: `attendance number ${row.no} already taken in classroom`,
+          });
+          continue;
+        }
+
+        await db.insert(enrollments).values({
+          classroom_id: classroomId,
+          student_id: studentId,
+          attendance_number: row.no,
+        });
+        created++;
+      }
+    } catch (e: any) {
+      skipped++;
+      errors.push({
+        line: i + 1,
+        reason: `DB error: ${e?.message ?? 'unknown'}`,
+      });
+    }
+  }
+
+  return Response.json({
+    created,
+    updated,
+    skipped,
+    errors,
+  });
+};

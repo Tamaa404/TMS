@@ -1,0 +1,165 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  isArchived?: boolean;
+  isPublic?: boolean;
+  activeContext?: {
+    academicYear?: string;
+    semester?: string;
+  };
+}
+
+const {
+  title,
+  description = 'Personal Teacher Management System - spreadsheet grade ledger with automated remedial engine',
+  isArchived = false,
+  isPublic = false,
+  activeContext,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Teacher Management System</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      code, pre, .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      /* Prominent, clean custom scrollbars for table & ledger */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 12px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 6px;
+        border: 2px solid #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">
+    {/* Persistent Archived Semester Banner per Requirement 10.3 */}
+    {isArchived && (
+      <div id="archived-banner" class="bg-amber-500 text-amber-950 font-semibold px-4 py-2.5 text-center text-sm shadow-sm flex items-center justify-center gap-2 sticky top-0 z-50">
+        <span class="text-base">🔒</span>
+        <span>ARCHIVED SEMESTER (READ-ONLY) — Grade entries and student records cannot be modified in past terms.</span>
+      </div>
+    )}
+
+    {/* Navigation Bar */}
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 backdrop-blur-md bg-white/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3 sm:space-x-4">
+          <div class="flex items-center space-x-2.5 text-indigo-600 font-bold text-lg">
+            <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+              T
+            </span>
+            <span class="text-slate-900 tracking-tight font-extrabold">TeacherMS</span>
+          </div>
+
+          {isPublic ? (
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              Student View • Read-Only
+            </span>
+          ) : (
+            <nav class="hidden md:flex space-x-1 ml-4">
+              <a
+                href="/"
+                class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition"
+              >
+                Dashboard
+              </a>
+              <a
+                href="/academic-years"
+                class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition"
+              >
+                Academic Years
+              </a>
+            </nav>
+          )}
+        </div>
+
+        {/* Right side: Active Working Context Indicator & User Session (Teacher Only) */}
+        {!isPublic && (
+          <div class="flex items-center space-x-3">
+            {activeContext?.academicYear && activeContext?.semester ? (
+              <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold text-emerald-800">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Active: {activeContext.academicYear} • {activeContext.semester}</span>
+              </div>
+            ) : (
+              <div class="flex items-center space-x-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600">
+                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span>No Active Term</span>
+              </div>
+            )}
+
+            {Astro.locals.user && (
+              <div class="flex items-center space-x-2 pl-2 border-l border-slate-200">
+                <span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
+                  👤 {Astro.locals.user.username}
+                </span>
+                <button
+                  id="logout-btn"
+                  type="button"
+                  class="text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-md transition border border-transparent hover:border-rose-200"
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {!isPublic && (
+      <script>
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', async () => {
+            try {
+              await fetch('/api/auth/logout', { method: 'POST' });
+            } finally {
+              window.location.href = '/login';
+            }
+          });
+        }
+      </script>
+    )}
+
+    {/* Main Content Area */}
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <slot />
+    </main>
+
+    {/* Footer */}
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+        Personal Teacher Management System • Edge Runtime Cloudflare Pages & D1
+      </div>
+    </footer>
+  </body>
+</html>

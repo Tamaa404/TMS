@@ -1,0 +1,212 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import { academicYears, semesters } from '../../db/schema';
+import { eq, asc } from 'drizzle-orm';
+
+const yearId = Number(Astro.params.id);
+if (!yearId || isNaN(yearId)) {
+  return Astro.redirect('/academic-years');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+const [year] = await db.select().from(academicYears).where(eq(academicYears.id, yearId)).limit(1);
+
+if (!year) {
+  return Astro.redirect('/academic-years');
+}
+
+const yearSemesters = await db
+  .select()
+  .from(semesters)
+  .where(eq(semesters.academic_year_id, yearId))
+  .orderBy(asc(semesters.term_number));
+---
+
+<Layout title={`Academic Year ${year.name}`}>
+  <div class="space-y-6 max-w-4xl mx-auto">
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+      <a href="/academic-years" class="hover:underline">Academic Years</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">{year.name}</span>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+          Academic Year: {year.name}
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Status: {year.is_active ? <span class="text-emerald-600 font-semibold">Active</span> : <span class="text-slate-500">Inactive</span>}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onclick="document.getElementById('create-semester-modal').showModal()"
+        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition"
+      >
+        + Add Semester
+      </button>
+    </div>
+
+    {/* Semester List */}
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      {yearSemesters.length === 0 ? (
+        <div class="p-8 text-center text-slate-500">
+          No semesters configured for this academic year yet. Click "+ Add Semester" (Ganjil / Genap).
+        </div>
+      ) : (
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+            <tr>
+              <th class="py-3 px-4">Semester</th>
+              <th class="py-3 px-4">Term</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {yearSemesters.map((sem) => (
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="py-3 px-4 font-bold text-slate-900">
+                  <a href={`/semesters/${sem.id}`} class="hover:text-indigo-600">
+                    Semester {sem.name}
+                  </a>
+                </td>
+                <td class="py-3 px-4 text-slate-600">Term {sem.term_number}</td>
+                <td class="py-3 px-4">
+                  {sem.is_active ? (
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                      ● Active Term
+                    </span>
+                  ) : (
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                      Archived / Inactive
+                    </span>
+                  )}
+                </td>
+                <td class="py-3 px-4 text-right space-x-2">
+                  <a
+                    href={`/semesters/${sem.id}`}
+                    class="px-3 py-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+                  >
+                    View Classrooms →
+                  </a>
+                  {!sem.is_active && (
+                    <button
+                      type="button"
+                      data-sem-id={sem.id}
+                      class="activate-sem-btn px-3 py-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-semibold rounded-md transition shadow-xs"
+                    >
+                      Set Active
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+
+    {/* Create Semester Modal */}
+    <dialog id="create-semester-modal" data-year-id={yearId} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full">
+      <form method="dialog" class="space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h3 class="text-base font-bold text-slate-900">Add Semester</h3>
+          <button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Semester Name *</label>
+          <select id="new-sem-name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Ganjil">Ganjil (Odd / First Term)</option>
+            <option value="Genap">Genap (Even / Second Term)</option>
+          </select>
+        </div>
+
+        <div id="sem-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="document.getElementById('create-semester-modal').close()"
+            class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="submit-create-sem-btn"
+            class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm"
+          >
+            Add Semester
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+
+  <script>
+    // Handle Semester Activation
+    document.querySelectorAll('.activate-sem-btn').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        const id = (e.currentTarget as HTMLElement).dataset.semId;
+        if (!id) return;
+        try {
+          const res = await fetch(`/api/semesters/${id}/activate`, { method: 'PATCH' });
+          if (!res.ok) throw new Error('Activation failed');
+          window.location.reload();
+        } catch (err: any) {
+          alert(err.message);
+        }
+      });
+    });
+
+    // Handle Create Semester
+    const modal = document.getElementById('create-semester-modal') as HTMLDialogElement | null;
+    const submitBtn = document.getElementById('submit-create-sem-btn') as HTMLButtonElement | null;
+    const errDiv = document.getElementById('sem-error');
+
+    submitBtn?.addEventListener('click', async () => {
+      const yearId = Number(modal?.dataset?.yearId);
+      const name = (document.getElementById('new-sem-name') as HTMLSelectElement)?.value;
+      const term_number = name === 'Ganjil' ? 1 : 2;
+
+      if (!yearId || isNaN(yearId)) {
+        if (errDiv) {
+          errDiv.textContent = 'Invalid Academic Year ID';
+          errDiv.classList.remove('hidden');
+        }
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Adding...';
+
+      try {
+        const res = await fetch('/api/semesters', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            academic_year_id: yearId,
+            name,
+            term_number,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to create semester');
+        window.location.reload();
+      } catch (err: any) {
+        if (errDiv) {
+          errDiv.textContent = err.message;
+          errDiv.classList.remove('hidden');
+        }
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Add Semester';
+      }
+    });
+  </script>
+</Layout>

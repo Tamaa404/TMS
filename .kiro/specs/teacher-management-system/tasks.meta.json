@@ -1,0 +1,1106 @@
+{
+  "pbtResults": {
+    "5.8 Write property-based test for assessment order index auto-assignment": {
+      "status": "passed",
+      "lastRunTimestamp": 1791393189000
+    },
+    "5.2 Write property-based test for remedial score derivation": {
+      "status": "passed",
+      "lastRunTimestamp": 1791412304296
+    },
+    "5.3 Write property-based test for remedial final score computation": {
+      "status": "passed",
+      "lastRunTimestamp": 1791412304296
+    },
+    "5.5 Write property-based test for TSV serialization round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1791412304296
+    },
+    "9.10 Write property-based test for TSV duplicate NIS first-occurrence-wins": {
+      "status": "passed",
+      "lastRunTimestamp": 1791412304296
+    },
+    "10.6 Write property-based test for assessment reorder produces distinct contiguous indices": {
+      "status": "passed",
+      "lastRunTimestamp": 1791412509117
+    },
+    "16.6 Write property-based test for classroom creation round-trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1791413500559
+    }
+  },
+  "executionHistory": {
+    "1.1 Initialise Astro project with SSR output and Cloudflare adapter": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389020277
+      },
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389033140
+      },
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389150838
+      },
+      {
+        "executionId": "5a535e59-3084-43c3-99aa-7e9569789857",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791389328914
+      },
+      {
+        "executionId": "5a535e59-3084-43c3-99aa-7e9569789857",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791389337443
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390300739
+      }
+    ],
+    "1.2 Install and configure Drizzle ORM and tooling": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389020546
+      },
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389036720
+      },
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389154196
+      },
+      {
+        "executionId": "5a535e59-3084-43c3-99aa-7e9569789857",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791389329218
+      },
+      {
+        "executionId": "5a535e59-3084-43c3-99aa-7e9569789857",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791389341040
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390301180
+      }
+    ],
+    "1.3 Install and configure testing frameworks": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389020751
+      },
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389040048
+      },
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389157640
+      }
+    ],
+    "2.1 Write Drizzle schema (`src/db/schema.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389020879
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390310368
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390431896
+      }
+    ],
+    "2.2 Create Drizzle DB client factory (`src/db/client.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389020983
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390435710
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390667502
+      }
+    ],
+    "2.3 Generate and verify initial migration": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021067
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390439508
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390668059
+      }
+    ],
+    "3.1 Implement JWT validation utility (`src/lib/auth.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021158
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390671986
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392394984
+      }
+    ],
+    "3.3 Implement Astro middleware (`src/middleware.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021234
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392402648
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392571868
+      }
+    ],
+    "4. Checkpoint — schema, client, and auth baseline": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021329
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392593996
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392644089
+      }
+    ],
+    "5.1 Implement remedial engine (`src/lib/remedial.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021466
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390676181
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392395362
+      }
+    ],
+    "5.4 Implement TSV parser and serializer (`src/lib/tsv.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021540
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390679544
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392395972
+      }
+    ],
+    "5.7 Implement assessment order-index helper (`src/lib/assessments.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021616
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390683028
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392396118
+      }
+    ],
+    "6. Checkpoint — business logic libraries": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021691
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660060
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392678226
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393007207
+      }
+    ],
+    "7.1 Implement `GET /api/academic-years` and `POST /api/academic-years` (`src/pages/api/academic-years/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021787
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660168
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393219591
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393955285
+      }
+    ],
+    "7.2 Implement `PATCH /api/academic-years/[id]/activate` (`src/pages/api/academic-years/[id]/activate.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021862
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660272
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393223522
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393955860
+      }
+    ],
+    "8.1 Implement `GET /api/semesters` and `POST /api/semesters` (`src/pages/api/semesters/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389021948
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660367
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393228573
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393956292
+      }
+    ],
+    "8.2 Implement `PATCH /api/semesters/[id]/activate`": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022029
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660491
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393233303
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393956745
+      }
+    ],
+    "9.1 Implement `GET /api/classrooms` and `POST /api/classrooms` (`src/pages/api/classrooms/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022147
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660572
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393237204
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393957069
+      }
+    ],
+    "9.2 Implement `GET /api/students` and `POST /api/students` (`src/pages/api/students/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022284
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660647
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393961380
+      }
+    ],
+    "9.3 Implement `GET /api/enrollments` and `POST /api/enrollments` (`src/pages/api/enrollments/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022370
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660727
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393966305
+      }
+    ],
+    "9.4 Implement `DELETE /api/enrollments/[id]` (`src/pages/api/enrollments/[id].ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022459
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660802
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393972173
+      }
+    ],
+    "9.5 Implement `POST /api/enrollments/import` (`src/pages/api/enrollments/import.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022564
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660875
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393977328
+      }
+    ],
+    "10.1 Implement `GET /api/assessment-categories`, `POST /api/assessment-categories`, `PUT /api/assessment-categories/[id]` (`src/pages/api/assessment-categories/`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022650
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392660953
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393981948
+      }
+    ],
+    "10.2 Implement `GET /api/assessments`, `POST /api/assessments`, `PUT /api/assessments/[id]`, `DELETE /api/assessments/[id]` (`src/pages/api/assessments/`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022733
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661026
+      }
+    ],
+    "10.3 Implement `PATCH /api/assessments/[id]/reorder` (`src/pages/api/assessments/[id]/reorder.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022831
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661103
+      }
+    ],
+    "11.1 Implement `POST /api/scores` (`src/pages/api/scores/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389022911
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661175
+      }
+    ],
+    "11.2 Implement `GET /api/scores` (`src/pages/api/scores/index.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023005
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661251
+      }
+    ],
+    "11.3 Implement `PATCH /api/scores/[id]/remedial` (`src/pages/api/scores/[id]/remedial.ts`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023099
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661330
+      }
+    ],
+    "12. Checkpoint — all API routes complete": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023198
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661457
+      },
+      {
+        "executionId": "antigravity-p74sm3t",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412607688
+      }
+    ],
+    "13.1 Implement Dashboard (`src/pages/index.astro`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023292
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661532
+      }
+    ],
+    "13.2 Implement Academic Year list and detail pages (`src/pages/academic-years/index.astro`, `[id].astro`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023438
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661605
+      }
+    ],
+    "13.3 Implement Semester detail page (`src/pages/semesters/[id].astro`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023526
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661681
+      }
+    ],
+    "13.4 Implement Classroom detail page (`src/pages/classrooms/[id].astro`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023610
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661759
+      }
+    ],
+    "13.5 Implement Classroom roster import page (`src/pages/classrooms/[id]/roster.astro`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023692
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661831
+      }
+    ],
+    "14.1 Implement `ScoreCell.tsx` (`src/components/ScoreCell.tsx`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023776
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661910
+      }
+    ],
+    "14.2 Implement `GradeLedger.tsx` (`src/components/GradeLedger.tsx`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389023930
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392661985
+      }
+    ],
+    "14.3 Implement `TSVImportDialog.tsx` (`src/components/TSVImportDialog.tsx`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024035
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662058
+      }
+    ],
+    "14.4 Implement `AssessmentColumnManager.tsx` (`src/components/AssessmentColumnManager.tsx`)": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024129
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662131
+      }
+    ],
+    "15. Checkpoint — UI complete": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024215
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662206
+      },
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "16.1 Write integration tests for Academic Year and Semester CRUD and activation exclusivity": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024299
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662274
+      },
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "16.2 Write integration tests for Classroom, Enrollment, and Student lifecycle": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024404
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662348
+      },
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "16.3 Write integration tests for Assessment lifecycle and reorder": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024498
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662421
+      },
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "16.4 Write integration tests for Score entry and remedial engine": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024576
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662494
+      },
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "16.5 Write integration test for migration applies cleanly from scratch": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024662
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662567
+      },
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "17.1 Write E2E test: full happy-path user journey": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024734
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662640
+      },
+      {
+        "executionId": "antigravity-l30ft6n",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413562452
+      }
+    ],
+    "18.1 Configure `wrangler.toml` for production D1 binding and Pages project": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024812
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662714
+      }
+    ],
+    "18.2 Configure Cloudflare Zero Trust access policy environment variable": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024893
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662783
+      },
+      {
+        "executionId": "antigravity-rkqhkbm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413066857
+      }
+    ],
+    "19. Final checkpoint — all tests pass": [
+      {
+        "executionId": "e8049611-a6eb-4951-a765-75c340a942e1",
+        "chatSessionId": "sess_38439b7b-5d7a-4ccf-9e89-cd92c41eeaa7",
+        "timestamp": 1791389024977
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392662844
+      },
+      {
+        "executionId": "antigravity-l30ft6n",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413562452
+      }
+    ],
+    "1. Scaffold project and configure tooling": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390301277
+      }
+    ],
+    "2. Define database schema and generate migrations": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791390668169
+      }
+    ],
+    "5. Implement core business logic libraries": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392396207
+      }
+    ],
+    "3. Implement Cloudflare Access JWT validation middleware": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791392571968
+      }
+    ],
+    "5.8 Write property-based test for assessment order index auto-assignment": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393015182
+      },
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393201115
+      }
+    ],
+    "7. Implement Academic Year API routes": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393955948
+      }
+    ],
+    "8. Implement Semester API routes": [
+      {
+        "executionId": "3bc4a696-af94-4e58-bc08-dd7fd7bc0e17",
+        "chatSessionId": "sess_745be90f-e0fa-4102-b632-075f6975a644",
+        "timestamp": 1791393956873
+      }
+    ],
+    "9.2 Implement GET /api/students and POST /api/students (src/pages/api/students/index.ts)": [
+      {
+        "executionId": "antigravity-52uaf39",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412304296
+      }
+    ],
+    "9.3 Implement GET /api/enrollments and POST /api/enrollments (src/pages/api/enrollments/index.ts)": [
+      {
+        "executionId": "antigravity-52uaf39",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412304296
+      }
+    ],
+    "9.4 Implement DELETE /api/enrollments/[id] (src/pages/api/enrollments/[id].ts)": [
+      {
+        "executionId": "antigravity-52uaf39",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412304296
+      }
+    ],
+    "9.5 Implement POST /api/enrollments/import (src/pages/api/enrollments/import.ts)": [
+      {
+        "executionId": "antigravity-52uaf39",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412304296
+      }
+    ],
+    "9. Implement Classroom, Student, and Enrollment API routes": [
+      {
+        "executionId": "antigravity-52uaf39",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412304296
+      }
+    ],
+    "10.1 Implement GET /api/assessment-categories, POST /api/assessment-categories, PUT /api/assessment-categories/[id] (src/pages/api/assessment-categories/)": [
+      {
+        "executionId": "antigravity-17vuis9",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412509117
+      }
+    ],
+    "10.2 Implement GET /api/assessments, POST /api/assessments, PUT /api/assessments/[id], DELETE /api/assessments/[id] (src/pages/api/assessments/)": [
+      {
+        "executionId": "antigravity-17vuis9",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412509117
+      }
+    ],
+    "10.3 Implement PATCH /api/assessments/[id]/reorder (src/pages/api/assessments/[id]/reorder.ts)": [
+      {
+        "executionId": "antigravity-17vuis9",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412509117
+      }
+    ],
+    "10. Implement Assessment Category and Assessment API routes": [
+      {
+        "executionId": "antigravity-17vuis9",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412509117
+      }
+    ],
+    "11.1 Implement POST /api/scores (src/pages/api/scores/index.ts)": [
+      {
+        "executionId": "antigravity-p74sm3t",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412607688
+      }
+    ],
+    "11.2 Implement GET /api/scores (src/pages/api/scores/index.ts)": [
+      {
+        "executionId": "antigravity-p74sm3t",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412607688
+      }
+    ],
+    "11.3 Implement PATCH /api/scores/[id]/remedial (src/pages/api/scores/[id]/remedial.ts)": [
+      {
+        "executionId": "antigravity-p74sm3t",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412607688
+      }
+    ],
+    "11. Implement Score API routes": [
+      {
+        "executionId": "antigravity-p74sm3t",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791412607688
+      }
+    ],
+    "13.1 Implement Dashboard (src/pages/index.astro)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "13.2 Implement Academic Year list and detail pages (src/pages/academic-years/index.astro, [id].astro)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "13.3 Implement Semester detail page (src/pages/semesters/[id].astro)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "13.4 Implement Classroom detail page (src/pages/classrooms/[id].astro)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "13.5 Implement Classroom roster import page (src/pages/classrooms/[id]/roster.astro)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "13. Implement Astro SSR pages": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "14.1 Implement ScoreCell.tsx (src/components/ScoreCell.tsx)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "14.2 Implement GradeLedger.tsx (src/components/GradeLedger.tsx)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "14.3 Implement TSVImportDialog.tsx (src/components/TSVImportDialog.tsx)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "14.4 Implement AssessmentColumnManager.tsx (src/components/AssessmentColumnManager.tsx)": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "14. Implement React islands": [
+      {
+        "executionId": "antigravity-vjtzr7j",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413027503
+      }
+    ],
+    "18.1 Configure wrangler.toml for production D1 binding and Pages project": [
+      {
+        "executionId": "antigravity-rkqhkbm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413066857
+      }
+    ],
+    "18. Configure Cloudflare deployment": [
+      {
+        "executionId": "antigravity-rkqhkbm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413066857
+      }
+    ],
+    "16.6 Write property-based test for classroom creation round-trip": [
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "16. Write integration tests": [
+      {
+        "executionId": "antigravity-jv5f0mm",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413500559
+      }
+    ],
+    "17.2 Write E2E test: archived semester read-only mode": [
+      {
+        "executionId": "antigravity-l30ft6n",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413562452
+      }
+    ],
+    "17.3 Write E2E test: no active semester CTA": [
+      {
+        "executionId": "antigravity-l30ft6n",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413562452
+      }
+    ],
+    "17. Write Playwright E2E tests": [
+      {
+        "executionId": "antigravity-l30ft6n",
+        "chatSessionId": "sess-antigravity",
+        "timestamp": 1791413562452
+      }
+    ]
+  }
+}

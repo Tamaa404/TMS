@@ -1,0 +1,156 @@
+---
+// src/pages/login.astro
+// Clean, modern dark-themed login page for Teacher Management System
+---
+
+<!doctype html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In | Teacher Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 antialiased selection:bg-indigo-500 selection:text-white">
+    <div class="w-full max-w-md">
+      {/* Brand Header */}
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 shadow-lg shadow-indigo-500/25 mb-4">
+          <span class="text-white text-2xl font-black tracking-wider">T</span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Teacher Management System</h1>
+        <p class="text-sm text-slate-400 mt-1">Sign in with your credentials to manage grade ledgers</p>
+      </div>
+
+      {/* Login Card */}
+      <div class="relative bg-slate-900/80 border border-slate-800/80 backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-black/50">
+        {/* Glow effect */}
+        <div class="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"></div>
+
+        <form id="login-form" class="space-y-5" autocomplete="on">
+          {/* Error Message Box */}
+          <div
+            id="error-alert"
+            class="hidden bg-rose-500/10 border border-rose-500/20 text-rose-300 px-4 py-3 rounded-xl text-sm flex items-start gap-2.5 transition-all"
+            role="alert"
+          >
+            <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="error-message">Invalid username or password</span>
+          </div>
+
+          <div>
+            <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              Username
+            </label>
+            <div class="relative">
+              <input
+                id="username"
+                name="username"
+                type="text"
+                required
+                autocomplete="username"
+                placeholder="teacher or admin"
+                class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+              Password
+            </label>
+            <div class="relative">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2"
+          >
+            <span id="btn-text">Sign In</span>
+            <svg id="btn-spinner" class="hidden animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      {/* Footer Info */}
+      <div class="text-center mt-6 text-xs text-slate-500">
+        Personal Teacher Management System • Secured by Cloudflare D1 Sessions
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById('login-form') as HTMLFormElement;
+      const errorAlert = document.getElementById('error-alert') as HTMLDivElement;
+      const errorMessage = document.getElementById('error-message') as HTMLSpanElement;
+      const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+      const btnText = document.getElementById('btn-text') as HTMLSpanElement;
+      const btnSpinner = document.getElementById('btn-spinner') as SVGSVGElement;
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorAlert.classList.add('hidden');
+        submitBtn.disabled = true;
+        btnText.textContent = 'Signing in...';
+        btnSpinner.classList.remove('hidden');
+
+        const formData = new FormData(form);
+        const username = formData.get('username');
+        const password = formData.get('password');
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            errorMessage.textContent = data.message || 'Invalid username or password';
+            errorAlert.classList.remove('hidden');
+            submitBtn.disabled = false;
+            btnText.textContent = 'Sign In';
+            btnSpinner.classList.add('hidden');
+            return;
+          }
+
+          // Successful login: redirect to dashboard
+          window.location.href = '/';
+        } catch (err: any) {
+          errorMessage.textContent = 'Network or server error during sign in';
+          errorAlert.classList.remove('hidden');
+          submitBtn.disabled = false;
+          btnText.textContent = 'Sign In';
+          btnSpinner.classList.add('hidden');
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,180 @@
+import { eq } from 'drizzle-orm';
+import type { DB } from '../db/client';
+import { users, sessions } from '../db/schema';
+
+export const SESSION_COOKIE_NAME = 'session';
+export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days
+
+const PBKDF2_ITERATIONS = 100_000;
+const KEY_LENGTH_BITS = 256;
+
+export function bufferToHex(buffer: ArrayBuffer | Uint8Array): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export function hexToBuffer(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+/**
+ * Hash a password using PBKDF2-SHA256 with a unique random salt via Web Crypto API.
+ */
+export async function hashPassword(password: string): Promise<{ hash: string; salt: string }> {
+  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+  const salt = bufferToHex(saltBytes);
+
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits'],
+  );
+
+  const derivedBits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: saltBytes,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    KEY_LENGTH_BITS,
+  );
+
+  const hash = bufferToHex(derivedBits);
+  return { hash, salt };
+}
+
+/**
+ * Verify a candidate password against an existing PBKDF2 hash and salt.
+ */
+export async function verifyPassword(
+  password: string,
+  expectedHash: string,
+  saltHex: string,
+): Promise<boolean> {
+  const saltBytes = hexToBuffer(saltHex);
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits'],
+  );
+
+  const derivedBits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: saltBytes,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    KEY_LENGTH_BITS,
+  );
+
+  const derivedHash = bufferToHex(derivedBits);
+  if (derivedHash.length !== expectedHash.length) return false;
+
+  // Constant-time string comparison
+  let result = 0;
+  for (let i = 0; i < derivedHash.length; i++) {
+    result |= derivedHash.charCodeAt(i) ^ expectedHash.charCodeAt(i);
+  }
+  return result === 0;
+}
+
+/**
+ * Create a new user with hashed credentials.
+ */
+export async function createUser(
+  username: string,
+  password: string,
+  db: DB,
+): Promise<{ id: string; username: string }> {
+  const { hash, salt } = await hashPassword(password);
+  const id = crypto.randomUUID();
+  await db.insert(users).values({
+    id,
+    username,
+    password_hash: hash,
+    salt,
+    created_at: Date.now(),
+  });
+  return { id, username };
+}
+
+/**
+ * Create a new session in D1 with a 30-day expiration.
+ */
+export async function createSession(userId: string, db: DB): Promise<string> {
+  const rawBytes = crypto.getRandomValues(new Uint8Array(32));
+  const sessionId = bufferToHex(rawBytes);
+  const expiresAt = Date.now() + SESSION_MAX_AGE_SECONDS * 1000;
+
+  await db.insert(sessions).values({
+    id: sessionId,
+    user_id: userId,
+    expires_at: expiresAt,
+  });
+
+  return sessionId;
+}
+
+/**
+ * Validate a session token against D1.
+ * Returns the associated user record if valid and not expired, null otherwise.
+ */
+export async function validateSession(
+  sessionId: string,
+  db: DB,
+): Promise<{ user: { id: string; username: string } } | null> {
+  if (!sessionId) return null;
+
+  const result = await db
+    .select({
+      session: sessions,
+      user: users,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.user_id, users.id))
+    .where(eq(sessions.id, sessionId))
+    .get();
+
+  if (!result) return null;
+
+  if (result.session.expires_at < Date.now()) {
+    // Session is expired - remove it
+    try {
+      await db.delete(sessions).where(eq(sessions.id, sessionId));
+    } catch {
+      // Ignore background cleanup errors
+    }
+    return null;
+  }
+
+  return {
+    user: {
+      id: result.user.id,
+      username: result.user.username,
+    },
+  };
+}
+
+/**
+ * Destroy a session in D1 upon logout.
+ */
+export async function destroySession(sessionId: string, db: DB): Promise<void> {
+  if (!sessionId) return;
+  await db.delete(sessions).where(eq(sessions.id, sessionId));
+}

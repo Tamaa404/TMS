@@ -1,0 +1,69 @@
+import { defineMiddleware } from 'astro:middleware';
+import { createDb } from './db/client';
+import { validateSession, SESSION_COOKIE_NAME } from './lib/auth';
+
+const PUBLIC_ROUTES = [
+  '/login',
+  '/api/auth/login',
+  '/api/auth/logout',
+];
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const { pathname } = new URL(context.request.url);
+
+  // Allow static assets and public system files
+  if (
+    pathname.startsWith('/_astro/') ||
+    pathname.startsWith('/favicon.') ||
+    pathname === '/robots.txt'
+  ) {
+    return next();
+  }
+
+  const isPublicRoute =
+    PUBLIC_ROUTES.some((route) => pathname === route) ||
+    pathname.startsWith('/view/') ||
+    pathname === '/view' ||
+    (context.request.method === 'GET' && /^\/api\/classrooms\/\d+\/matrix$/.test(pathname));
+
+  const sessionId = context.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const d1 = context.locals.runtime?.env?.TMS_DB;
+
+  if (d1 && sessionId) {
+    try {
+      const db = createDb(d1);
+      const sessionData = await validateSession(sessionId, db);
+      if (sessionData) {
+        context.locals.user = sessionData.user;
+      }
+    } catch (err) {
+      console.error('Session validation error:', err);
+    }
+  }
+
+  // If already authenticated and navigating to login, redirect to dashboard
+  if (pathname === '/login' && context.locals.user) {
+    return context.redirect('/');
+  }
+
+  // Public routes allowed without authentication
+  if (isPublicRoute) {
+    return next();
+  }
+
+  // Enforce authentication on all protected routes
+  if (!context.locals.user) {
+    if (pathname.startsWith('/api/')) {
+      return new Response(
+        JSON.stringify({ error: 'UNAUTHORIZED', message: 'Authentication required' }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    }
+    return context.redirect('/login');
+  }
+
+  return next();
+});

@@ -1,0 +1,10 @@
+name = "tms-proj"
+compatibility_date = "2025-01-01"
+compatibility_flags = [ "nodejs_compat" ]
+pages_build_output_dir = "./dist"
+
+[[d1_databases]]
+binding = "TMS_DB"
+database_name = "tms-db"
+database_id = "67f49e82-8860-4b40-96c7-06aa1ba927a8"
+migrations_dir = "src/db/migrations"

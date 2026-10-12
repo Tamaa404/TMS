@@ -1,0 +1,176 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import {
+  classrooms,
+  semesters,
+  academicYears,
+  enrollments,
+  students,
+  assessments,
+  assessmentCategories,
+  scores,
+} from '../../db/schema';
+import { eq, asc, inArray } from 'drizzle-orm';
+import { GradeLedger } from '../../components/GradeLedger';
+import { AssessmentColumnManager } from '../../components/AssessmentColumnManager';
+
+const classroomId = Number(Astro.params.id);
+if (!classroomId || isNaN(classroomId)) {
+  return Astro.redirect('/');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+// 1. Fetch Classroom with Semester and Academic Year
+const [cls] = await db
+  .select({
+    id: classrooms.id,
+    name: classrooms.name,
+    subject: classrooms.subject,
+    semester_id: classrooms.semester_id,
+    semester_name: semesters.name,
+    semester_is_active: semesters.is_active,
+    academic_year_name: academicYears.name,
+  })
+  .from(classrooms)
+  .innerJoin(semesters, eq(classrooms.semester_id, semesters.id))
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(classrooms.id, classroomId))
+  .limit(1);
+
+if (!cls) {
+  return Astro.redirect('/');
+}
+
+const isArchived = !cls.semester_is_active;
+
+// 2. Fetch enrolled students ordered by attendance_number
+const enrolledStudents = await db
+  .select({
+    id: students.id,
+    nis: students.nis,
+    name: students.name,
+    attendance_number: enrollments.attendance_number,
+  })
+  .from(enrollments)
+  .innerJoin(students, eq(enrollments.student_id, students.id))
+  .where(eq(enrollments.classroom_id, classroomId))
+  .orderBy(asc(enrollments.attendance_number));
+
+// 3. Fetch assessment categories
+const categories = await db
+  .select({
+    id: assessmentCategories.id,
+    name: assessmentCategories.name,
+    weight: assessmentCategories.weight,
+  })
+  .from(assessmentCategories)
+  .orderBy(asc(assessmentCategories.name));
+
+// 4. Fetch classroom assessments ordered by order_index
+const classroomAssessments = await db
+  .select({
+    id: assessments.id,
+    title: assessments.title,
+    category_id: assessments.category_id,
+    category_name: assessmentCategories.name,
+    passing_score: assessments.passing_score,
+    max_score: assessments.max_score,
+    order_index: assessments.order_index,
+  })
+  .from(assessments)
+  .innerJoin(assessmentCategories, eq(assessments.category_id, assessmentCategories.id))
+  .where(eq(assessments.classroom_id, classroomId))
+  .orderBy(asc(assessments.order_index));
+
+// 5. Fetch scores for this classroom
+const assessmentIds = classroomAssessments.map((a) => a.id);
+let initialScores: Record<string, any> = {};
+
+if (assessmentIds.length > 0) {
+  const scoreRows = await db
+    .select()
+    .from(scores)
+    .where(inArray(scores.assessment_id, assessmentIds));
+
+  for (const row of scoreRows) {
+    initialScores[`${row.student_id}_${row.assessment_id}`] = row;
+  }
+}
+---
+
+<Layout
+  title={`${cls.name} (${cls.subject})`}
+  isArchived={isArchived}
+  activeContext={{ academicYear: cls.academic_year_name, semester: cls.semester_name }}
+>
+  <div class="space-y-6">
+    {/* Breadcrumbs */}
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+      <a href="/" class="hover:underline">Dashboard</a>
+      <span>/</span>
+      <a href={`/semesters/${cls.semester_id}`} class="hover:underline">Semester {cls.semester_name}</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">{cls.name}</span>
+    </div>
+
+    {/* Header & Quick Action Buttons */}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {cls.name}
+          </h1>
+          <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">
+            {cls.subject}
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 mt-1">
+          {cls.academic_year_name} • Semester {cls.semester_name} • {enrolledStudents.length} Students
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a
+          href={`/view/${cls.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs border border-indigo-200 rounded-lg shadow-xs transition flex items-center gap-1.5"
+          title="Open Public Read-Only Student View in new tab"
+        >
+          <span>👁️</span>
+          <span>Public Student View</span>
+        </a>
+        <a
+          href={`/classrooms/${cls.id}/roster`}
+          class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-300 rounded-lg shadow-xs transition flex items-center gap-1.5"
+        >
+          <span>📋</span>
+          <span>Manage Roster / TSV</span>
+        </a>
+      </div>
+    </div>
+
+    {/* Column Manager Island */}
+    <AssessmentColumnManager
+      client:load
+      classroomId={cls.id}
+      isArchived={isArchived}
+      categories={categories}
+      initialAssessments={classroomAssessments}
+    />
+
+    {/* Grade Ledger Island */}
+    <GradeLedger
+      client:load
+      classroomId={cls.id}
+      classroomName={cls.name}
+      subject={cls.subject}
+      isArchived={isArchived}
+      students={enrolledStudents}
+      assessments={classroomAssessments}
+      initialScores={initialScores}
+    />
+  </div>
+</Layout>

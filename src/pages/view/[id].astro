@@ -1,0 +1,125 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import {
+  classrooms,
+  semesters,
+  academicYears,
+  enrollments,
+  students,
+  assessments,
+  assessmentCategories,
+  scores,
+} from '../../db/schema';
+import { eq, asc, inArray } from 'drizzle-orm';
+import { StudentCardView } from '../../components/StudentCardView';
+
+const classroomId = Number(Astro.params.id);
+if (!classroomId || isNaN(classroomId)) {
+  return Astro.redirect('/login');
+}
+
+const d1 = Astro.locals.runtime?.env?.TMS_DB;
+if (!d1) {
+  return new Response('Database configuration error', { status: 500 });
+}
+
+const db = createDb(d1);
+
+// 1. Fetch Classroom with Semester and Academic Year
+const [cls] = await db
+  .select({
+    id: classrooms.id,
+    name: classrooms.name,
+    subject: classrooms.subject,
+    semester_id: classrooms.semester_id,
+    semester_name: semesters.name,
+    semester_is_active: semesters.is_active,
+    academic_year_name: academicYears.name,
+  })
+  .from(classrooms)
+  .innerJoin(semesters, eq(classrooms.semester_id, semesters.id))
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(classrooms.id, classroomId))
+  .limit(1);
+
+if (!cls) {
+  return new Response('Kelas tidak ditemukan', { status: 404 });
+}
+
+// 2. Fetch enrolled students ordered by attendance_number
+const enrolledStudents = await db
+  .select({
+    id: students.id,
+    nis: students.nis,
+    name: students.name,
+    attendance_number: enrollments.attendance_number,
+  })
+  .from(enrollments)
+  .innerJoin(students, eq(enrollments.student_id, students.id))
+  .where(eq(enrollments.classroom_id, classroomId))
+  .orderBy(asc(enrollments.attendance_number));
+
+// 3. Fetch classroom assessments ordered by order_index
+const classroomAssessments = await db
+  .select({
+    id: assessments.id,
+    title: assessments.title,
+    category_id: assessments.category_id,
+    category_name: assessmentCategories.name,
+    passing_score: assessments.passing_score,
+    max_score: assessments.max_score,
+    order_index: assessments.order_index,
+  })
+  .from(assessments)
+  .innerJoin(assessmentCategories, eq(assessments.category_id, assessmentCategories.id))
+  .where(eq(assessments.classroom_id, classroomId))
+  .orderBy(asc(assessments.order_index));
+
+// 4. Fetch scores for this classroom
+const assessmentIds = classroomAssessments.map((a) => a.id);
+const scoreMap: Record<string, {
+  id: number;
+  raw_score: number | null;
+  remedial_score: number | null;
+  final_score: number | null;
+  is_remedial: boolean;
+}> = {};
+
+if (assessmentIds.length > 0) {
+  const scoreRows = await db
+    .select()
+    .from(scores)
+    .where(inArray(scores.assessment_id, assessmentIds));
+
+  for (const row of scoreRows) {
+    scoreMap[`${row.student_id}_${row.assessment_id}`] = {
+      id: row.id,
+      raw_score: row.raw_score,
+      remedial_score: row.remedial_score,
+      final_score: row.final_score,
+      is_remedial: Boolean(row.is_remedial),
+    };
+  }
+}
+---
+
+<Layout
+  title={`Portal Nilai: ${cls.name} (${cls.subject})`}
+  isPublic={true}
+>
+  <StudentCardView
+    client:load
+    classroom={{
+      id: cls.id,
+      name: cls.name,
+      subject: cls.subject,
+      academic_year_name: cls.academic_year_name,
+      semester_name: cls.semester_name,
+      semester_is_active: Boolean(cls.semester_is_active),
+    }}
+    students={enrolledStudents}
+    assessments={classroomAssessments}
+    scores={scoreMap}
+  />
+</Layout>

@@ -1,0 +1,264 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { createDb } from '../db/client';
+import { academicYears, semesters, classrooms, enrollments } from '../db/schema';
+import { eq, asc, sql } from 'drizzle-orm';
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+// 1. Fetch active semester and its academic year
+const [activeSemester] = await db
+  .select({
+    id: semesters.id,
+    name: semesters.name,
+    term_number: semesters.term_number,
+    academic_year_id: semesters.academic_year_id,
+    academic_year_name: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(semesters.is_active, true))
+  .limit(1);
+
+let activeClassrooms: any[] = [];
+
+if (activeSemester) {
+  // Fetch classrooms in the active semester with student enrollment counts
+  const rawClassrooms = await db
+    .select({
+      id: classrooms.id,
+      name: classrooms.name,
+      subject: classrooms.subject,
+    })
+    .from(classrooms)
+    .where(eq(classrooms.semester_id, activeSemester.id))
+    .orderBy(asc(classrooms.name));
+
+  // Get enrollment counts for each classroom
+  activeClassrooms = await Promise.all(
+    rawClassrooms.map(async (c) => {
+      const [countResult] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(enrollments)
+        .where(eq(enrollments.classroom_id, c.id));
+      return {
+        ...c,
+        studentCount: countResult?.count ?? 0,
+      };
+    })
+  );
+}
+
+const activeContext = activeSemester
+  ? { academicYear: activeSemester.academic_year_name, semester: activeSemester.name }
+  : undefined;
+---
+
+<Layout title="Dashboard" activeContext={activeContext}>
+  <div class="space-y-8">
+    {/* Page Header */}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Teacher Dashboard
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Manage your class rosters, dynamic grade columns, and remedial calculations.
+        </p>
+      </div>
+
+      {activeSemester && (
+        <div>
+          <button
+            type="button"
+            id="open-create-classroom-btn"
+            onclick="document.getElementById('create-classroom-modal').showModal()"
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition"
+          >
+            + New Classroom
+          </button>
+        </div>
+      )}
+    </div>
+
+    {/* Case A: No Active Semester CTA (Requirements 2.4, 3.6) */}
+    {!activeSemester ? (
+      <div id="no-active-semester-cta" class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center shadow-sm">
+        <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-4">
+          ⚠️
+        </div>
+        <h2 class="text-xl font-bold text-slate-800 tracking-tight">
+          No Active Semester Configured
+        </h2>
+        <p class="text-slate-500 max-w-md mx-auto text-sm mt-2">
+          To view and manage classrooms and grade ledgers, please select and activate an Academic Year and Semester.
+        </p>
+        <div class="mt-6">
+          <a
+            href="/academic-years"
+            class="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-lg shadow-sm transition"
+          >
+            Go to Academic Years →
+          </a>
+        </div>
+      </div>
+    ) : (
+      /* Case B: Active Semester Classrooms (Requirement 3.3) */
+      <div class="space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-800">
+            Current Classrooms ({activeClassrooms.length})
+          </h2>
+          <span class="text-xs text-slate-500 font-medium">
+            Term: {activeSemester.academic_year_name} • {activeSemester.name}
+          </span>
+        </div>
+
+        {activeClassrooms.length === 0 ? (
+          <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+            <p class="font-medium text-slate-700">No classrooms created for this semester yet.</p>
+            <p class="text-sm mt-1">Click "+ New Classroom" to create your first class section.</p>
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {activeClassrooms.map((c) => (
+              <a
+                href={`/classrooms/${c.id}`}
+                class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group flex flex-col justify-between"
+              >
+                <div>
+                  <div class="flex items-start justify-between">
+                    <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">
+                      {c.subject}
+                    </span>
+                    <span class="text-xs text-slate-400 font-mono">ID: #{c.id}</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-indigo-600 transition-colors">
+                    {c.name}
+                  </h3>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                  <span>👥 {c.studentCount} Students</span>
+                  <span class="text-indigo-600 font-semibold group-hover:translate-x-1 transition-transform inline-block">
+                    Open Ledger →
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    {/* Create Classroom Modal Dialog */}
+    {activeSemester && (
+      <dialog id="create-classroom-modal" data-semester-id={activeSemester.id} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-md w-full">
+        <form method="dialog" class="space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Create New Classroom</h3>
+            <button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Classroom Name *</label>
+            <input
+              type="text"
+              id="new-classroom-name"
+              required
+              placeholder="e.g. 8.10"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject *</label>
+            <input
+              type="text"
+              id="new-classroom-subject"
+              required
+              placeholder="e.g. Informatika"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div id="classroom-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onclick="document.getElementById('create-classroom-modal').close()"
+              class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              id="submit-create-classroom-btn"
+              class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm"
+            >
+              Create Classroom
+            </button>
+          </div>
+        </form>
+
+        <script>
+          const modal = document.getElementById('create-classroom-modal') as HTMLDialogElement | null;
+          const submitBtn = document.getElementById('submit-create-classroom-btn') as HTMLButtonElement | null;
+          const errDiv = document.getElementById('classroom-error');
+
+          submitBtn?.addEventListener('click', async () => {
+            const semesterId = Number(modal?.dataset?.semesterId);
+            const name = (document.getElementById('new-classroom-name') as HTMLInputElement)?.value?.trim();
+            const subject = (document.getElementById('new-classroom-subject') as HTMLInputElement)?.value?.trim();
+
+            if (!name || !subject) {
+              if (errDiv) {
+                errDiv.textContent = 'Please fill out both name and subject.';
+                errDiv.classList.remove('hidden');
+              }
+              return;
+            }
+
+            if (!semesterId || isNaN(semesterId)) {
+              if (errDiv) {
+                errDiv.textContent = 'Invalid Semester ID.';
+                errDiv.classList.remove('hidden');
+              }
+              return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating...';
+
+            try {
+              const res = await fetch('/api/classrooms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  semester_id: semesterId,
+                  name,
+                  subject,
+                }),
+              });
+
+              const data = await res.json();
+              if (!res.ok) {
+                throw new Error(data.error || 'Failed to create classroom');
+              }
+
+              window.location.reload();
+            } catch (err: any) {
+              if (errDiv) {
+                errDiv.textContent = err.message;
+                errDiv.classList.remove('hidden');
+              }
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Create Classroom';
+            }
+          });
+        </script>
+      </dialog>
+    )}
+  </div>
+</Layout>

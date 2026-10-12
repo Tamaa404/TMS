@@ -1,0 +1,32 @@
+import type { APIRoute } from 'astro';
+import { createDb } from '../../../../db/client';
+import { academicYears } from '../../../../db/schema';
+import { eq, ne } from 'drizzle-orm';
+
+export const PATCH: APIRoute = async ({ locals, params }) => {
+  const id = Number(params.id);
+  if (!id || isNaN(id)) {
+    return Response.json({ error: 'invalid id' }, { status: 400 });
+  }
+
+  const d1 = locals.runtime?.env?.TMS_DB;
+  if (!d1) {
+    return Response.json({ error: 'Database binding not found' }, { status: 500 });
+  }
+
+  const db = createDb(d1);
+
+  // Use db.batch for atomic execution in Cloudflare D1
+  await db.batch([
+    db
+      .update(academicYears)
+      .set({ is_active: false })
+      .where(ne(academicYears.id, id)),
+    db
+      .update(academicYears)
+      .set({ is_active: true })
+      .where(eq(academicYears.id, id)),
+  ]);
+
+  return Response.json({ success: true });
+};

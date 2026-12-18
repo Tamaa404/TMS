@@ -60,6 +60,13 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     );
   }
 
+  if (!user.is_active) {
+    return Response.json(
+      { error: 'ACCOUNT_INACTIVE', message: 'Account is inactive' },
+      { status: 403 },
+    );
+  }
+
   const sessionId = await createSession(user.id, db);
 
   cookies.set(SESSION_COOKIE_NAME, sessionId, {
@@ -75,6 +82,10 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
     user: {
       id: user.id,
       username: user.username,
+      displayName: user.display_name ?? null,
+      role: user.role === 'ADMIN' ? 'ADMIN' : 'TEACHER',
+      isActive: Boolean(user.is_active),
+      mustChangePassword: Boolean(user.must_change_password),
     },
   });
 };

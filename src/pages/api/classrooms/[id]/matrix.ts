@@ -11,6 +11,7 @@ import {
   scores,
 } from '../../../../db/schema';
 import { eq, asc, inArray } from 'drizzle-orm';
+import { requireClassroomAccess } from '../../../../lib/guards';
 
 export const GET: APIRoute = async (context) => {
   const classroomId = Number(context.params.id);
@@ -30,6 +31,9 @@ export const GET: APIRoute = async (context) => {
   }
 
   const db = createDb(d1);
+
+  const accessDenied = await requireClassroomAccess(context.locals, db, classroomId);
+  if (accessDenied) return accessDenied;
 
   // 1. Classroom info
   const [cls] = await db
@@ -122,7 +126,7 @@ export const GET: APIRoute = async (context) => {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=10, s-maxage=30',
+        'Cache-Control': 'private, no-store',
       },
     }
   );

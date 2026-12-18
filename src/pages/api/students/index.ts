@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq, asc, and } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { students, enrollments } from '../../../db/schema';
-import { checkClassroomActive } from '../../../lib/guards';
+import { checkClassroomActive, requireClassroomAccess } from '../../../lib/guards';
 
 export const GET: APIRoute = async ({ locals, url }) => {
   const db = createDb(locals.runtime.env.TMS_DB);
@@ -16,6 +16,9 @@ export const GET: APIRoute = async ({ locals, url }) => {
         { status: 422 },
       );
     }
+
+    const accessDenied = await requireClassroomAccess(locals, db, cid);
+    if (accessDenied) return accessDenied;
     // Join enrollments to get students in this classroom, ordered by attendance_number
     const rows = await db
       .select({
@@ -81,7 +84,10 @@ export const POST: APIRoute = async ({ locals, request }) => {
       );
     }
 
-    // Check classroom and semester active guard
+    // Check classroom access and active semester guard
+    const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+    if (accessDenied) return accessDenied;
+
     const guard = await checkClassroomActive(db, classroomId);
     if (guard.notFound) {
       return Response.json(

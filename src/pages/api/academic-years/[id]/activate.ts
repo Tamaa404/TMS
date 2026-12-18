@@ -2,8 +2,12 @@ import type { APIRoute } from 'astro';
 import { createDb } from '../../../../db/client';
 import { academicYears } from '../../../../db/schema';
 import { eq, ne } from 'drizzle-orm';
+import { requireAdmin } from '../../../../lib/guards';
 
 export const PATCH: APIRoute = async ({ locals, params }) => {
+  const denied = requireAdmin(locals);
+  if (denied) return denied;
+
   const id = Number(params.id);
   if (!id || isNaN(id)) {
     return Response.json({ error: 'invalid id' }, { status: 400 });

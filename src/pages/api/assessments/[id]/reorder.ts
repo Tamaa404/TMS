@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq, inArray, asc } from 'drizzle-orm';
 import { createDb } from '../../../../db/client';
 import { assessments, classrooms } from '../../../../db/schema';
-import { checkClassroomActive } from '../../../../lib/guards';
+import { checkClassroomActive, requireClassroomAccess } from '../../../../lib/guards';
 
 export const PATCH: APIRoute = async ({ locals, params, request }) => {
   const targetId = Number(params.id);
@@ -62,6 +62,9 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
       { status: 404 },
     );
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+  if (accessDenied) return accessDenied;
 
   // Check active semester guard
   const guard = await checkClassroomActive(db, classroomId);

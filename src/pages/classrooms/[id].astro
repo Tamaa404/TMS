@@ -14,6 +14,7 @@ import {
 import { eq, asc, inArray } from 'drizzle-orm';
 import { GradeLedger } from '../../components/GradeLedger';
 import { AssessmentColumnManager } from '../../components/AssessmentColumnManager';
+import { requireClassroomAccess } from '../../lib/guards';
 
 const classroomId = Number(Astro.params.id);
 if (!classroomId || isNaN(classroomId)) {
@@ -21,6 +22,11 @@ if (!classroomId || isNaN(classroomId)) {
 }
 
 const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+if (accessDenied) {
+  return accessDenied;
+}
 
 // 1. Fetch Classroom with Semester and Academic Year
 const [cls] = await db

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { enrollments } from '../../../db/schema';
-import { checkEnrollmentActive } from '../../../lib/guards';
+import { checkEnrollmentActive, requireClassroomAccess } from '../../../lib/guards';
 
 export const DELETE: APIRoute = async ({ locals, params }) => {
   const id = Number(params.id);
@@ -23,6 +23,10 @@ export const DELETE: APIRoute = async ({ locals, params }) => {
       { status: 404 },
     );
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, guard.enrollment!.classroom_id);
+  if (accessDenied) return accessDenied;
+
   if (guard.archived) {
     return Response.json(
       { error: 'Cannot modify archived semester', code: 'SEMESTER_ARCHIVED' },

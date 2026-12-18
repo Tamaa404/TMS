@@ -8,6 +8,24 @@ export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days
 const PBKDF2_ITERATIONS = 100_000;
 const KEY_LENGTH_BITS = 256;
 
+export type UserRole = 'ADMIN' | 'TEACHER';
+
+export interface SessionUser {
+  id: string;
+  username: string;
+  displayName: string | null;
+  role: UserRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
+}
+
+export interface CreateUserOptions {
+  displayName?: string | null;
+  role?: UserRole;
+  isActive?: boolean;
+  mustChangePassword?: boolean;
+}
+
 export function bufferToHex(buffer: ArrayBuffer | Uint8Array): string {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
   return Array.from(bytes)
@@ -101,17 +119,35 @@ export async function createUser(
   username: string,
   password: string,
   db: DB,
-): Promise<{ id: string; username: string }> {
+  options: CreateUserOptions = {},
+): Promise<SessionUser> {
   const { hash, salt } = await hashPassword(password);
   const id = crypto.randomUUID();
+  const displayName = options.displayName ?? null;
+  const role: UserRole = options.role ?? 'TEACHER';
+  const isActive = options.isActive ?? true;
+  const mustChangePassword = options.mustChangePassword ?? false;
+
   await db.insert(users).values({
     id,
     username,
     password_hash: hash,
     salt,
     created_at: Date.now(),
+    display_name: displayName,
+    role,
+    is_active: isActive,
+    must_change_password: mustChangePassword,
   });
-  return { id, username };
+
+  return {
+    id,
+    username,
+    displayName,
+    role,
+    isActive,
+    mustChangePassword,
+  };
 }
 
 /**
@@ -133,12 +169,12 @@ export async function createSession(userId: string, db: DB): Promise<string> {
 
 /**
  * Validate a session token against D1.
- * Returns the associated user record if valid and not expired, null otherwise.
+ * Returns the associated user record if valid, active, and not expired; null otherwise.
  */
 export async function validateSession(
   sessionId: string,
   db: DB,
-): Promise<{ user: { id: string; username: string } } | null> {
+): Promise<{ user: SessionUser } | null> {
   if (!sessionId) return null;
 
   const result = await db
@@ -163,10 +199,18 @@ export async function validateSession(
     return null;
   }
 
+  if (!result.user.is_active) {
+    return null;
+  }
+
   return {
     user: {
       id: result.user.id,
       username: result.user.username,
+      displayName: result.user.display_name ?? null,
+      role: result.user.role === 'ADMIN' ? 'ADMIN' : 'TEACHER',
+      isActive: Boolean(result.user.is_active),
+      mustChangePassword: Boolean(result.user.must_change_password),
     },
   };
 }

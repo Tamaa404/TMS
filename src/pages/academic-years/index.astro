@@ -6,6 +6,7 @@ import { asc } from 'drizzle-orm';
 
 const db = createDb(Astro.locals.runtime.env.TMS_DB);
 const rows = await db.select().from(academicYears).orderBy(asc(academicYears.name));
+const isAdmin = Astro.locals.user?.role === 'ADMIN';
 ---
 
 <Layout title="Academic Years">
@@ -17,13 +18,15 @@ const rows = await db.select().from(academicYears).orderBy(asc(academicYears.nam
         <p class="text-sm text-slate-500 mt-1">Manage school terms and active working contexts.</p>
       </div>
 
-      <button
-        type="button"
-        onclick="document.getElementById('create-year-modal').showModal()"
-        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition"
-      >
-        + New Academic Year
-      </button>
+      {isAdmin && (
+        <button
+          type="button"
+          onclick="document.getElementById('create-year-modal').showModal()"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition"
+        >
+          + New Academic Year
+        </button>
+      )}
     </div>
 
     {/* Table / List */}
@@ -67,7 +70,7 @@ const rows = await db.select().from(academicYears).orderBy(asc(academicYears.nam
                   >
                     View Semesters →
                   </a>
-                  {!year.is_active && (
+                  {isAdmin && !year.is_active && (
                     <button
                       type="button"
                       data-year-id={year.id}

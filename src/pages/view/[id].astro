@@ -13,6 +13,7 @@ import {
 } from '../../db/schema';
 import { eq, asc, inArray } from 'drizzle-orm';
 import { StudentCardView } from '../../components/StudentCardView';
+import { requireClassroomAccess } from '../../lib/guards';
 
 const classroomId = Number(Astro.params.id);
 if (!classroomId || isNaN(classroomId)) {
@@ -25,6 +26,11 @@ if (!d1) {
 }
 
 const db = createDb(d1);
+
+const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+if (accessDenied) {
+  return accessDenied;
+}
 
 // 1. Fetch Classroom with Semester and Academic Year
 const [cls] = await db

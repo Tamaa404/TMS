@@ -18556,6 +18556,43 @@ var renderers = [Object.assign({
 		"scripts": [],
 		"styles": [],
 		"routeData": {
+			"route": "/api/auth/change-password",
+			"isIndex": false,
+			"type": "endpoint",
+			"pattern": "^\\/api\\/auth\\/change-password\\/?$",
+			"segments": [
+				[{
+					"content": "api",
+					"dynamic": false,
+					"spread": false
+				}],
+				[{
+					"content": "auth",
+					"dynamic": false,
+					"spread": false
+				}],
+				[{
+					"content": "change-password",
+					"dynamic": false,
+					"spread": false
+				}]
+			],
+			"params": [],
+			"component": "src/pages/api/auth/change-password.ts",
+			"pathname": "/api/auth/change-password",
+			"prerender": false,
+			"fallbackRoutes": [],
+			"distURL": [],
+			"origin": "project",
+			"_meta": { "trailingSlash": "ignore" }
+		}
+	},
+	{
+		"file": "",
+		"links": [],
+		"scripts": [],
+		"styles": [],
+		"routeData": {
 			"route": "/api/auth/login",
 			"isIndex": false,
 			"type": "endpoint",
@@ -19075,6 +19112,35 @@ var renderers = [Object.assign({
 			}]],
 			"params": ["id"],
 			"component": "src/pages/semesters/[id].astro",
+			"prerender": false,
+			"fallbackRoutes": [],
+			"distURL": [],
+			"origin": "project",
+			"_meta": { "trailingSlash": "ignore" }
+		}
+	},
+	{
+		"file": "",
+		"links": [],
+		"scripts": [],
+		"styles": [],
+		"routeData": {
+			"route": "/settings/password",
+			"isIndex": false,
+			"type": "page",
+			"pattern": "^\\/settings\\/password\\/?$",
+			"segments": [[{
+				"content": "settings",
+				"dynamic": false,
+				"spread": false
+			}], [{
+				"content": "password",
+				"dynamic": false,
+				"spread": false
+			}]],
+			"params": [],
+			"component": "src/pages/settings/password.astro",
+			"pathname": "/settings/password",
 			"prerender": false,
 			"fallbackRoutes": [],
 			"distURL": [],
@@ -23480,7 +23546,7 @@ var init_Image = __esmMin((() => {
 			...image.attributes
 		};
 		return renderTemplate`${maybeRenderHead($$result)}<img${addAttribute(image.src, "src")}${spreadAttributes(attributes)}${addAttribute(className, "class")}>`;
-	}, "E:/TMS-proj/node_modules/astro/components/Image.astro", void 0);
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/node_modules/astro/components/Image.astro", void 0);
 }));
 //#endregion
 //#region node_modules/mrmime/index.mjs
@@ -24003,7 +24069,7 @@ var init_Picture = __esmMin((() => {
 		return renderTemplate`${maybeRenderHead($$result)}<picture${spreadAttributes(pictureAttributes)}>${Object.entries(optimizedImages).map(([_, image]) => {
 			return renderTemplate`<source${addAttribute(props.densities || !props.densities && !props.widths && !useResponsive ? `${image.src}${image.srcSet.values.length > 0 ? ", " + image.srcSet.attribute : ""}` : image.srcSet.attribute, "srcset")}${addAttribute(lookup(image.options.format ?? image.src) ?? `image/${image.options.format}`, "type")}${spreadAttributes(sourceAdditionalAttributes)}>`;
 		})}<img${addAttribute(fallbackImage.src, "src")}${spreadAttributes(attributes)}${addAttribute(className, "class")}></picture>`;
-	}, "E:/TMS-proj/node_modules/astro/components/Picture.astro", void 0);
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/node_modules/astro/components/Picture.astro", void 0);
 }));
 //#endregion
 //#region \0virtual:astro:assets/fonts/internal
@@ -24053,7 +24119,7 @@ var init_Font = __esmMin((() => {
 		});
 		const filteredPreloadData = filterPreloads(data.preloads, preload);
 		return renderTemplate`<style>${unescapeHTML(data.css)}</style>${filteredPreloadData?.map(({ url, type }) => renderTemplate`<link rel="preload"${addAttribute(url, "href")} as="font"${addAttribute(`font/${type}`, "type")} crossorigin>`)}`;
-	}, "E:/TMS-proj/node_modules/astro/components/Font.astro", void 0);
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/node_modules/astro/components/Font.astro", void 0);
 }));
 //#endregion
 //#region node_modules/astro/dist/assets/fonts/infra/ssr-runtime-font-file-url-resolver.js
@@ -24223,11 +24289,11 @@ var init_generic = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:node_modules/astro/dist/assets/endpoint/generic@_@js
-var generic___js_exports = /* @__PURE__ */ __exportAll({ page: () => page$27 });
-var page$27;
+var generic___js_exports = /* @__PURE__ */ __exportAll({ page: () => page$29 });
+var page$29;
 var init_generic___js = __esmMin((() => {
 	init_generic();
-	page$27 = () => generic_exports;
+	page$29 = () => generic_exports;
 }));
 //#endregion
 //#region node_modules/@astrojs/tailwind/base.css
@@ -24250,8 +24316,8 @@ var init_Layout = __esmMin((() => {
 		const Astro = $$result.createAstro($$props, $$slots);
 		Astro.self = $$Layout;
 		const { title, description = "Personal Teacher Management System - spreadsheet grade ledger with automated remedial engine", isArchived = false, isPublic = false, activeContext } = Astro.props;
-		return renderTemplate`<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${title} | Teacher Management System</title><meta name="description"${addAttribute(description, "content")}><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">${renderHead($$result)}</head><body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">${isArchived && renderTemplate`<div id="archived-banner" class="bg-amber-500 text-amber-950 font-semibold px-4 py-2.5 text-center text-sm shadow-sm flex items-center justify-center gap-2 sticky top-0 z-50"><span class="text-base">🔒</span><span>ARCHIVED SEMESTER (READ-ONLY) — Grade entries and student records cannot be modified in past terms.</span></div>`}<header class="bg-white border-b border-slate-200 sticky top-0 z-40 backdrop-blur-md bg-white/95"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><div class="flex items-center space-x-3 sm:space-x-4"><div class="flex items-center space-x-2.5 text-indigo-600 font-bold text-lg"><span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">T</span><span class="text-slate-900 tracking-tight font-extrabold">TeacherMS</span></div>${isPublic ? renderTemplate`<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200">Student View • Read-Only</span>` : renderTemplate`<nav class="hidden md:flex space-x-1 ml-4"><a href="/" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition">Dashboard</a><a href="/academic-years" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition">Academic Years</a></nav>`}</div>${!isPublic && renderTemplate`<div class="flex items-center space-x-3">${activeContext?.academicYear && activeContext?.semester ? renderTemplate`<div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Active: ${activeContext.academicYear} • ${activeContext.semester}</span></div>` : renderTemplate`<div class="flex items-center space-x-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600"><span class="w-2 h-2 rounded-full bg-slate-400"></span><span>No Active Term</span></div>`}${Astro.locals.user && renderTemplate`<div class="flex items-center space-x-2 pl-2 border-l border-slate-200"><span class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">👤 ${Astro.locals.user.username}</span><button id="logout-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-md transition border border-transparent hover:border-rose-200">Sign Out</button></div>`}</div>`}</div></header>${!isPublic && renderTemplate`${renderScript($$result, "E:/TMS-proj/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts")}`}<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">${renderSlot($$result, $$slots["default"])}</main><footer class="bg-white border-t border-slate-200 py-6 mt-auto"><div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">Personal Teacher Management System • Edge Runtime Cloudflare Pages & D1</div></footer></body></html>`;
-	}, "E:/TMS-proj/src/layouts/Layout.astro", void 0);
+		return renderTemplate`<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${title} | Teacher Management System</title><meta name="description"${addAttribute(description, "content")}><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">${renderHead($$result)}</head><body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased">${isArchived && renderTemplate`<div id="archived-banner" class="bg-amber-500 text-amber-950 font-semibold px-4 py-2.5 text-center text-sm shadow-sm flex items-center justify-center gap-2 sticky top-0 z-50"><span class="text-base">🔒</span><span>ARCHIVED SEMESTER (READ-ONLY) — Grade entries and student records cannot be modified in past terms.</span></div>`}${!isPublic && Astro.locals.user?.mustChangePassword && Astro.url.pathname !== "/settings/password" && renderTemplate`<div class="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-center text-xs font-medium"><span>You are still using an initial password. </span><a href="/settings/password" class="underline font-semibold hover:text-amber-950">Change your password now →</a></div>`}<header class="bg-white border-b border-slate-200 sticky top-0 z-40 backdrop-blur-md bg-white/95"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"><div class="flex items-center space-x-3 sm:space-x-4"><div class="flex items-center space-x-2.5 text-indigo-600 font-bold text-lg"><span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">T</span><span class="text-slate-900 tracking-tight font-extrabold">TeacherMS</span></div>${isPublic ? renderTemplate`<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200">Student View • Read-Only</span>` : renderTemplate`<nav class="hidden md:flex space-x-1 ml-4"><a href="/" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition">Dashboard</a><a href="/academic-years" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition">Academic Years</a></nav>`}</div>${!isPublic && renderTemplate`<div class="flex items-center space-x-3">${activeContext?.academicYear && activeContext?.semester ? renderTemplate`<div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Active: ${activeContext.academicYear} • ${activeContext.semester}</span></div>` : renderTemplate`<div class="flex items-center space-x-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-medium text-slate-600"><span class="w-2 h-2 rounded-full bg-slate-400"></span><span>No Active Term</span></div>`}${Astro.locals.user && renderTemplate`<div class="flex items-center space-x-2 pl-2 border-l border-slate-200"><a href="/settings/password" title="Password Settings" class="text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-full border border-slate-200 transition flex items-center gap-1.5"><span>👤 ${Astro.locals.user.displayName || Astro.locals.user.username}</span><span class="text-[10px] font-bold uppercase px-1.5 py-0.2 bg-white rounded border border-slate-200 text-slate-500">${Astro.locals.user.role}</span></a><button id="logout-btn" type="button" class="text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-md transition border border-transparent hover:border-rose-200">Sign Out</button></div>`}</div>`}</div></header>${!isPublic && renderTemplate`${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts")}`}<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">${renderSlot($$result, $$slots["default"])}</main><footer class="bg-white border-t border-slate-200 py-6 mt-auto"><div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">Personal Teacher Management System • Edge Runtime Cloudflare Pages & D1</div></footer></body></html>`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/layouts/Layout.astro", void 0);
 }));
 //#endregion
 //#region node_modules/drizzle-orm/entity.js
@@ -26173,7 +26239,60 @@ var init_table = __esmMin((() => {
 var init_checks = __esmMin((() => {}));
 //#endregion
 //#region node_modules/drizzle-orm/sqlite-core/indexes.js
-var init_indexes = __esmMin((() => {}));
+function index(name) {
+	return new IndexBuilderOn(name, false);
+}
+function uniqueIndex(name) {
+	return new IndexBuilderOn(name, true);
+}
+var IndexBuilderOn, IndexBuilder, Index;
+var init_indexes = __esmMin((() => {
+	init_entity();
+	IndexBuilderOn = class {
+		constructor(name, unique) {
+			this.name = name;
+			this.unique = unique;
+		}
+		static [entityKind] = "SQLiteIndexBuilderOn";
+		on(...columns) {
+			return new IndexBuilder(this.name, columns, this.unique);
+		}
+	};
+	IndexBuilder = class {
+		static [entityKind] = "SQLiteIndexBuilder";
+		/** @internal */
+		config;
+		constructor(name, columns, unique) {
+			this.config = {
+				name,
+				columns,
+				unique,
+				where: void 0
+			};
+		}
+		/**
+		* Condition for partial index.
+		*/
+		where(condition) {
+			this.config.where = condition;
+			return this;
+		}
+		/** @internal */
+		build(table) {
+			return new Index(this.config, table);
+		}
+	};
+	Index = class {
+		static [entityKind] = "SQLiteIndex";
+		config;
+		constructor(config, table) {
+			this.config = {
+				...config,
+				table
+			};
+		}
+	};
+}));
 //#endregion
 //#region node_modules/drizzle-orm/sqlite-core/primary-keys.js
 var init_primary_keys = __esmMin((() => {}));
@@ -28842,10 +28961,48 @@ var init_d1 = __esmMin((() => {
 	init_session();
 }));
 //#endregion
+//#region node_modules/drizzle-orm/operations.js
+var init_operations = __esmMin((() => {}));
+//#endregion
+//#region node_modules/drizzle-orm/index.js
+var init_drizzle_orm = __esmMin((() => {
+	init_alias$1();
+	init_column_builder();
+	init_column();
+	init_entity();
+	init_errors();
+	init_logger();
+	init_operations();
+	init_query_promise();
+	init_relations();
+	init_sql();
+	init_subquery$1();
+	init_table$2();
+	init_utils$2();
+	init_view_common();
+}));
+//#endregion
 //#region src/db/schema.ts
-var academicYears, semesters, classrooms, students, enrollments, assessmentCategories, assessments, scores, users, sessions, schema;
+var users, sessions, academicYears, semesters, learningObjectives, classrooms, students, enrollments, assessmentCategories, assessments, scores, schedules, teachingLogs, attendanceRecords, quizTemplates, quizAssignments, quizAttempts, schema;
 var init_schema = __esmMin((() => {
+	init_drizzle_orm();
 	init_sqlite_core();
+	users = sqliteTable("users", {
+		id: text("id").primaryKey(),
+		username: text("username", { length: 100 }).notNull().unique(),
+		password_hash: text("password_hash").notNull(),
+		salt: text("salt").notNull(),
+		created_at: integer("created_at").notNull(),
+		display_name: text("display_name"),
+		role: text("role").$type().notNull().default("TEACHER"),
+		is_active: integer("is_active", { mode: "boolean" }).notNull().default(true),
+		must_change_password: integer("must_change_password", { mode: "boolean" }).notNull().default(false)
+	});
+	sessions = sqliteTable("sessions", {
+		id: text("id").primaryKey(),
+		user_id: text("user_id").notNull().references(() => users.id),
+		expires_at: integer("expires_at").notNull()
+	});
 	academicYears = sqliteTable("academic_years", {
 		id: integer("id").primaryKey({ autoIncrement: true }),
 		name: text("name", { length: 20 }).notNull(),
@@ -28858,16 +29015,29 @@ var init_schema = __esmMin((() => {
 		term_number: integer("term_number").notNull(),
 		is_active: integer("is_active", { mode: "boolean" }).notNull().default(false)
 	}, (t) => ({ unq: unique().on(t.academic_year_id, t.name) }));
+	learningObjectives = sqliteTable("learning_objectives", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		semester_id: integer("semester_id").notNull().references(() => semesters.id),
+		grade_level: integer("grade_level").notNull(),
+		code: text("code").notNull(),
+		element: text("element").$type().notNull(),
+		description: text("description").notNull(),
+		kktp: real("kktp").notNull().default(75),
+		created_by: text("created_by").notNull().references(() => users.id)
+	}, (t) => ({ unq: unique().on(t.semester_id, t.grade_level, t.code) }));
 	classrooms = sqliteTable("classrooms", {
 		id: integer("id").primaryKey({ autoIncrement: true }),
 		semester_id: integer("semester_id").notNull().references(() => semesters.id),
 		name: text("name", { length: 100 }).notNull(),
-		subject: text("subject").notNull()
+		subject: text("subject").notNull(),
+		teacher_id: text("teacher_id").references(() => users.id),
+		grade_level: integer("grade_level").notNull().default(8)
 	}, (t) => ({ unq: unique().on(t.semester_id, t.name, t.subject) }));
 	students = sqliteTable("students", {
 		id: integer("id").primaryKey({ autoIncrement: true }),
 		nis: text("nis", { length: 20 }).notNull().unique(),
-		name: text("name").notNull()
+		name: text("name").notNull(),
+		birth_date: text("birth_date")
 	});
 	enrollments = sqliteTable("enrollments", {
 		id: integer("id").primaryKey({ autoIncrement: true }),
@@ -28890,8 +29060,13 @@ var init_schema = __esmMin((() => {
 		title: text("title").notNull(),
 		passing_score: real("passing_score").notNull().default(75),
 		max_score: real("max_score").notNull(),
-		order_index: integer("order_index").notNull()
-	}, (t) => ({ unq: unique().on(t.classroom_id, t.title) }));
+		order_index: integer("order_index").notNull(),
+		tp_id: integer("tp_id").references(() => learningObjectives.id),
+		kind: text("kind").$type().notNull().default("TASK")
+	}, (t) => ({
+		unq: unique().on(t.classroom_id, t.title),
+		daily_exam_uq: uniqueIndex("assessments_classroom_tp_daily_exam_uq").on(t.classroom_id, t.tp_id).where(sql`kind = 'DAILY_EXAM' AND tp_id IS NOT NULL`)
+	}));
 	scores = sqliteTable("scores", {
 		id: integer("id").primaryKey({ autoIncrement: true }),
 		assessment_id: integer("assessment_id").notNull().references(() => assessments.id),
@@ -28901,18 +29076,72 @@ var init_schema = __esmMin((() => {
 		final_score: real("final_score"),
 		is_remedial: integer("is_remedial", { mode: "boolean" }).notNull().default(false)
 	}, (t) => ({ unq: unique().on(t.assessment_id, t.student_id) }));
-	users = sqliteTable("users", {
-		id: text("id").primaryKey(),
-		username: text("username", { length: 100 }).notNull().unique(),
-		password_hash: text("password_hash").notNull(),
-		salt: text("salt").notNull(),
+	schedules = sqliteTable("schedules", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		teacher_id: text("teacher_id").notNull().references(() => users.id),
+		classroom_id: integer("classroom_id").notNull().references(() => classrooms.id),
+		day_of_week: integer("day_of_week").notNull(),
+		start_time: text("start_time").notNull(),
+		end_time: text("end_time").notNull()
+	}, (t) => ({ teacher_day_idx: index("schedules_teacher_day_idx").on(t.teacher_id, t.day_of_week) }));
+	teachingLogs = sqliteTable("teaching_logs", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		classroom_id: integer("classroom_id").notNull().references(() => classrooms.id),
+		teacher_id: text("teacher_id").notNull().references(() => users.id),
+		tp_id: integer("tp_id").references(() => learningObjectives.id),
+		meeting_date: text("meeting_date").notNull(),
+		topic_covered: text("topic_covered").notNull(),
+		active_assignment_note: text("active_assignment_note"),
+		created_at: integer("created_at").notNull()
+	}, (t) => ({ classroom_date_idx: index("teaching_logs_classroom_date_idx").on(t.classroom_id, t.meeting_date) }));
+	attendanceRecords = sqliteTable("attendance_records", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		classroom_id: integer("classroom_id").notNull().references(() => classrooms.id),
+		student_id: integer("student_id").notNull().references(() => students.id),
+		meeting_date: text("meeting_date").notNull(),
+		status: text("status").$type().notNull().default("H"),
+		note: text("note"),
+		recorded_by: text("recorded_by").notNull().references(() => users.id)
+	}, (t) => ({ unq: unique().on(t.classroom_id, t.student_id, t.meeting_date) }));
+	quizTemplates = sqliteTable("quiz_templates", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		created_by: text("created_by").notNull().references(() => users.id),
+		grade_level: integer("grade_level").notNull(),
+		tp_id: integer("tp_id").references(() => learningObjectives.id),
+		title: text("title").notNull(),
+		questions_json: text("questions_json").notNull(),
+		has_short_answer: integer("has_short_answer", { mode: "boolean" }).notNull().default(false),
+		is_shared: integer("is_shared", { mode: "boolean" }).notNull().default(true),
 		created_at: integer("created_at").notNull()
 	});
-	sessions = sqliteTable("sessions", {
-		id: text("id").primaryKey(),
-		user_id: text("user_id").notNull().references(() => users.id),
-		expires_at: integer("expires_at").notNull()
+	quizAssignments = sqliteTable("quiz_assignments", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		assignment_code: text("assignment_code").notNull().unique(),
+		template_id: integer("template_id").notNull().references(() => quizTemplates.id),
+		classroom_id: integer("classroom_id").notNull().references(() => classrooms.id),
+		assessment_id: integer("assessment_id").references(() => assessments.id),
+		access_token: text("access_token").notNull(),
+		is_remedial: integer("is_remedial", { mode: "boolean" }).notNull().default(false),
+		max_score_cap: real("max_score_cap"),
+		expires_at: integer("expires_at"),
+		is_active: integer("is_active", { mode: "boolean" }).notNull().default(true)
 	});
+	quizAttempts = sqliteTable("quiz_attempts", {
+		id: integer("id").primaryKey({ autoIncrement: true }),
+		assignment_id: integer("assignment_id").notNull().references(() => quizAssignments.id),
+		student_id: integer("student_id").notNull().references(() => students.id),
+		answers_json: text("answers_json").notNull(),
+		objective_score: real("objective_score").notNull().default(0),
+		ai_score: real("ai_score").notNull().default(0),
+		final_score: real("final_score"),
+		grading_status: text("grading_status").$type().notNull(),
+		ai_feedback_json: text("ai_feedback_json"),
+		submitted_at: integer("submitted_at").notNull(),
+		graded_at: integer("graded_at")
+	}, (t) => ({
+		unq: unique().on(t.assignment_id, t.student_id),
+		grading_status_idx: index("quiz_attempts_grading_status_idx").on(t.grading_status)
+	}));
 	schema = {
 		academicYears,
 		semesters,
@@ -28923,7 +29152,14 @@ var init_schema = __esmMin((() => {
 		assessments,
 		scores,
 		users,
-		sessions
+		sessions,
+		learningObjectives,
+		schedules,
+		teachingLogs,
+		attendanceRecords,
+		quizTemplates,
+		quizAssignments,
+		quizAttempts
 	};
 }));
 //#endregion
@@ -28936,34 +29172,13 @@ var init_client = __esmMin((() => {
 	init_schema();
 }));
 //#endregion
-//#region node_modules/drizzle-orm/operations.js
-var init_operations = __esmMin((() => {}));
-//#endregion
-//#region node_modules/drizzle-orm/index.js
-var init_drizzle_orm = __esmMin((() => {
-	init_alias$1();
-	init_column_builder();
-	init_column();
-	init_entity();
-	init_errors();
-	init_logger();
-	init_operations();
-	init_query_promise();
-	init_relations();
-	init_sql();
-	init_subquery$1();
-	init_table$2();
-	init_utils$2();
-	init_view_common();
-}));
-//#endregion
 //#region src/pages/academic-years/[id].astro
 var _id__exports$6 = /* @__PURE__ */ __exportAll({
 	default: () => $$Id$3,
-	file: () => $$file$7,
-	url: () => $$url$7
+	file: () => $$file$8,
+	url: () => $$url$8
 });
-var $$Id$3, $$file$7, $$url$7;
+var $$Id$3, $$file$8, $$url$8;
 var init__id_$6 = __esmMin((() => {
 	init_page_ssr();
 	init_compiler();
@@ -28980,27 +29195,28 @@ var init__id_$6 = __esmMin((() => {
 		const [year] = await db.select().from(academicYears).where(eq(academicYears.id, yearId)).limit(1);
 		if (!year) return Astro.redirect("/academic-years");
 		const yearSemesters = await db.select().from(semesters).where(eq(semesters.academic_year_id, yearId)).orderBy(asc(semesters.term_number));
-		return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": `Academic Year ${year.name}` }, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-6 max-w-4xl mx-auto"><div class="flex items-center space-x-2 text-xs text-slate-500"><a href="/academic-years" class="hover:underline">Academic Years</a><span>/</span><span class="text-slate-800 font-medium">${year.name}</span></div><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200"><div><h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Academic Year: ${year.name}</h1><p class="text-sm text-slate-500 mt-1">Status: ${year.is_active ? renderTemplate`<span class="text-emerald-600 font-semibold">Active</span>` : renderTemplate`<span class="text-slate-500">Inactive</span>`}</p></div><button type="button" onclick="document.getElementById('create-semester-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ Add Semester</button></div><div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">${yearSemesters.length === 0 ? renderTemplate`<div class="p-8 text-center text-slate-500">No semesters configured for this academic year yet. Click "+ Add Semester" (Ganjil / Genap).</div>` : renderTemplate`<table class="w-full text-left border-collapse text-sm"><thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600"><tr><th class="py-3 px-4">Semester</th><th class="py-3 px-4">Term</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">${yearSemesters.map((sem) => renderTemplate`<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-4 font-bold text-slate-900"><a${addAttribute(`/semesters/${sem.id}`, "href")} class="hover:text-indigo-600">Semester ${sem.name}</a></td><td class="py-3 px-4 text-slate-600">Term ${sem.term_number}</td><td class="py-3 px-4">${sem.is_active ? renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">● Active Term</span>` : renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Archived / Inactive</span>`}</td><td class="py-3 px-4 text-right space-x-2"><a${addAttribute(`/semesters/${sem.id}`, "href")} class="px-3 py-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-medium">View Classrooms →</a>${!sem.is_active && renderTemplate`<button type="button"${addAttribute(sem.id, "data-sem-id")} class="activate-sem-btn px-3 py-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-semibold rounded-md transition shadow-xs">Set Active</button>`}</td></tr>`)}</tbody></table>`}</div><dialog id="create-semester-modal"${addAttribute(yearId, "data-year-id")} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-base font-bold text-slate-900">Add Semester</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Semester Name *</label><select id="new-sem-name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"><option value="Ganjil">Ganjil (Odd / First Term)</option><option value="Genap">Genap (Even / Second Term)</option></select></div><div id="sem-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-semester-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-sem-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Add Semester</button></div></form></dialog></div>${renderScript($$result, "E:/TMS-proj/src/pages/academic-years/[id].astro?astro&type=script&index=0&lang.ts")}` })}`;
-	}, "E:/TMS-proj/src/pages/academic-years/[id].astro", void 0);
-	$$file$7 = "E:/TMS-proj/src/pages/academic-years/[id].astro";
-	$$url$7 = "/academic-years/[id]";
+		const isAdmin = Astro.locals.user?.role === "ADMIN";
+		return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": `Academic Year ${year.name}` }, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-6 max-w-4xl mx-auto"><div class="flex items-center space-x-2 text-xs text-slate-500"><a href="/academic-years" class="hover:underline">Academic Years</a><span>/</span><span class="text-slate-800 font-medium">${year.name}</span></div><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200"><div><h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Academic Year: ${year.name}</h1><p class="text-sm text-slate-500 mt-1">Status: ${year.is_active ? renderTemplate`<span class="text-emerald-600 font-semibold">Active</span>` : renderTemplate`<span class="text-slate-500">Inactive</span>`}</p></div>${isAdmin && renderTemplate`<button type="button" onclick="document.getElementById('create-semester-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ Add Semester</button>`}</div><div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">${yearSemesters.length === 0 ? renderTemplate`<div class="p-8 text-center text-slate-500">No semesters configured for this academic year yet. Click "+ Add Semester" (Ganjil / Genap).</div>` : renderTemplate`<table class="w-full text-left border-collapse text-sm"><thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600"><tr><th class="py-3 px-4">Semester</th><th class="py-3 px-4">Term</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">${yearSemesters.map((sem) => renderTemplate`<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-4 font-bold text-slate-900"><a${addAttribute(`/semesters/${sem.id}`, "href")} class="hover:text-indigo-600">Semester ${sem.name}</a></td><td class="py-3 px-4 text-slate-600">Term ${sem.term_number}</td><td class="py-3 px-4">${sem.is_active ? renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">● Active Term</span>` : renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Archived / Inactive</span>`}</td><td class="py-3 px-4 text-right space-x-2"><a${addAttribute(`/semesters/${sem.id}`, "href")} class="px-3 py-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-medium">View Classrooms →</a>${isAdmin && !sem.is_active && renderTemplate`<button type="button"${addAttribute(sem.id, "data-sem-id")} class="activate-sem-btn px-3 py-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-semibold rounded-md transition shadow-xs">Set Active</button>`}</td></tr>`)}</tbody></table>`}</div><dialog id="create-semester-modal"${addAttribute(yearId, "data-year-id")} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-base font-bold text-slate-900">Add Semester</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Semester Name *</label><select id="new-sem-name" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"><option value="Ganjil">Ganjil (Odd / First Term)</option><option value="Genap">Genap (Even / Second Term)</option></select></div><div id="sem-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-semester-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-sem-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Add Semester</button></div></form></dialog></div>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/[id].astro?astro&type=script&index=0&lang.ts")}` })}`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/[id].astro", void 0);
+	$$file$8 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/[id].astro";
+	$$url$8 = "/academic-years/[id]";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/academic-years/[id]@_@astro
-var _id____astro_exports$3 = /* @__PURE__ */ __exportAll({ page: () => page$26 });
-var page$26;
+var _id____astro_exports$3 = /* @__PURE__ */ __exportAll({ page: () => page$28 });
+var page$28;
 var init__id____astro$3 = __esmMin((() => {
 	init__id_$6();
-	page$26 = () => _id__exports$6;
+	page$28 = () => _id__exports$6;
 }));
 //#endregion
 //#region src/pages/academic-years/index.astro
 var academic_years_exports$1 = /* @__PURE__ */ __exportAll({
 	default: () => $$Index$1,
-	file: () => $$file$6,
-	url: () => $$url$6
+	file: () => $$file$7,
+	url: () => $$url$7
 });
-var $$Index$1, $$file$6, $$url$6;
+var $$Index$1, $$file$7, $$url$7;
 var init_academic_years$1 = __esmMin((() => {
 	init_page_ssr();
 	init_compiler();
@@ -29012,245 +29228,69 @@ var init_academic_years$1 = __esmMin((() => {
 		const Astro = $$result.createAstro($$props, $$slots);
 		Astro.self = $$Index$1;
 		const rows = await createDb(Astro.locals.runtime.env.TMS_DB).select().from(academicYears).orderBy(asc(academicYears.name));
-		return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": "Academic Years" }, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-6 max-w-4xl mx-auto"><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"><div><h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Academic Years</h1><p class="text-sm text-slate-500 mt-1">Manage school terms and active working contexts.</p></div><button type="button" onclick="document.getElementById('create-year-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ New Academic Year</button></div><div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">${rows.length === 0 ? renderTemplate`<div class="p-8 text-center text-slate-500">No academic years created yet. Click "+ New Academic Year" to begin.</div>` : renderTemplate`<table class="w-full text-left border-collapse text-sm"><thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600"><tr><th class="py-3 px-4">Year Name</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map((year) => renderTemplate`<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-4 font-bold text-slate-900"><a${addAttribute(`/academic-years/${year.id}`, "href")} class="hover:text-indigo-600 transition-colors">${year.name}</a></td><td class="py-3 px-4">${year.is_active ? renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">● Active</span>` : renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Inactive</span>`}</td><td class="py-3 px-4 text-right space-x-2"><a${addAttribute(`/academic-years/${year.id}`, "href")} class="px-3 py-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-medium">View Semesters →</a>${!year.is_active && renderTemplate`<button type="button"${addAttribute(year.id, "data-year-id")} class="activate-year-btn px-3 py-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-semibold rounded-md transition shadow-xs">Activate</button>`}</td></tr>`)}</tbody></table>`}</div><dialog id="create-year-modal" class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-base font-bold text-slate-900">New Academic Year</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Name (e.g. 2025/2026) *</label><input type="text" id="new-year-name" maxlength="20" required placeholder="2025/2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div id="year-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-year-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-year-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Create</button></div></form></dialog></div>${renderScript($$result, "E:/TMS-proj/src/pages/academic-years/index.astro?astro&type=script&index=0&lang.ts")}` })}`;
-	}, "E:/TMS-proj/src/pages/academic-years/index.astro", void 0);
-	$$file$6 = "E:/TMS-proj/src/pages/academic-years/index.astro";
-	$$url$6 = "/academic-years";
+		const isAdmin = Astro.locals.user?.role === "ADMIN";
+		return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": "Academic Years" }, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-6 max-w-4xl mx-auto"><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"><div><h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Academic Years</h1><p class="text-sm text-slate-500 mt-1">Manage school terms and active working contexts.</p></div>${isAdmin && renderTemplate`<button type="button" onclick="document.getElementById('create-year-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ New Academic Year</button>`}</div><div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">${rows.length === 0 ? renderTemplate`<div class="p-8 text-center text-slate-500">No academic years created yet. Click "+ New Academic Year" to begin.</div>` : renderTemplate`<table class="w-full text-left border-collapse text-sm"><thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600"><tr><th class="py-3 px-4">Year Name</th><th class="py-3 px-4">Status</th><th class="py-3 px-4 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map((year) => renderTemplate`<tr class="hover:bg-slate-50 transition-colors"><td class="py-3 px-4 font-bold text-slate-900"><a${addAttribute(`/academic-years/${year.id}`, "href")} class="hover:text-indigo-600 transition-colors">${year.name}</a></td><td class="py-3 px-4">${year.is_active ? renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">● Active</span>` : renderTemplate`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Inactive</span>`}</td><td class="py-3 px-4 text-right space-x-2"><a${addAttribute(`/academic-years/${year.id}`, "href")} class="px-3 py-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-medium">View Semesters →</a>${isAdmin && !year.is_active && renderTemplate`<button type="button"${addAttribute(year.id, "data-year-id")} class="activate-year-btn px-3 py-1.5 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 text-xs font-semibold rounded-md transition shadow-xs">Activate</button>`}</td></tr>`)}</tbody></table>`}</div><dialog id="create-year-modal" class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-base font-bold text-slate-900">New Academic Year</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Name (e.g. 2025/2026) *</label><input type="text" id="new-year-name" maxlength="20" required placeholder="2025/2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div id="year-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-year-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-year-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Create</button></div></form></dialog></div>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/index.astro?astro&type=script&index=0&lang.ts")}` })}`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/index.astro", void 0);
+	$$file$7 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/index.astro";
+	$$url$7 = "/academic-years";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/academic-years/index@_@astro
-var index___astro_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$25 });
-var page$25;
+var index___astro_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$27 });
+var page$27;
 var init_index___astro$1 = __esmMin((() => {
 	init_academic_years$1();
-	page$25 = () => academic_years_exports$1;
-}));
-//#endregion
-//#region src/pages/api/academic-years/[id]/activate.ts
-var activate_exports$1 = /* @__PURE__ */ __exportAll({ PATCH: () => PATCH$3 });
-var PATCH$3;
-var init_activate$1 = __esmMin((() => {
-	init_client();
-	init_schema();
-	init_drizzle_orm();
-	PATCH$3 = async ({ locals, params }) => {
-		const id = Number(params.id);
-		if (!id || isNaN(id)) return Response.json({ error: "invalid id" }, { status: 400 });
-		const d1 = locals.runtime?.env?.TMS_DB;
-		if (!d1) return Response.json({ error: "Database binding not found" }, { status: 500 });
-		const db = createDb(d1);
-		await db.batch([db.update(academicYears).set({ is_active: false }).where(ne(academicYears.id, id)), db.update(academicYears).set({ is_active: true }).where(eq(academicYears.id, id))]);
-		return Response.json({ success: true });
-	};
-}));
-//#endregion
-//#region \0virtual:astro:page:src/pages/api/academic-years/[id]/activate@_@ts
-var activate___ts_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$24 });
-var page$24;
-var init_activate___ts$1 = __esmMin((() => {
-	init_activate$1();
-	page$24 = () => activate_exports$1;
-}));
-//#endregion
-//#region src/pages/api/academic-years/index.ts
-var academic_years_exports = /* @__PURE__ */ __exportAll({
-	GET: () => GET$10,
-	POST: () => POST$10
-});
-var GET$10, POST$10;
-var init_academic_years = __esmMin((() => {
-	init_drizzle_orm();
-	init_client();
-	init_schema();
-	GET$10 = async ({ locals }) => {
-		const rows = await createDb(locals.runtime.env.TMS_DB).select().from(academicYears).orderBy(asc(academicYears.name));
-		return Response.json(rows);
-	};
-	POST$10 = async ({ locals, request }) => {
-		const db = createDb(locals.runtime.env.TMS_DB);
-		let body;
-		try {
-			body = await request.json();
-		} catch {
-			return Response.json({ error: "Invalid JSON body" }, { status: 422 });
-		}
-		const name = String(body?.name ?? "").trim();
-		if (!name || name.length > 20) return Response.json({ error: "name must be 1–20 characters" }, { status: 422 });
-		try {
-			const [row] = await db.insert(academicYears).values({
-				name,
-				is_active: false
-			}).returning();
-			return Response.json(row, { status: 201 });
-		} catch (e) {
-			if ((e instanceof Error ? e.message : String(e)).includes("UNIQUE")) return Response.json({ error: "name already exists" }, { status: 409 });
-			throw e;
-		}
-	};
-}));
-//#endregion
-//#region \0virtual:astro:page:src/pages/api/academic-years/index@_@ts
-var index___ts_exports$7 = /* @__PURE__ */ __exportAll({ page: () => page$23 });
-var page$23;
-var init_index___ts$7 = __esmMin((() => {
-	init_academic_years();
-	page$23 = () => academic_years_exports;
-}));
-//#endregion
-//#region src/pages/api/assessment-categories/[id].ts
-var _id__exports$5 = /* @__PURE__ */ __exportAll({
-	DELETE: () => DELETE$2,
-	GET: () => GET$9,
-	PUT: () => PUT$1
-});
-var GET$9, PUT$1, DELETE$2;
-var init__id_$5 = __esmMin((() => {
-	init_drizzle_orm();
-	init_client();
-	init_schema();
-	GET$9 = async ({ locals, params }) => {
-		const id = Number(params.id);
-		if (!Number.isInteger(id) || id <= 0) return Response.json({
-			error: "invalid id",
-			code: "INVALID_ID"
-		}, { status: 400 });
-		const [row] = await createDb(locals.runtime.env.TMS_DB).select().from(assessmentCategories).where(eq(assessmentCategories.id, id)).limit(1);
-		if (!row) return Response.json({
-			error: "Assessment category not found",
-			code: "NOT_FOUND"
-		}, { status: 404 });
-		return Response.json(row);
-	};
-	PUT$1 = async ({ locals, params, request }) => {
-		const id = Number(params.id);
-		if (!Number.isInteger(id) || id <= 0) return Response.json({
-			error: "invalid id",
-			code: "INVALID_ID"
-		}, { status: 400 });
-		const db = createDb(locals.runtime.env.TMS_DB);
-		let body;
-		try {
-			body = await request.json();
-		} catch {
-			return Response.json({
-				error: "Invalid JSON body",
-				code: "INVALID_JSON"
-			}, { status: 422 });
-		}
-		const [existing] = await db.select().from(assessmentCategories).where(eq(assessmentCategories.id, id)).limit(1);
-		if (!existing) return Response.json({
-			error: "Assessment category not found",
-			code: "NOT_FOUND"
-		}, { status: 404 });
-		const name = body?.name !== void 0 ? String(body.name).trim() : existing.name;
-		const weight = body?.weight !== void 0 ? Number(body.weight) : existing.weight;
-		if (!name || name.length > 100) return Response.json({
-			error: "name must be 1–100 characters",
-			code: "INVALID_NAME"
-		}, { status: 422 });
-		if (isNaN(weight) || weight < .01 || weight > 100) return Response.json({
-			error: "weight must be a number between 0.01 and 100.00",
-			code: "INVALID_WEIGHT"
-		}, { status: 422 });
-		try {
-			const [updated] = await db.update(assessmentCategories).set({
-				name,
-				weight
-			}).where(eq(assessmentCategories.id, id)).returning();
-			return Response.json(updated);
-		} catch (e) {
-			if (String(e?.message ?? "").includes("UNIQUE")) return Response.json({
-				error: "Assessment category name already exists",
-				code: "DUPLICATE_NAME"
-			}, { status: 409 });
-			throw e;
-		}
-	};
-	DELETE$2 = async ({ locals, params }) => {
-		const id = Number(params.id);
-		if (!Number.isInteger(id) || id <= 0) return Response.json({
-			error: "invalid id",
-			code: "INVALID_ID"
-		}, { status: 400 });
-		const db = createDb(locals.runtime.env.TMS_DB);
-		const [inUse] = await db.select().from(assessments).where(eq(assessments.category_id, id)).limit(1);
-		if (inUse) return Response.json({
-			error: "Cannot delete category that is currently used by assessments",
-			code: "IN_USE"
-		}, { status: 400 });
-		await db.delete(assessmentCategories).where(eq(assessmentCategories.id, id));
-		return Response.json({ success: true });
-	};
-}));
-//#endregion
-//#region \0virtual:astro:page:src/pages/api/assessment-categories/[id]@_@ts
-var _id____ts_exports$2 = /* @__PURE__ */ __exportAll({ page: () => page$22 });
-var page$22;
-var init__id____ts$2 = __esmMin((() => {
-	init__id_$5();
-	page$22 = () => _id__exports$5;
-}));
-//#endregion
-//#region src/pages/api/assessment-categories/index.ts
-var assessment_categories_exports = /* @__PURE__ */ __exportAll({
-	GET: () => GET$8,
-	POST: () => POST$9
-});
-var GET$8, POST$9;
-var init_assessment_categories = __esmMin((() => {
-	init_drizzle_orm();
-	init_client();
-	init_schema();
-	GET$8 = async ({ locals }) => {
-		const rows = await createDb(locals.runtime.env.TMS_DB).select().from(assessmentCategories).orderBy(asc(assessmentCategories.name));
-		return Response.json(rows);
-	};
-	POST$9 = async ({ locals, request }) => {
-		const db = createDb(locals.runtime.env.TMS_DB);
-		let body;
-		try {
-			body = await request.json();
-		} catch {
-			return Response.json({
-				error: "Invalid JSON body",
-				code: "INVALID_JSON"
-			}, { status: 422 });
-		}
-		const name = String(body?.name ?? "").trim();
-		const weight = Number(body?.weight);
-		if (!name || name.length > 100) return Response.json({
-			error: "name must be 1–100 characters",
-			code: "INVALID_NAME"
-		}, { status: 422 });
-		if (typeof body?.weight !== "number" || isNaN(weight) || weight < .01 || weight > 100) return Response.json({
-			error: "weight must be a number between 0.01 and 100.00",
-			code: "INVALID_WEIGHT"
-		}, { status: 422 });
-		try {
-			const [row] = await db.insert(assessmentCategories).values({
-				name,
-				weight
-			}).returning();
-			return Response.json(row, { status: 201 });
-		} catch (e) {
-			if (String(e?.message ?? "").includes("UNIQUE")) return Response.json({
-				error: "Assessment category name already exists",
-				code: "DUPLICATE_NAME"
-			}, { status: 409 });
-			throw e;
-		}
-	};
-}));
-//#endregion
-//#region \0virtual:astro:page:src/pages/api/assessment-categories/index@_@ts
-var index___ts_exports$6 = /* @__PURE__ */ __exportAll({ page: () => page$21 });
-var page$21;
-var init_index___ts$6 = __esmMin((() => {
-	init_assessment_categories();
-	page$21 = () => assessment_categories_exports;
+	page$27 = () => academic_years_exports$1;
 }));
 //#endregion
 //#region src/lib/guards.ts
+/**
+* Ensure the current user is an active ADMIN.
+* Returns null if authorized, or a 401/403 Response otherwise.
+*/
+function requireAdmin(locals) {
+	if (!locals.user) return Response.json({
+		error: "UNAUTHORIZED",
+		message: "Authentication required"
+	}, { status: 401 });
+	if (!locals.user.isActive) return Response.json({
+		error: "FORBIDDEN",
+		message: "Account is inactive"
+	}, { status: 403 });
+	if (locals.user.role !== "ADMIN") return Response.json({
+		error: "FORBIDDEN",
+		message: "Admin privileges required"
+	}, { status: 403 });
+	return null;
+}
+/**
+* Ensure the current user may access the given classroom (ADMIN or owning TEACHER).
+* Returns null if authorized, or a 401/403/404 Response otherwise.
+*/
+async function requireClassroomAccess(locals, db, classroomId) {
+	if (!locals.user) return Response.json({
+		error: "UNAUTHORIZED",
+		message: "Authentication required"
+	}, { status: 401 });
+	if (!locals.user.isActive) return Response.json({
+		error: "FORBIDDEN",
+		message: "Account is inactive"
+	}, { status: 403 });
+	const [cls] = await db.select({
+		id: classrooms.id,
+		teacher_id: classrooms.teacher_id
+	}).from(classrooms).where(eq(classrooms.id, classroomId)).limit(1);
+	if (!cls) return Response.json({
+		error: "NOT_FOUND",
+		message: "Classroom not found"
+	}, { status: 404 });
+	if (locals.user.role === "ADMIN") return null;
+	if (cls.teacher_id !== locals.user.id) return Response.json({
+		error: "FORBIDDEN",
+		message: "You do not have access to this classroom"
+	}, { status: 403 });
+	return null;
+}
 async function checkClassroomActive(db, classroomId) {
 	const [cls] = await db.select({
 		id: classrooms.id,
@@ -29310,6 +29350,244 @@ var init_guards = __esmMin((() => {
 	init_schema();
 }));
 //#endregion
+//#region src/pages/api/academic-years/[id]/activate.ts
+var activate_exports$1 = /* @__PURE__ */ __exportAll({ PATCH: () => PATCH$3 });
+var PATCH$3;
+var init_activate$1 = __esmMin((() => {
+	init_client();
+	init_schema();
+	init_drizzle_orm();
+	init_guards();
+	PATCH$3 = async ({ locals, params }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
+		const id = Number(params.id);
+		if (!id || isNaN(id)) return Response.json({ error: "invalid id" }, { status: 400 });
+		const d1 = locals.runtime?.env?.TMS_DB;
+		if (!d1) return Response.json({ error: "Database binding not found" }, { status: 500 });
+		const db = createDb(d1);
+		await db.batch([db.update(academicYears).set({ is_active: false }).where(ne(academicYears.id, id)), db.update(academicYears).set({ is_active: true }).where(eq(academicYears.id, id))]);
+		return Response.json({ success: true });
+	};
+}));
+//#endregion
+//#region \0virtual:astro:page:src/pages/api/academic-years/[id]/activate@_@ts
+var activate___ts_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$26 });
+var page$26;
+var init_activate___ts$1 = __esmMin((() => {
+	init_activate$1();
+	page$26 = () => activate_exports$1;
+}));
+//#endregion
+//#region src/pages/api/academic-years/index.ts
+var academic_years_exports = /* @__PURE__ */ __exportAll({
+	GET: () => GET$10,
+	POST: () => POST$11
+});
+var GET$10, POST$11;
+var init_academic_years = __esmMin((() => {
+	init_drizzle_orm();
+	init_client();
+	init_schema();
+	init_guards();
+	GET$10 = async ({ locals }) => {
+		const rows = await createDb(locals.runtime.env.TMS_DB).select().from(academicYears).orderBy(asc(academicYears.name));
+		return Response.json(rows);
+	};
+	POST$11 = async ({ locals, request }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
+		const db = createDb(locals.runtime.env.TMS_DB);
+		let body;
+		try {
+			body = await request.json();
+		} catch {
+			return Response.json({ error: "Invalid JSON body" }, { status: 422 });
+		}
+		const name = String(body?.name ?? "").trim();
+		if (!name || name.length > 20) return Response.json({ error: "name must be 1–20 characters" }, { status: 422 });
+		try {
+			const [row] = await db.insert(academicYears).values({
+				name,
+				is_active: false
+			}).returning();
+			return Response.json(row, { status: 201 });
+		} catch (e) {
+			if ((e instanceof Error ? e.message : String(e)).includes("UNIQUE")) return Response.json({ error: "name already exists" }, { status: 409 });
+			throw e;
+		}
+	};
+}));
+//#endregion
+//#region \0virtual:astro:page:src/pages/api/academic-years/index@_@ts
+var index___ts_exports$7 = /* @__PURE__ */ __exportAll({ page: () => page$25 });
+var page$25;
+var init_index___ts$7 = __esmMin((() => {
+	init_academic_years();
+	page$25 = () => academic_years_exports;
+}));
+//#endregion
+//#region src/pages/api/assessment-categories/[id].ts
+var _id__exports$5 = /* @__PURE__ */ __exportAll({
+	DELETE: () => DELETE$2,
+	GET: () => GET$9,
+	PUT: () => PUT$1
+});
+var GET$9, PUT$1, DELETE$2;
+var init__id_$5 = __esmMin((() => {
+	init_drizzle_orm();
+	init_client();
+	init_schema();
+	init_guards();
+	GET$9 = async ({ locals, params }) => {
+		const id = Number(params.id);
+		if (!Number.isInteger(id) || id <= 0) return Response.json({
+			error: "invalid id",
+			code: "INVALID_ID"
+		}, { status: 400 });
+		const [row] = await createDb(locals.runtime.env.TMS_DB).select().from(assessmentCategories).where(eq(assessmentCategories.id, id)).limit(1);
+		if (!row) return Response.json({
+			error: "Assessment category not found",
+			code: "NOT_FOUND"
+		}, { status: 404 });
+		return Response.json(row);
+	};
+	PUT$1 = async ({ locals, params, request }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
+		const id = Number(params.id);
+		if (!Number.isInteger(id) || id <= 0) return Response.json({
+			error: "invalid id",
+			code: "INVALID_ID"
+		}, { status: 400 });
+		const db = createDb(locals.runtime.env.TMS_DB);
+		let body;
+		try {
+			body = await request.json();
+		} catch {
+			return Response.json({
+				error: "Invalid JSON body",
+				code: "INVALID_JSON"
+			}, { status: 422 });
+		}
+		const [existing] = await db.select().from(assessmentCategories).where(eq(assessmentCategories.id, id)).limit(1);
+		if (!existing) return Response.json({
+			error: "Assessment category not found",
+			code: "NOT_FOUND"
+		}, { status: 404 });
+		const name = body?.name !== void 0 ? String(body.name).trim() : existing.name;
+		const weight = body?.weight !== void 0 ? Number(body.weight) : existing.weight;
+		if (!name || name.length > 100) return Response.json({
+			error: "name must be 1–100 characters",
+			code: "INVALID_NAME"
+		}, { status: 422 });
+		if (isNaN(weight) || weight < .01 || weight > 100) return Response.json({
+			error: "weight must be a number between 0.01 and 100.00",
+			code: "INVALID_WEIGHT"
+		}, { status: 422 });
+		try {
+			const [updated] = await db.update(assessmentCategories).set({
+				name,
+				weight
+			}).where(eq(assessmentCategories.id, id)).returning();
+			return Response.json(updated);
+		} catch (e) {
+			if (String(e?.message ?? "").includes("UNIQUE")) return Response.json({
+				error: "Assessment category name already exists",
+				code: "DUPLICATE_NAME"
+			}, { status: 409 });
+			throw e;
+		}
+	};
+	DELETE$2 = async ({ locals, params }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
+		const id = Number(params.id);
+		if (!Number.isInteger(id) || id <= 0) return Response.json({
+			error: "invalid id",
+			code: "INVALID_ID"
+		}, { status: 400 });
+		const db = createDb(locals.runtime.env.TMS_DB);
+		const [inUse] = await db.select().from(assessments).where(eq(assessments.category_id, id)).limit(1);
+		if (inUse) return Response.json({
+			error: "Cannot delete category that is currently used by assessments",
+			code: "IN_USE"
+		}, { status: 400 });
+		await db.delete(assessmentCategories).where(eq(assessmentCategories.id, id));
+		return Response.json({ success: true });
+	};
+}));
+//#endregion
+//#region \0virtual:astro:page:src/pages/api/assessment-categories/[id]@_@ts
+var _id____ts_exports$2 = /* @__PURE__ */ __exportAll({ page: () => page$24 });
+var page$24;
+var init__id____ts$2 = __esmMin((() => {
+	init__id_$5();
+	page$24 = () => _id__exports$5;
+}));
+//#endregion
+//#region src/pages/api/assessment-categories/index.ts
+var assessment_categories_exports = /* @__PURE__ */ __exportAll({
+	GET: () => GET$8,
+	POST: () => POST$10
+});
+var GET$8, POST$10;
+var init_assessment_categories = __esmMin((() => {
+	init_drizzle_orm();
+	init_client();
+	init_schema();
+	init_guards();
+	GET$8 = async ({ locals }) => {
+		const rows = await createDb(locals.runtime.env.TMS_DB).select().from(assessmentCategories).orderBy(asc(assessmentCategories.name));
+		return Response.json(rows);
+	};
+	POST$10 = async ({ locals, request }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
+		const db = createDb(locals.runtime.env.TMS_DB);
+		let body;
+		try {
+			body = await request.json();
+		} catch {
+			return Response.json({
+				error: "Invalid JSON body",
+				code: "INVALID_JSON"
+			}, { status: 422 });
+		}
+		const name = String(body?.name ?? "").trim();
+		const weight = Number(body?.weight);
+		if (!name || name.length > 100) return Response.json({
+			error: "name must be 1–100 characters",
+			code: "INVALID_NAME"
+		}, { status: 422 });
+		if (typeof body?.weight !== "number" || isNaN(weight) || weight < .01 || weight > 100) return Response.json({
+			error: "weight must be a number between 0.01 and 100.00",
+			code: "INVALID_WEIGHT"
+		}, { status: 422 });
+		try {
+			const [row] = await db.insert(assessmentCategories).values({
+				name,
+				weight
+			}).returning();
+			return Response.json(row, { status: 201 });
+		} catch (e) {
+			if (String(e?.message ?? "").includes("UNIQUE")) return Response.json({
+				error: "Assessment category name already exists",
+				code: "DUPLICATE_NAME"
+			}, { status: 409 });
+			throw e;
+		}
+	};
+}));
+//#endregion
+//#region \0virtual:astro:page:src/pages/api/assessment-categories/index@_@ts
+var index___ts_exports$6 = /* @__PURE__ */ __exportAll({ page: () => page$23 });
+var page$23;
+var init_index___ts$6 = __esmMin((() => {
+	init_assessment_categories();
+	page$23 = () => assessment_categories_exports;
+}));
+//#endregion
 //#region src/pages/api/assessments/[id]/reorder.ts
 var reorder_exports = /* @__PURE__ */ __exportAll({ PATCH: () => PATCH$2 });
 var PATCH$2;
@@ -29355,6 +29633,8 @@ var init_reorder = __esmMin((() => {
 			error: "Assessment or classroom not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const guard = await checkClassroomActive(db, classroomId);
 		if (guard.notFound) return Response.json({
 			error: "Classroom not found",
@@ -29381,11 +29661,11 @@ var init_reorder = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/assessments/[id]/reorder@_@ts
-var reorder___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$20 });
-var page$20;
+var reorder___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$22 });
+var page$22;
 var init_reorder___ts = __esmMin((() => {
 	init_reorder();
-	page$20 = () => reorder_exports;
+	page$22 = () => reorder_exports;
 }));
 //#endregion
 //#region src/pages/api/assessments/[id].ts
@@ -29406,11 +29686,14 @@ var init__id_$4 = __esmMin((() => {
 			error: "invalid id",
 			code: "INVALID_ID"
 		}, { status: 400 });
-		const [row] = await createDb(locals.runtime.env.TMS_DB).select().from(assessments).where(eq(assessments.id, id)).limit(1);
+		const db = createDb(locals.runtime.env.TMS_DB);
+		const [row] = await db.select().from(assessments).where(eq(assessments.id, id)).limit(1);
 		if (!row) return Response.json({
 			error: "Assessment not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, row.classroom_id);
+		if (accessDenied) return accessDenied;
 		return Response.json(row);
 	};
 	PUT = async ({ locals, params, request }) => {
@@ -29434,6 +29717,8 @@ var init__id_$4 = __esmMin((() => {
 			error: "Assessment not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, guard.assessment.classroom_id);
+		if (accessDenied) return accessDenied;
 		if (guard.archived) return Response.json({
 			error: "Cannot modify archived semester",
 			code: "SEMESTER_ARCHIVED"
@@ -29490,6 +29775,8 @@ var init__id_$4 = __esmMin((() => {
 			error: "Assessment not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, guard.assessment.classroom_id);
+		if (accessDenied) return accessDenied;
 		if (guard.archived) return Response.json({
 			error: "Cannot modify archived semester",
 			code: "SEMESTER_ARCHIVED"
@@ -29501,11 +29788,11 @@ var init__id_$4 = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/assessments/[id]@_@ts
-var _id____ts_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$19 });
-var page$19;
+var _id____ts_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$21 });
+var page$21;
 var init__id____ts$1 = __esmMin((() => {
 	init__id_$4();
-	page$19 = () => _id__exports$4;
+	page$21 = () => _id__exports$4;
 }));
 //#endregion
 //#region src/lib/assessments.ts
@@ -29525,9 +29812,9 @@ var init_assessments$1 = __esmMin((() => {}));
 //#region src/pages/api/assessments/index.ts
 var assessments_exports = /* @__PURE__ */ __exportAll({
 	GET: () => GET$6,
-	POST: () => POST$8
+	POST: () => POST$9
 });
-var GET$6, POST$8;
+var GET$6, POST$9;
 var init_assessments = __esmMin((() => {
 	init_drizzle_orm();
 	init_client();
@@ -29546,6 +29833,8 @@ var init_assessments = __esmMin((() => {
 			error: "classroom_id must be a positive integer",
 			code: "INVALID_CLASSROOM_ID"
 		}, { status: 422 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const rows = await db.select({
 			id: assessments.id,
 			classroom_id: assessments.classroom_id,
@@ -29559,7 +29848,7 @@ var init_assessments = __esmMin((() => {
 		}).from(assessments).innerJoin(assessmentCategories, eq(assessments.category_id, assessmentCategories.id)).where(eq(assessments.classroom_id, classroomId)).orderBy(asc(assessments.order_index));
 		return Response.json(rows);
 	};
-	POST$8 = async ({ locals, request }) => {
+	POST$9 = async ({ locals, request }) => {
 		const db = createDb(locals.runtime.env.TMS_DB);
 		let body;
 		try {
@@ -29595,6 +29884,8 @@ var init_assessments = __esmMin((() => {
 			error: `passing_score must be between 0 and max_score (${maxScore})`,
 			code: "INVALID_PASSING_SCORE"
 		}, { status: 422 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const guard = await checkClassroomActive(db, classroomId);
 		if (guard.notFound) return Response.json({
 			error: "Classroom not found",
@@ -29631,11 +29922,11 @@ var init_assessments = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/assessments/index@_@ts
-var index___ts_exports$5 = /* @__PURE__ */ __exportAll({ page: () => page$18 });
-var page$18;
+var index___ts_exports$5 = /* @__PURE__ */ __exportAll({ page: () => page$20 });
+var page$20;
 var init_index___ts$5 = __esmMin((() => {
 	init_assessments();
-	page$18 = () => assessments_exports;
+	page$20 = () => assessments_exports;
 }));
 //#endregion
 //#region src/lib/auth.ts
@@ -29647,6 +29938,24 @@ function hexToBuffer(hex) {
 	const bytes = new Uint8Array(hex.length / 2);
 	for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
 	return bytes;
+}
+/**
+* Hash a password using PBKDF2-SHA256 with a unique random salt via Web Crypto API.
+*/
+async function hashPassword(password) {
+	const saltBytes = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
+	const salt = bufferToHex(saltBytes);
+	const enc = new TextEncoder();
+	const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), { name: "PBKDF2" }, false, ["deriveBits"]);
+	return {
+		hash: bufferToHex(await crypto.subtle.deriveBits({
+			name: "PBKDF2",
+			salt: saltBytes,
+			iterations: PBKDF2_ITERATIONS,
+			hash: "SHA-256"
+		}, keyMaterial, KEY_LENGTH_BITS)),
+		salt
+	};
 }
 /**
 * Verify a candidate password against an existing PBKDF2 hash and salt.
@@ -29681,7 +29990,7 @@ async function createSession(userId, db) {
 }
 /**
 * Validate a session token against D1.
-* Returns the associated user record if valid and not expired, null otherwise.
+* Returns the associated user record if valid, active, and not expired; null otherwise.
 */
 async function validateSession(sessionId, db) {
 	if (!sessionId) return null;
@@ -29696,9 +30005,14 @@ async function validateSession(sessionId, db) {
 		} catch {}
 		return null;
 	}
+	if (!result.user.is_active) return null;
 	return { user: {
 		id: result.user.id,
-		username: result.user.username
+		username: result.user.username,
+		displayName: result.user.display_name ?? null,
+		role: result.user.role === "ADMIN" ? "ADMIN" : "TEACHER",
+		isActive: Boolean(result.user.is_active),
+		mustChangePassword: Boolean(result.user.must_change_password)
 	} };
 }
 /**
@@ -29716,6 +30030,74 @@ var init_auth = __esmMin((() => {
 	SESSION_MAX_AGE_SECONDS = 2592e3;
 	PBKDF2_ITERATIONS = 1e5;
 	KEY_LENGTH_BITS = 256;
+}));
+//#endregion
+//#region src/pages/api/auth/change-password.ts
+var change_password_exports = /* @__PURE__ */ __exportAll({ POST: () => POST$8 });
+var POST$8;
+var init_change_password = __esmMin((() => {
+	init_drizzle_orm();
+	init_client();
+	init_schema();
+	init_auth();
+	POST$8 = async ({ request, locals }) => {
+		if (!locals.user) return Response.json({
+			error: "UNAUTHORIZED",
+			message: "Authentication required"
+		}, { status: 401 });
+		const d1 = locals.runtime?.env?.TMS_DB;
+		if (!d1) return Response.json({
+			error: "DATABASE_UNAVAILABLE",
+			message: "Database binding not found"
+		}, { status: 500 });
+		let body;
+		try {
+			body = await request.json();
+		} catch {
+			return Response.json({
+				error: "INVALID_PAYLOAD",
+				message: "Expected JSON body"
+			}, { status: 400 });
+		}
+		const currentPassword = typeof body?.currentPassword === "string" ? body.currentPassword : typeof body?.current_password === "string" ? body.current_password : "";
+		const newPassword = typeof body?.newPassword === "string" ? body.newPassword : typeof body?.new_password === "string" ? body.new_password : "";
+		if (!currentPassword || !newPassword) return Response.json({
+			error: "MISSING_FIELDS",
+			message: "Current password and new password are required"
+		}, { status: 400 });
+		if (newPassword.length < 8) return Response.json({
+			error: "WEAK_PASSWORD",
+			message: "New password must be at least 8 characters"
+		}, { status: 400 });
+		const db = createDb(d1);
+		const user = await db.select().from(users).where(eq(users.id, locals.user.id)).get();
+		if (!user || !user.is_active) return Response.json({
+			error: "FORBIDDEN",
+			message: "Account is inactive or unavailable"
+		}, { status: 403 });
+		if (!await verifyPassword(currentPassword, user.password_hash, user.salt)) return Response.json({
+			error: "INVALID_CURRENT_PASSWORD",
+			message: "Current password is incorrect"
+		}, { status: 400 });
+		const { hash, salt } = await hashPassword(newPassword);
+		await db.update(users).set({
+			password_hash: hash,
+			salt,
+			must_change_password: false
+		}).where(eq(users.id, user.id));
+		return Response.json({
+			success: true,
+			message: "Password updated successfully"
+		});
+	};
+}));
+//#endregion
+//#region \0virtual:astro:page:src/pages/api/auth/change-password@_@ts
+var change_password___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$19 });
+var page$19;
+var init_change_password___ts = __esmMin((() => {
+	init_change_password();
+	page$19 = () => change_password_exports;
 }));
 //#endregion
 //#region src/pages/api/auth/login.ts
@@ -29757,6 +30139,10 @@ var init_login$1 = __esmMin((() => {
 			error: "INVALID_CREDENTIALS",
 			message: "Invalid username or password"
 		}, { status: 401 });
+		if (!user.is_active) return Response.json({
+			error: "ACCOUNT_INACTIVE",
+			message: "Account is inactive"
+		}, { status: 403 });
 		const sessionId = await createSession(user.id, db);
 		cookies.set(SESSION_COOKIE_NAME, sessionId, {
 			httpOnly: true,
@@ -29769,18 +30155,22 @@ var init_login$1 = __esmMin((() => {
 			success: true,
 			user: {
 				id: user.id,
-				username: user.username
+				username: user.username,
+				displayName: user.display_name ?? null,
+				role: user.role === "ADMIN" ? "ADMIN" : "TEACHER",
+				isActive: Boolean(user.is_active),
+				mustChangePassword: Boolean(user.must_change_password)
 			}
 		});
 	};
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/auth/login@_@ts
-var login___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$17 });
-var page$17;
+var login___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$18 });
+var page$18;
 var init_login___ts = __esmMin((() => {
 	init_login$1();
-	page$17 = () => login_exports$1;
+	page$18 = () => login_exports$1;
 }));
 //#endregion
 //#region src/pages/api/auth/logout.ts
@@ -29803,11 +30193,11 @@ var init_logout = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/auth/logout@_@ts
-var logout___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$16 });
-var page$16;
+var logout___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$17 });
+var page$17;
 var init_logout___ts = __esmMin((() => {
 	init_logout();
-	page$16 = () => logout_exports;
+	page$17 = () => logout_exports;
 }));
 //#endregion
 //#region src/pages/api/classrooms/[id]/matrix.ts
@@ -29817,6 +30207,7 @@ var init_matrix = __esmMin((() => {
 	init_client();
 	init_schema();
 	init_drizzle_orm();
+	init_guards();
 	GET$5 = async (context) => {
 		const classroomId = Number(context.params.id);
 		if (!classroomId || isNaN(classroomId)) return new Response(JSON.stringify({
@@ -29835,6 +30226,8 @@ var init_matrix = __esmMin((() => {
 			headers: { "Content-Type": "application/json" }
 		});
 		const db = createDb(d1);
+		const accessDenied = await requireClassroomAccess(context.locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const [cls] = await db.select({
 			id: classrooms.id,
 			name: classrooms.name,
@@ -29887,18 +30280,18 @@ var init_matrix = __esmMin((() => {
 			status: 200,
 			headers: {
 				"Content-Type": "application/json",
-				"Cache-Control": "public, max-age=10, s-maxage=30"
+				"Cache-Control": "private, no-store"
 			}
 		});
 	};
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/classrooms/[id]/matrix@_@ts
-var matrix___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$15 });
-var page$15;
+var matrix___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$16 });
+var page$16;
 var init_matrix___ts = __esmMin((() => {
 	init_matrix();
-	page$15 = () => matrix_exports;
+	page$16 = () => matrix_exports;
 }));
 //#endregion
 //#region src/pages/api/classrooms/index.ts
@@ -29912,19 +30305,36 @@ var init_classrooms = __esmMin((() => {
 	init_client();
 	init_schema();
 	GET$4 = async ({ locals, url }) => {
+		if (!locals.user) return Response.json({
+			error: "UNAUTHORIZED",
+			message: "Authentication required"
+		}, { status: 401 });
+		if (!locals.user.isActive) return Response.json({
+			error: "FORBIDDEN",
+			message: "Account is inactive"
+		}, { status: 403 });
 		const db = createDb(locals.runtime.env.TMS_DB);
 		const semesterIdParam = url.searchParams.get("semester_id");
-		const query = db.select().from(classrooms).orderBy(asc(classrooms.name));
+		const conditions = [];
+		if (locals.user.role !== "ADMIN") conditions.push(eq(classrooms.teacher_id, locals.user.id));
 		if (semesterIdParam) {
 			const semesterId = Number(semesterIdParam);
 			if (!Number.isInteger(semesterId) || semesterId <= 0) return Response.json({ error: "semester_id must be a positive integer" }, { status: 422 });
-			const rows = await query.where(eq(classrooms.semester_id, semesterId));
-			return Response.json(rows);
+			conditions.push(eq(classrooms.semester_id, semesterId));
 		}
-		const rows = await query;
+		const baseQuery = db.select().from(classrooms);
+		const rows = conditions.length === 0 ? await baseQuery.orderBy(asc(classrooms.name)) : conditions.length === 1 ? await baseQuery.where(conditions[0]).orderBy(asc(classrooms.name)) : await baseQuery.where(and(...conditions)).orderBy(asc(classrooms.name));
 		return Response.json(rows);
 	};
 	POST$5 = async ({ locals, request }) => {
+		if (!locals.user) return Response.json({
+			error: "UNAUTHORIZED",
+			message: "Authentication required"
+		}, { status: 401 });
+		if (!locals.user.isActive) return Response.json({
+			error: "FORBIDDEN",
+			message: "Account is inactive"
+		}, { status: 403 });
 		const db = createDb(locals.runtime.env.TMS_DB);
 		let body;
 		try {
@@ -29937,16 +30347,21 @@ var init_classrooms = __esmMin((() => {
 		const subject = String(data?.subject ?? "").trim();
 		const semesterIdRaw = data?.semester_id;
 		const semesterId = Number(semesterIdRaw);
+		const gradeLevel = data?.grade_level !== void 0 ? Number(data.grade_level) : 8;
 		if (!name || name.length > 100) return Response.json({ error: "name must be 1–100 characters" }, { status: 422 });
 		if (!subject) return Response.json({ error: "subject is required" }, { status: 422 });
 		if (!semesterIdRaw || !Number.isInteger(semesterId) || semesterId <= 0) return Response.json({ error: "semester_id is required" }, { status: 422 });
+		if (!Number.isInteger(gradeLevel) || gradeLevel <= 0) return Response.json({ error: "grade_level must be a positive integer" }, { status: 422 });
+		const requestedTeacherId = locals.user.role === "ADMIN" && typeof data?.teacher_id === "string" && data.teacher_id.trim().length > 0 ? data.teacher_id.trim() : locals.user.id;
 		const [sem] = await db.select().from(semesters).where(eq(semesters.id, semesterId)).limit(1);
 		if (!sem) return Response.json({ error: "semester not found" }, { status: 422 });
 		try {
 			const [row] = await db.insert(classrooms).values({
 				name,
 				subject,
-				semester_id: semesterId
+				semester_id: semesterId,
+				teacher_id: requestedTeacherId,
+				grade_level: gradeLevel
 			}).returning();
 			return Response.json(row, { status: 201 });
 		} catch (e) {
@@ -29957,11 +30372,11 @@ var init_classrooms = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/classrooms/index@_@ts
-var index___ts_exports$4 = /* @__PURE__ */ __exportAll({ page: () => page$14 });
-var page$14;
+var index___ts_exports$4 = /* @__PURE__ */ __exportAll({ page: () => page$15 });
+var page$15;
 var init_index___ts$4 = __esmMin((() => {
 	init_classrooms();
-	page$14 = () => classrooms_exports;
+	page$15 = () => classrooms_exports;
 }));
 //#endregion
 //#region src/lib/tsv.ts
@@ -30092,6 +30507,8 @@ var init_import = __esmMin((() => {
 			error: "classroom_id must be a positive integer",
 			code: "INVALID_CLASSROOM_ID"
 		}, { status: 422 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const guard = await checkClassroomActive(db, classroomId);
 		if (guard.notFound) return Response.json({
 			error: "Classroom not found",
@@ -30224,11 +30641,11 @@ var init_import = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/enrollments/import@_@ts
-var import___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$13 });
-var page$13;
+var import___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$14 });
+var page$14;
 var init_import___ts = __esmMin((() => {
 	init_import();
-	page$13 = () => import_exports;
+	page$14 = () => import_exports;
 }));
 //#endregion
 //#region src/pages/api/enrollments/[id].ts
@@ -30251,6 +30668,8 @@ var init__id_$3 = __esmMin((() => {
 			error: "enrollment not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, guard.enrollment.classroom_id);
+		if (accessDenied) return accessDenied;
 		if (guard.archived) return Response.json({
 			error: "Cannot modify archived semester",
 			code: "SEMESTER_ARCHIVED"
@@ -30261,11 +30680,11 @@ var init__id_$3 = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/enrollments/[id]@_@ts
-var _id____ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$12 });
-var page$12;
+var _id____ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$13 });
+var page$13;
 var init__id____ts = __esmMin((() => {
 	init__id_$3();
-	page$12 = () => _id__exports$3;
+	page$13 = () => _id__exports$3;
 }));
 //#endregion
 //#region src/pages/api/enrollments/index.ts
@@ -30291,6 +30710,8 @@ var init_enrollments = __esmMin((() => {
 			error: "classroom_id must be a positive integer",
 			code: "INVALID_CLASSROOM_ID"
 		}, { status: 422 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const rows = await db.select({
 			id: enrollments.id,
 			classroom_id: enrollments.classroom_id,
@@ -30327,6 +30748,8 @@ var init_enrollments = __esmMin((() => {
 			error: "attendance_number must be an integer between 1 and 99",
 			code: "INVALID_ATTENDANCE_NUMBER"
 		}, { status: 422 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const guard = await checkClassroomActive(db, classroomId);
 		if (guard.notFound) return Response.json({
 			error: "Classroom not found",
@@ -30369,11 +30792,11 @@ var init_enrollments = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/enrollments/index@_@ts
-var index___ts_exports$3 = /* @__PURE__ */ __exportAll({ page: () => page$11 });
-var page$11;
+var index___ts_exports$3 = /* @__PURE__ */ __exportAll({ page: () => page$12 });
+var page$12;
 var init_index___ts$3 = __esmMin((() => {
 	init_enrollments();
-	page$11 = () => enrollments_exports;
+	page$12 = () => enrollments_exports;
 }));
 //#endregion
 //#region src/lib/remedial.ts
@@ -30436,6 +30859,8 @@ var init_remedial = __esmMin((() => {
 			error: "Score not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, guard.assessment.classroom_id);
+		if (accessDenied) return accessDenied;
 		if (guard.archived) return Response.json({
 			error: "Cannot modify archived semester",
 			code: "SEMESTER_ARCHIVED"
@@ -30464,11 +30889,11 @@ var init_remedial = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/scores/[id]/remedial@_@ts
-var remedial___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$10 });
-var page$10;
+var remedial___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$11 });
+var page$11;
 var init_remedial___ts = __esmMin((() => {
 	init_remedial();
-	page$10 = () => remedial_exports;
+	page$11 = () => remedial_exports;
 }));
 //#endregion
 //#region src/pages/api/scores/index.ts
@@ -30495,6 +30920,8 @@ var init_scores = __esmMin((() => {
 			error: "classroom_id must be a positive integer",
 			code: "INVALID_CLASSROOM_ID"
 		}, { status: 422 });
+		const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const classroomAssessments = await db.select({ id: assessments.id }).from(assessments).where(eq(assessments.classroom_id, classroomId));
 		if (classroomAssessments.length === 0) return Response.json({});
 		const assessmentIds = classroomAssessments.map((a) => a.id);
@@ -30530,6 +30957,8 @@ var init_scores = __esmMin((() => {
 			error: "Assessment not found",
 			code: "NOT_FOUND"
 		}, { status: 404 });
+		const accessDenied = await requireClassroomAccess(locals, db, guard.assessment.classroom_id);
+		if (accessDenied) return accessDenied;
 		if (guard.archived) return Response.json({
 			error: "Cannot modify archived semester",
 			code: "SEMESTER_ARCHIVED"
@@ -30571,11 +31000,11 @@ var init_scores = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/scores/index@_@ts
-var index___ts_exports$2 = /* @__PURE__ */ __exportAll({ page: () => page$9 });
-var page$9;
+var index___ts_exports$2 = /* @__PURE__ */ __exportAll({ page: () => page$10 });
+var page$10;
 var init_index___ts$2 = __esmMin((() => {
 	init_scores();
-	page$9 = () => scores_exports;
+	page$10 = () => scores_exports;
 }));
 //#endregion
 //#region src/pages/api/semesters/[id]/activate.ts
@@ -30585,7 +31014,10 @@ var init_activate = __esmMin((() => {
 	init_client();
 	init_schema();
 	init_drizzle_orm();
+	init_guards();
 	PATCH = async ({ locals, params }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
 		const id = Number(params.id);
 		if (!id || isNaN(id)) return Response.json({ error: "invalid id" }, { status: 400 });
 		const d1 = locals.runtime?.env?.TMS_DB;
@@ -30597,11 +31029,11 @@ var init_activate = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/semesters/[id]/activate@_@ts
-var activate___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$8 });
-var page$8;
+var activate___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$9 });
+var page$9;
 var init_activate___ts = __esmMin((() => {
 	init_activate();
-	page$8 = () => activate_exports;
+	page$9 = () => activate_exports;
 }));
 //#endregion
 //#region src/pages/api/semesters/index.ts
@@ -30614,6 +31046,7 @@ var init_semesters = __esmMin((() => {
 	init_drizzle_orm();
 	init_client();
 	init_schema();
+	init_guards();
 	GET$1 = async ({ locals, url }) => {
 		const db = createDb(locals.runtime.env.TMS_DB);
 		const academicYearIdParam = url.searchParams.get("academic_year_id");
@@ -30622,6 +31055,8 @@ var init_semesters = __esmMin((() => {
 		return Response.json(rows);
 	};
 	POST$1 = async ({ locals, request }) => {
+		const denied = requireAdmin(locals);
+		if (denied) return denied;
 		const db = createDb(locals.runtime.env.TMS_DB);
 		let body;
 		try {
@@ -30654,11 +31089,11 @@ var init_semesters = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/semesters/index@_@ts
-var index___ts_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$7 });
-var page$7;
+var index___ts_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$8 });
+var page$8;
 var init_index___ts$1 = __esmMin((() => {
 	init_semesters();
-	page$7 = () => semesters_exports;
+	page$8 = () => semesters_exports;
 }));
 //#endregion
 //#region src/pages/api/students/index.ts
@@ -30681,6 +31116,8 @@ var init_students = __esmMin((() => {
 				error: "classroom_id must be a positive integer",
 				code: "INVALID_INPUT"
 			}, { status: 422 });
+			const accessDenied = await requireClassroomAccess(locals, db, cid);
+			if (accessDenied) return accessDenied;
 			const rows = await db.select({
 				id: students.id,
 				nis: students.nis,
@@ -30726,6 +31163,8 @@ var init_students = __esmMin((() => {
 				error: "attendance_number must be an integer between 1 and 99",
 				code: "INVALID_ATTENDANCE_NUMBER"
 			}, { status: 422 });
+			const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+			if (accessDenied) return accessDenied;
 			const guard = await checkClassroomActive(db, classroomId);
 			if (guard.notFound) return Response.json({
 				error: "Classroom not found",
@@ -30777,11 +31216,11 @@ var init_students = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/api/students/index@_@ts
-var index___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$6 });
-var page$6;
+var index___ts_exports = /* @__PURE__ */ __exportAll({ page: () => page$7 });
+var page$7;
 var init_index___ts = __esmMin((() => {
 	init_students();
-	page$6 = () => students_exports;
+	page$7 = () => students_exports;
 }));
 //#endregion
 //#region node_modules/react/cjs/react-jsx-runtime.production.js
@@ -31068,10 +31507,10 @@ var init_TSVImportDialog = __esmMin((() => {
 //#region src/pages/classrooms/[id]/roster.astro
 var roster_exports = /* @__PURE__ */ __exportAll({
 	default: () => $$Roster,
-	file: () => $$file$5,
-	url: () => $$url$5
+	file: () => $$file$6,
+	url: () => $$url$6
 });
-var $$Roster, $$file$5, $$url$5;
+var $$Roster, $$file$6, $$url$6;
 var init_roster = __esmMin((() => {
 	init_page_ssr();
 	init_compiler();
@@ -31080,12 +31519,15 @@ var init_roster = __esmMin((() => {
 	init_schema();
 	init_drizzle_orm();
 	init_TSVImportDialog();
+	init_guards();
 	$$Roster = createComponent(async ($$result, $$props, $$slots) => {
 		const Astro = $$result.createAstro($$props, $$slots);
 		Astro.self = $$Roster;
 		const classroomId = Number(Astro.params.id);
 		if (!classroomId || isNaN(classroomId)) return Astro.redirect("/");
 		const db = createDb(Astro.locals.runtime.env.TMS_DB);
+		const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const [cls] = await db.select({
 			id: classrooms.id,
 			name: classrooms.name,
@@ -31114,20 +31556,20 @@ var init_roster = __esmMin((() => {
 			"client:load": true,
 			"classroomId": cls.id,
 			"client:component-hydration": "load",
-			"client:component-path": "E:/TMS-proj/src/components/TSVImportDialog.tsx",
+			"client:component-path": "C:/Users/onekuta39/Documents/PROJ/TMS/src/components/TSVImportDialog.tsx",
 			"client:component-export": "TSVImportDialog"
-		})}` : renderTemplate`<div class="p-6 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-sm">🔒 This classroom belongs to an archived semester. Roster modifications and TSV imports are disabled.</div>`}<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"><div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between"><h2 class="text-base font-bold text-slate-900">Current Enrolled Students (${currentEnrollments.length})</h2></div>${currentEnrollments.length === 0 ? renderTemplate`<div class="p-8 text-center text-slate-500 text-sm">No students currently enrolled. Use the TSV import tool above to paste your roster.</div>` : renderTemplate`<table class="w-full text-left border-collapse text-sm"><thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600"><tr><th class="py-3 px-4 w-16">No</th><th class="py-3 px-4 w-32">NIS</th><th class="py-3 px-4">Student Name</th>${!isArchived && renderTemplate`<th class="py-3 px-4 text-right">Action</th>`}</tr></thead><tbody class="divide-y divide-slate-100">${currentEnrollments.map((enr) => renderTemplate`<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-mono text-slate-600">${enr.attendance_number}</td><td class="py-2.5 px-4 font-mono text-slate-600">${enr.nis}</td><td class="py-2.5 px-4 font-medium text-slate-900">${enr.name}</td>${!isArchived && renderTemplate`<td class="py-2.5 px-4 text-right"><button type="button"${addAttribute(enr.id, "data-enrollment-id")} class="delete-enr-btn text-xs text-red-600 hover:text-red-800 font-medium">Remove</button></td>`}</tr>`)}</tbody></table>`}</div></div>${renderScript($$result, "E:/TMS-proj/src/pages/classrooms/[id]/roster.astro?astro&type=script&index=0&lang.ts")}` })}`;
-	}, "E:/TMS-proj/src/pages/classrooms/[id]/roster.astro", void 0);
-	$$file$5 = "E:/TMS-proj/src/pages/classrooms/[id]/roster.astro";
-	$$url$5 = "/classrooms/[id]/roster";
+		})}` : renderTemplate`<div class="p-6 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-sm">🔒 This classroom belongs to an archived semester. Roster modifications and TSV imports are disabled.</div>`}<div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"><div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between"><h2 class="text-base font-bold text-slate-900">Current Enrolled Students (${currentEnrollments.length})</h2></div>${currentEnrollments.length === 0 ? renderTemplate`<div class="p-8 text-center text-slate-500 text-sm">No students currently enrolled. Use the TSV import tool above to paste your roster.</div>` : renderTemplate`<table class="w-full text-left border-collapse text-sm"><thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600"><tr><th class="py-3 px-4 w-16">No</th><th class="py-3 px-4 w-32">NIS</th><th class="py-3 px-4">Student Name</th>${!isArchived && renderTemplate`<th class="py-3 px-4 text-right">Action</th>`}</tr></thead><tbody class="divide-y divide-slate-100">${currentEnrollments.map((enr) => renderTemplate`<tr class="hover:bg-slate-50"><td class="py-2.5 px-4 font-mono text-slate-600">${enr.attendance_number}</td><td class="py-2.5 px-4 font-mono text-slate-600">${enr.nis}</td><td class="py-2.5 px-4 font-medium text-slate-900">${enr.name}</td>${!isArchived && renderTemplate`<td class="py-2.5 px-4 text-right"><button type="button"${addAttribute(enr.id, "data-enrollment-id")} class="delete-enr-btn text-xs text-red-600 hover:text-red-800 font-medium">Remove</button></td>`}</tr>`)}</tbody></table>`}</div></div>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id]/roster.astro?astro&type=script&index=0&lang.ts")}` })}`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id]/roster.astro", void 0);
+	$$file$6 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id]/roster.astro";
+	$$url$6 = "/classrooms/[id]/roster";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/classrooms/[id]/roster@_@astro
-var roster___astro_exports = /* @__PURE__ */ __exportAll({ page: () => page$5 });
-var page$5;
+var roster___astro_exports = /* @__PURE__ */ __exportAll({ page: () => page$6 });
+var page$6;
 var init_roster___astro = __esmMin((() => {
 	init_roster();
-	page$5 = () => roster_exports;
+	page$6 = () => roster_exports;
 }));
 //#endregion
 //#region src/components/ScoreCell.tsx
@@ -32467,10 +32909,10 @@ var init_AssessmentColumnManager = __esmMin((() => {
 //#region src/pages/classrooms/[id].astro
 var _id__exports$2 = /* @__PURE__ */ __exportAll({
 	default: () => $$Id$2,
-	file: () => $$file$4,
-	url: () => $$url$4
+	file: () => $$file$5,
+	url: () => $$url$5
 });
-var $$Id$2, $$file$4, $$url$4;
+var $$Id$2, $$file$5, $$url$5;
 var init__id_$2 = __esmMin((() => {
 	init_page_ssr();
 	init_compiler();
@@ -32480,12 +32922,15 @@ var init__id_$2 = __esmMin((() => {
 	init_drizzle_orm();
 	init_GradeLedger();
 	init_AssessmentColumnManager();
+	init_guards();
 	$$Id$2 = createComponent(async ($$result, $$props, $$slots) => {
 		const Astro = $$result.createAstro($$props, $$slots);
 		Astro.self = $$Id$2;
 		const classroomId = Number(Astro.params.id);
 		if (!classroomId || isNaN(classroomId)) return Astro.redirect("/");
 		const db = createDb(Astro.locals.runtime.env.TMS_DB);
+		const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const [cls] = await db.select({
 			id: classrooms.id,
 			name: classrooms.name,
@@ -32537,7 +32982,7 @@ var init__id_$2 = __esmMin((() => {
 			"categories": categories,
 			"initialAssessments": classroomAssessments,
 			"client:component-hydration": "load",
-			"client:component-path": "E:/TMS-proj/src/components/AssessmentColumnManager.tsx",
+			"client:component-path": "C:/Users/onekuta39/Documents/PROJ/TMS/src/components/AssessmentColumnManager.tsx",
 			"client:component-export": "AssessmentColumnManager"
 		})}${renderComponent($$result, "GradeLedger", GradeLedger, {
 			"client:load": true,
@@ -32549,20 +32994,20 @@ var init__id_$2 = __esmMin((() => {
 			"assessments": classroomAssessments,
 			"initialScores": initialScores,
 			"client:component-hydration": "load",
-			"client:component-path": "E:/TMS-proj/src/components/GradeLedger.tsx",
+			"client:component-path": "C:/Users/onekuta39/Documents/PROJ/TMS/src/components/GradeLedger.tsx",
 			"client:component-export": "GradeLedger"
 		})}</div>` })}`;
-	}, "E:/TMS-proj/src/pages/classrooms/[id].astro", void 0);
-	$$file$4 = "E:/TMS-proj/src/pages/classrooms/[id].astro";
-	$$url$4 = "/classrooms/[id]";
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id].astro", void 0);
+	$$file$5 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id].astro";
+	$$url$5 = "/classrooms/[id]";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/classrooms/[id]@_@astro
-var _id____astro_exports$2 = /* @__PURE__ */ __exportAll({ page: () => page$4 });
-var page$4;
+var _id____astro_exports$2 = /* @__PURE__ */ __exportAll({ page: () => page$5 });
+var page$5;
 var init__id____astro$2 = __esmMin((() => {
 	init__id_$2();
-	page$4 = () => _id__exports$2;
+	page$5 = () => _id__exports$2;
 }));
 //#endregion
 //#region src/pages/login.astro?astro&type=style&index=0&lang.css
@@ -32571,36 +33016,36 @@ var init_login_astro_astro_type_style_index_0_lang = __esmMin((() => {}));
 //#region src/pages/login.astro
 var login_exports = /* @__PURE__ */ __exportAll({
 	default: () => $$Login,
-	file: () => $$file$3,
-	url: () => $$url$3
+	file: () => $$file$4,
+	url: () => $$url$4
 });
-var $$Login, $$file$3, $$url$3;
+var $$Login, $$file$4, $$url$4;
 var init_login = __esmMin((() => {
 	init_page_ssr();
 	init_compiler();
 	init_login_astro_astro_type_style_index_0_lang();
 	$$Login = createComponent(($$result, $$props, $$slots) => {
-		return renderTemplate`<html lang="en" class="h-full bg-slate-950 text-slate-100" data-astro-cid-sjqh5bze><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign In | Teacher Management System</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">${renderHead($$result)}</head><body class="h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 antialiased selection:bg-indigo-500 selection:text-white" data-astro-cid-sjqh5bze><div class="w-full max-w-md" data-astro-cid-sjqh5bze><div class="text-center mb-8" data-astro-cid-sjqh5bze><div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 shadow-lg shadow-indigo-500/25 mb-4" data-astro-cid-sjqh5bze><span class="text-white text-2xl font-black tracking-wider" data-astro-cid-sjqh5bze>T</span></div><h1 class="text-2xl font-bold tracking-tight text-white" data-astro-cid-sjqh5bze>Teacher Management System</h1><p class="text-sm text-slate-400 mt-1" data-astro-cid-sjqh5bze>Sign in with your credentials to manage grade ledgers</p></div><div class="relative bg-slate-900/80 border border-slate-800/80 backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-black/50" data-astro-cid-sjqh5bze><div class="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" data-astro-cid-sjqh5bze></div><form id="login-form" class="space-y-5" autocomplete="on" data-astro-cid-sjqh5bze><div id="error-alert" class="hidden bg-rose-500/10 border border-rose-500/20 text-rose-300 px-4 py-3 rounded-xl text-sm flex items-start gap-2.5 transition-all" role="alert" data-astro-cid-sjqh5bze><svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-sjqh5bze><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" data-astro-cid-sjqh5bze></path></svg><span id="error-message" data-astro-cid-sjqh5bze>Invalid username or password</span></div><div data-astro-cid-sjqh5bze><label for="username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2" data-astro-cid-sjqh5bze>Username</label><div class="relative" data-astro-cid-sjqh5bze><input id="username" name="username" type="text" required autocomplete="username" placeholder="teacher or admin" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm" data-astro-cid-sjqh5bze></div></div><div data-astro-cid-sjqh5bze><label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2" data-astro-cid-sjqh5bze>Password</label><div class="relative" data-astro-cid-sjqh5bze><input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm font-mono" data-astro-cid-sjqh5bze></div></div><button type="submit" id="submit-btn" class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2" data-astro-cid-sjqh5bze><span id="btn-text" data-astro-cid-sjqh5bze>Sign In</span><svg id="btn-spinner" class="hidden animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" data-astro-cid-sjqh5bze><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" data-astro-cid-sjqh5bze></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" data-astro-cid-sjqh5bze></path></svg></button></form></div><div class="text-center mt-6 text-xs text-slate-500" data-astro-cid-sjqh5bze>Personal Teacher Management System • Secured by Cloudflare D1 Sessions</div></div>${renderScript($$result, "E:/TMS-proj/src/pages/login.astro?astro&type=script&index=0&lang.ts")}</body></html>`;
-	}, "E:/TMS-proj/src/pages/login.astro", void 0);
-	$$file$3 = "E:/TMS-proj/src/pages/login.astro";
-	$$url$3 = "/login";
+		return renderTemplate`<html lang="en" class="h-full bg-slate-950 text-slate-100" data-astro-cid-sjqh5bze><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign In | Teacher Management System</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">${renderHead($$result)}</head><body class="h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 antialiased selection:bg-indigo-500 selection:text-white" data-astro-cid-sjqh5bze><div class="w-full max-w-md" data-astro-cid-sjqh5bze><div class="text-center mb-8" data-astro-cid-sjqh5bze><div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 shadow-lg shadow-indigo-500/25 mb-4" data-astro-cid-sjqh5bze><span class="text-white text-2xl font-black tracking-wider" data-astro-cid-sjqh5bze>T</span></div><h1 class="text-2xl font-bold tracking-tight text-white" data-astro-cid-sjqh5bze>Teacher Management System</h1><p class="text-sm text-slate-400 mt-1" data-astro-cid-sjqh5bze>Sign in with your credentials to manage grade ledgers</p></div><div class="relative bg-slate-900/80 border border-slate-800/80 backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-black/50" data-astro-cid-sjqh5bze><div class="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" data-astro-cid-sjqh5bze></div><form id="login-form" class="space-y-5" autocomplete="on" data-astro-cid-sjqh5bze><div id="error-alert" class="hidden bg-rose-500/10 border border-rose-500/20 text-rose-300 px-4 py-3 rounded-xl text-sm flex items-start gap-2.5 transition-all" role="alert" data-astro-cid-sjqh5bze><svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" data-astro-cid-sjqh5bze><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" data-astro-cid-sjqh5bze></path></svg><span id="error-message" data-astro-cid-sjqh5bze>Invalid username or password</span></div><div data-astro-cid-sjqh5bze><label for="username" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2" data-astro-cid-sjqh5bze>Username</label><div class="relative" data-astro-cid-sjqh5bze><input id="username" name="username" type="text" required autocomplete="username" placeholder="teacher or admin" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm" data-astro-cid-sjqh5bze></div></div><div data-astro-cid-sjqh5bze><label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2" data-astro-cid-sjqh5bze>Password</label><div class="relative" data-astro-cid-sjqh5bze><input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 bg-slate-950/60 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm font-mono" data-astro-cid-sjqh5bze></div></div><button type="submit" id="submit-btn" class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2" data-astro-cid-sjqh5bze><span id="btn-text" data-astro-cid-sjqh5bze>Sign In</span><svg id="btn-spinner" class="hidden animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" data-astro-cid-sjqh5bze><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" data-astro-cid-sjqh5bze></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" data-astro-cid-sjqh5bze></path></svg></button></form></div><div class="text-center mt-6 text-xs text-slate-500" data-astro-cid-sjqh5bze>Personal Teacher Management System • Secured by Cloudflare D1 Sessions</div></div>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/login.astro?astro&type=script&index=0&lang.ts")}</body></html>`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/login.astro", void 0);
+	$$file$4 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/login.astro";
+	$$url$4 = "/login";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/login@_@astro
-var login___astro_exports = /* @__PURE__ */ __exportAll({ page: () => page$3 });
-var page$3;
+var login___astro_exports = /* @__PURE__ */ __exportAll({ page: () => page$4 });
+var page$4;
 var init_login___astro = __esmMin((() => {
 	init_login();
-	page$3 = () => login_exports;
+	page$4 = () => login_exports;
 }));
 //#endregion
 //#region src/pages/semesters/[id].astro
 var _id__exports$1 = /* @__PURE__ */ __exportAll({
 	default: () => $$Id$1,
-	file: () => $$file$2,
-	url: () => $$url$2
+	file: () => $$file$3,
+	url: () => $$url$3
 });
-var $$Id$1, $$file$2, $$url$2;
+var $$Id$1, $$file$3, $$url$3;
 var init__id_$1 = __esmMin((() => {
 	init_page_ssr();
 	init_compiler();
@@ -32623,7 +33068,9 @@ var init__id_$1 = __esmMin((() => {
 			academic_year_name: academicYears.name
 		}).from(semesters).innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id)).where(eq(semesters.id, semesterId)).limit(1);
 		if (!sem) return Astro.redirect("/academic-years");
-		const rawClassrooms = await db.select().from(classrooms).where(eq(classrooms.semester_id, semesterId)).orderBy(asc(classrooms.name));
+		const currentUser = Astro.locals.user;
+		const classroomCondition = currentUser?.role === "ADMIN" || !currentUser ? eq(classrooms.semester_id, semesterId) : and(eq(classrooms.semester_id, semesterId), eq(classrooms.teacher_id, currentUser.id));
+		const rawClassrooms = await db.select().from(classrooms).where(classroomCondition).orderBy(asc(classrooms.name));
 		const semesterClassrooms = await Promise.all(rawClassrooms.map(async (c) => {
 			const [countResult] = await db.select({ count: sql`count(*)` }).from(enrollments).where(eq(enrollments.classroom_id, c.id));
 			return {
@@ -32639,18 +33086,48 @@ var init__id_$1 = __esmMin((() => {
 				academicYear: sem.academic_year_name,
 				semester: sem.name
 			}
-		}, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-6 max-w-5xl mx-auto"><div class="flex items-center space-x-2 text-xs text-slate-500"><a href="/academic-years" class="hover:underline">Academic Years</a><span>/</span><a${addAttribute(`/academic-years/${sem.academic_year_id}`, "href")} class="hover:underline">${sem.academic_year_name}</a><span>/</span><span class="text-slate-800 font-medium">Semester ${sem.name}</span></div><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200"><div><h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Semester ${sem.name} — ${sem.academic_year_name}</h1><p class="text-sm text-slate-500 mt-1">${sem.is_active ? renderTemplate`<span class="text-emerald-600 font-semibold">● Active Semester</span>` : renderTemplate`<span class="text-amber-600 font-semibold">🔒 Archived Semester (Read-Only)</span>`}</p></div>${!isArchived && renderTemplate`<button type="button" onclick="document.getElementById('create-classroom-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ New Classroom</button>`}</div>${semesterClassrooms.length === 0 ? renderTemplate`<div class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500 shadow-sm"><p class="font-medium text-slate-700">No classrooms in this semester.</p>${!isArchived && renderTemplate`<p class="text-sm mt-1">Click "+ New Classroom" to create one.</p>`}</div>` : renderTemplate`<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${semesterClassrooms.map((c) => renderTemplate`<a${addAttribute(`/classrooms/${c.id}`, "href")} class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group flex flex-col justify-between"><div><div class="flex items-start justify-between"><span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">${c.subject}</span><span class="text-xs text-slate-400 font-mono">ID: #${c.id}</span></div><h3 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-indigo-600 transition-colors">${c.name}</h3></div><div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"><span>👥 ${c.studentCount} Students</span><span class="text-indigo-600 font-semibold group-hover:translate-x-1 transition-transform inline-block">View Ledger →</span></div></a>`)}</div>`}${!isArchived && renderTemplate`<dialog id="create-classroom-modal"${addAttribute(semesterId, "data-semester-id")} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-md w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-lg font-bold text-slate-900">Create New Classroom</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Classroom Name *</label><input type="text" id="new-classroom-name" required placeholder="e.g. 9.1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Subject *</label><input type="text" id="new-classroom-subject" required placeholder="e.g. Matematika" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div id="classroom-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-classroom-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-classroom-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Create Classroom</button></div></form>${renderScript($$result, "E:/TMS-proj/src/pages/semesters/[id].astro?astro&type=script&index=0&lang.ts")}</dialog>`}</div>` })}`;
-	}, "E:/TMS-proj/src/pages/semesters/[id].astro", void 0);
-	$$file$2 = "E:/TMS-proj/src/pages/semesters/[id].astro";
-	$$url$2 = "/semesters/[id]";
+		}, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-6 max-w-5xl mx-auto"><div class="flex items-center space-x-2 text-xs text-slate-500"><a href="/academic-years" class="hover:underline">Academic Years</a><span>/</span><a${addAttribute(`/academic-years/${sem.academic_year_id}`, "href")} class="hover:underline">${sem.academic_year_name}</a><span>/</span><span class="text-slate-800 font-medium">Semester ${sem.name}</span></div><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200"><div><h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Semester ${sem.name} — ${sem.academic_year_name}</h1><p class="text-sm text-slate-500 mt-1">${sem.is_active ? renderTemplate`<span class="text-emerald-600 font-semibold">● Active Semester</span>` : renderTemplate`<span class="text-amber-600 font-semibold">🔒 Archived Semester (Read-Only)</span>`}</p></div>${!isArchived && renderTemplate`<button type="button" onclick="document.getElementById('create-classroom-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ New Classroom</button>`}</div>${semesterClassrooms.length === 0 ? renderTemplate`<div class="bg-white rounded-xl border border-slate-200 p-12 text-center text-slate-500 shadow-sm"><p class="font-medium text-slate-700">No classrooms in this semester.</p>${!isArchived && renderTemplate`<p class="text-sm mt-1">Click "+ New Classroom" to create one.</p>`}</div>` : renderTemplate`<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${semesterClassrooms.map((c) => renderTemplate`<a${addAttribute(`/classrooms/${c.id}`, "href")} class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group flex flex-col justify-between"><div><div class="flex items-start justify-between"><span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">${c.subject}</span><span class="text-xs text-slate-400 font-mono">ID: #${c.id}</span></div><h3 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-indigo-600 transition-colors">${c.name}</h3></div><div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"><span>👥 ${c.studentCount} Students</span><span class="text-indigo-600 font-semibold group-hover:translate-x-1 transition-transform inline-block">View Ledger →</span></div></a>`)}</div>`}${!isArchived && renderTemplate`<dialog id="create-classroom-modal"${addAttribute(semesterId, "data-semester-id")} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-md w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-lg font-bold text-slate-900">Create New Classroom</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Classroom Name *</label><input type="text" id="new-classroom-name" required placeholder="e.g. 9.1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Subject *</label><input type="text" id="new-classroom-subject" required placeholder="e.g. Matematika" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div id="classroom-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-classroom-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-classroom-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Create Classroom</button></div></form>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/semesters/[id].astro?astro&type=script&index=0&lang.ts")}</dialog>`}</div>` })}`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/semesters/[id].astro", void 0);
+	$$file$3 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/semesters/[id].astro";
+	$$url$3 = "/semesters/[id]";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/semesters/[id]@_@astro
-var _id____astro_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$2 });
-var page$2;
+var _id____astro_exports$1 = /* @__PURE__ */ __exportAll({ page: () => page$3 });
+var page$3;
 var init__id____astro$1 = __esmMin((() => {
 	init__id_$1();
-	page$2 = () => _id__exports$1;
+	page$3 = () => _id__exports$1;
+}));
+//#endregion
+//#region src/pages/settings/password.astro
+var password_exports = /* @__PURE__ */ __exportAll({
+	default: () => $$Password,
+	file: () => $$file$2,
+	url: () => $$url$2
+});
+var $$Password, $$file$2, $$url$2;
+var init_password = __esmMin((() => {
+	init_page_ssr();
+	init_compiler();
+	init_Layout();
+	$$Password = createComponent(($$result, $$props, $$slots) => {
+		const Astro = $$result.createAstro($$props, $$slots);
+		Astro.self = $$Password;
+		const user = Astro.locals.user;
+		const mustChange = Boolean(user?.mustChangePassword);
+		return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": "Change Password" }, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="max-w-lg mx-auto space-y-6"><div class="flex items-center space-x-2 text-xs text-slate-500"><a href="/" class="hover:underline">Dashboard</a><span>/</span><span class="text-slate-800 font-medium">Password Settings</span></div>${mustChange && renderTemplate`<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 text-sm flex items-start gap-2.5"><span class="text-base">⚠️</span><div><p class="font-semibold">Password update recommended</p><p class="text-xs text-amber-800 mt-0.5">Your account is using an initial password. Please set a personal password of at least 8 characters.</p></div></div>`}<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8"><div class="mb-6"><h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Change Password</h1><p class="text-sm text-slate-500 mt-1">Update the password for <span class="font-semibold text-slate-700">${user?.displayName || user?.username}</span>.</p></div><form id="change-password-form" class="space-y-4"><div id="status-alert" class="hidden px-4 py-3 rounded-xl text-sm border" role="alert"></div><div><label for="current-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label><input id="current-password" name="currentPassword" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></div><div><label for="new-password" class="block text-xs font-semibold text-slate-700 mb-1.5">New Password (min. 8 characters)</label><input id="new-password" name="newPassword" type="password" required minlength="8" autocomplete="new-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></div><div><label for="confirm-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label><input id="confirm-password" name="confirmPassword" type="password" required minlength="8" autocomplete="new-password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></div><div class="pt-2 flex items-center justify-between gap-3"><a href="/" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition">← Back to Dashboard</a><button type="submit" id="submit-btn" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition disabled:opacity-50">Update Password</button></div></form></div></div>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/settings/password.astro?astro&type=script&index=0&lang.ts")}` })}`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/settings/password.astro", void 0);
+	$$file$2 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/settings/password.astro";
+	$$url$2 = "/settings/password";
+}));
+//#endregion
+//#region \0virtual:astro:page:src/pages/settings/password@_@astro
+var password___astro_exports = /* @__PURE__ */ __exportAll({ page: () => page$2 });
+var page$2;
+var init_password___astro = __esmMin((() => {
+	init_password();
+	page$2 = () => password_exports;
 }));
 //#endregion
 //#region src/components/StudentCardView.tsx
@@ -32991,6 +33468,7 @@ var init__id_ = __esmMin((() => {
 	init_schema();
 	init_drizzle_orm();
 	init_StudentCardView();
+	init_guards();
 	$$Id = createComponent(async ($$result, $$props, $$slots) => {
 		const Astro = $$result.createAstro($$props, $$slots);
 		Astro.self = $$Id;
@@ -32999,6 +33477,8 @@ var init__id_ = __esmMin((() => {
 		const d1 = Astro.locals.runtime?.env?.TMS_DB;
 		if (!d1) return new Response("Database configuration error", { status: 500 });
 		const db = createDb(d1);
+		const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+		if (accessDenied) return accessDenied;
 		const [cls] = await db.select({
 			id: classrooms.id,
 			name: classrooms.name,
@@ -33053,11 +33533,11 @@ var init__id_ = __esmMin((() => {
 			"assessments": classroomAssessments,
 			"scores": scoreMap,
 			"client:component-hydration": "load",
-			"client:component-path": "E:/TMS-proj/src/components/StudentCardView.tsx",
+			"client:component-path": "C:/Users/onekuta39/Documents/PROJ/TMS/src/components/StudentCardView.tsx",
 			"client:component-export": "StudentCardView"
 		})}` })}`;
-	}, "E:/TMS-proj/src/pages/view/[id].astro", void 0);
-	$$file$1 = "E:/TMS-proj/src/pages/view/[id].astro";
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/view/[id].astro", void 0);
+	$$file$1 = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/view/[id].astro";
 	$$url$1 = "/view/[id]";
 }));
 //#endregion
@@ -33094,12 +33574,15 @@ var init_pages = __esmMin((() => {
 			academic_year_name: academicYears.name
 		}).from(semesters).innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id)).where(eq(semesters.is_active, true)).limit(1);
 		let activeClassrooms = [];
+		const currentUser = Astro.locals.user;
+		const isAdmin = currentUser?.role === "ADMIN";
 		if (activeSemester) {
+			const classroomCondition = isAdmin || !currentUser ? eq(classrooms.semester_id, activeSemester.id) : and(eq(classrooms.semester_id, activeSemester.id), eq(classrooms.teacher_id, currentUser.id));
 			const rawClassrooms = await db.select({
 				id: classrooms.id,
 				name: classrooms.name,
 				subject: classrooms.subject
-			}).from(classrooms).where(eq(classrooms.semester_id, activeSemester.id)).orderBy(asc(classrooms.name));
+			}).from(classrooms).where(classroomCondition).orderBy(asc(classrooms.name));
 			activeClassrooms = await Promise.all(rawClassrooms.map(async (c) => {
 				const [countResult] = await db.select({ count: sql`count(*)` }).from(enrollments).where(eq(enrollments.classroom_id, c.id));
 				return {
@@ -33115,9 +33598,9 @@ var init_pages = __esmMin((() => {
 		return renderTemplate`${renderComponent($$result, "Layout", $$Layout, {
 			"title": "Dashboard",
 			"activeContext": activeContext
-		}, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-8"><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"><div><h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Teacher Dashboard</h1><p class="text-sm text-slate-500 mt-1">Manage your class rosters, dynamic grade columns, and remedial calculations.</p></div>${activeSemester && renderTemplate`<div><button type="button" id="open-create-classroom-btn" onclick="document.getElementById('create-classroom-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ New Classroom</button></div>`}</div>${!activeSemester ? renderTemplate`<div id="no-active-semester-cta" class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center shadow-sm"><div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-4">⚠️</div><h2 class="text-xl font-bold text-slate-800 tracking-tight">No Active Semester Configured</h2><p class="text-slate-500 max-w-md mx-auto text-sm mt-2">To view and manage classrooms and grade ledgers, please select and activate an Academic Year and Semester.</p><div class="mt-6"><a href="/academic-years" class="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-lg shadow-sm transition">Go to Academic Years →</a></div></div>` : renderTemplate`<div class="space-y-6"><div class="flex items-center justify-between"><h2 class="text-lg font-bold text-slate-800">Current Classrooms (${activeClassrooms.length})</h2><span class="text-xs text-slate-500 font-medium">Term: ${activeSemester.academic_year_name} • ${activeSemester.name}</span></div>${activeClassrooms.length === 0 ? renderTemplate`<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500"><p class="font-medium text-slate-700">No classrooms created for this semester yet.</p><p class="text-sm mt-1">Click "+ New Classroom" to create your first class section.</p></div>` : renderTemplate`<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${activeClassrooms.map((c) => renderTemplate`<a${addAttribute(`/classrooms/${c.id}`, "href")} class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group flex flex-col justify-between"><div><div class="flex items-start justify-between"><span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">${c.subject}</span><span class="text-xs text-slate-400 font-mono">ID: #${c.id}</span></div><h3 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-indigo-600 transition-colors">${c.name}</h3></div><div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"><span>👥 ${c.studentCount} Students</span><span class="text-indigo-600 font-semibold group-hover:translate-x-1 transition-transform inline-block">Open Ledger →</span></div></a>`)}</div>`}</div>`}${activeSemester && renderTemplate`<dialog id="create-classroom-modal"${addAttribute(activeSemester.id, "data-semester-id")} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-md w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-lg font-bold text-slate-900">Create New Classroom</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Classroom Name *</label><input type="text" id="new-classroom-name" required placeholder="e.g. 8.10" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Subject *</label><input type="text" id="new-classroom-subject" required placeholder="e.g. Informatika" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div id="classroom-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-classroom-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-classroom-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Create Classroom</button></div></form>${renderScript($$result, "E:/TMS-proj/src/pages/index.astro?astro&type=script&index=0&lang.ts")}</dialog>`}</div>` })}`;
-	}, "E:/TMS-proj/src/pages/index.astro", void 0);
-	$$file = "E:/TMS-proj/src/pages/index.astro";
+		}, { "default": async ($$result) => renderTemplate`${maybeRenderHead($$result)}<div class="space-y-8"><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"><div><h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Teacher Dashboard</h1><p class="text-sm text-slate-500 mt-1">Manage your class rosters, dynamic grade columns, and remedial calculations.</p></div>${activeSemester && renderTemplate`<div><button type="button" id="open-create-classroom-btn" onclick="document.getElementById('create-classroom-modal').showModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition">+ New Classroom</button></div>`}</div>${!activeSemester ? renderTemplate`<div id="no-active-semester-cta" class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center shadow-sm"><div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-4">⚠️</div><h2 class="text-xl font-bold text-slate-800 tracking-tight">No Active Semester Configured</h2><p class="text-slate-500 max-w-md mx-auto text-sm mt-2">To view and manage classrooms and grade ledgers, please select and activate an Academic Year and Semester.</p><div class="mt-6"><a href="/academic-years" class="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm rounded-lg shadow-sm transition">Go to Academic Years →</a></div></div>` : renderTemplate`<div class="space-y-6"><div class="flex items-center justify-between"><h2 class="text-lg font-bold text-slate-800">Current Classrooms (${activeClassrooms.length})</h2><span class="text-xs text-slate-500 font-medium">Term: ${activeSemester.academic_year_name} • ${activeSemester.name}</span></div>${activeClassrooms.length === 0 ? renderTemplate`<div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500"><p class="font-medium text-slate-700">No classrooms created for this semester yet.</p><p class="text-sm mt-1">Click "+ New Classroom" to create your first class section.</p></div>` : renderTemplate`<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${activeClassrooms.map((c) => renderTemplate`<a${addAttribute(`/classrooms/${c.id}`, "href")} class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all group flex flex-col justify-between"><div><div class="flex items-start justify-between"><span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">${c.subject}</span><span class="text-xs text-slate-400 font-mono">ID: #${c.id}</span></div><h3 class="text-lg font-bold text-slate-900 mt-3 group-hover:text-indigo-600 transition-colors">${c.name}</h3></div><div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"><span>👥 ${c.studentCount} Students</span><span class="text-indigo-600 font-semibold group-hover:translate-x-1 transition-transform inline-block">Open Ledger →</span></div></a>`)}</div>`}</div>`}${activeSemester && renderTemplate`<dialog id="create-classroom-modal"${addAttribute(activeSemester.id, "data-semester-id")} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-md w-full"><form method="dialog" class="space-y-4"><div class="flex items-center justify-between pb-2 border-b border-slate-100"><h3 class="text-lg font-bold text-slate-900">Create New Classroom</h3><button class="text-slate-400 hover:text-slate-600 text-lg font-bold">×</button></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Classroom Name *</label><input type="text" id="new-classroom-name" required placeholder="e.g. 8.10" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div><label class="block text-xs font-semibold text-slate-700 mb-1">Subject *</label><input type="text" id="new-classroom-subject" required placeholder="e.g. Informatika" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"></div><div id="classroom-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="document.getElementById('create-classroom-modal').close()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-md">Cancel</button><button type="button" id="submit-create-classroom-btn" class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-md shadow-sm">Create Classroom</button></div></form>${renderScript($$result, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/index.astro?astro&type=script&index=0&lang.ts")}</dialog>`}</div>` })}`;
+	}, "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/index.astro", void 0);
+	$$file = "C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/index.astro";
 }));
 //#endregion
 //#region \0virtual:astro:page:src/pages/index@_@astro
@@ -33139,24 +33622,26 @@ var _page6 = () => Promise.resolve().then(() => (init_index___ts$6(), index___ts
 var _page7 = () => Promise.resolve().then(() => (init_reorder___ts(), reorder___ts_exports));
 var _page8 = () => Promise.resolve().then(() => (init__id____ts$1(), _id____ts_exports$1));
 var _page9 = () => Promise.resolve().then(() => (init_index___ts$5(), index___ts_exports$5));
-var _page10 = () => Promise.resolve().then(() => (init_login___ts(), login___ts_exports));
-var _page11 = () => Promise.resolve().then(() => (init_logout___ts(), logout___ts_exports));
-var _page12 = () => Promise.resolve().then(() => (init_matrix___ts(), matrix___ts_exports));
-var _page13 = () => Promise.resolve().then(() => (init_index___ts$4(), index___ts_exports$4));
-var _page14 = () => Promise.resolve().then(() => (init_import___ts(), import___ts_exports));
-var _page15 = () => Promise.resolve().then(() => (init__id____ts(), _id____ts_exports));
-var _page16 = () => Promise.resolve().then(() => (init_index___ts$3(), index___ts_exports$3));
-var _page17 = () => Promise.resolve().then(() => (init_remedial___ts(), remedial___ts_exports));
-var _page18 = () => Promise.resolve().then(() => (init_index___ts$2(), index___ts_exports$2));
-var _page19 = () => Promise.resolve().then(() => (init_activate___ts(), activate___ts_exports));
-var _page20 = () => Promise.resolve().then(() => (init_index___ts$1(), index___ts_exports$1));
-var _page21 = () => Promise.resolve().then(() => (init_index___ts(), index___ts_exports));
-var _page22 = () => Promise.resolve().then(() => (init_roster___astro(), roster___astro_exports));
-var _page23 = () => Promise.resolve().then(() => (init__id____astro$2(), _id____astro_exports$2));
-var _page24 = () => Promise.resolve().then(() => (init_login___astro(), login___astro_exports));
-var _page25 = () => Promise.resolve().then(() => (init__id____astro$1(), _id____astro_exports$1));
-var _page26 = () => Promise.resolve().then(() => (init__id____astro(), _id____astro_exports));
-var _page27 = () => Promise.resolve().then(() => (init_index___astro(), index___astro_exports));
+var _page10 = () => Promise.resolve().then(() => (init_change_password___ts(), change_password___ts_exports));
+var _page11 = () => Promise.resolve().then(() => (init_login___ts(), login___ts_exports));
+var _page12 = () => Promise.resolve().then(() => (init_logout___ts(), logout___ts_exports));
+var _page13 = () => Promise.resolve().then(() => (init_matrix___ts(), matrix___ts_exports));
+var _page14 = () => Promise.resolve().then(() => (init_index___ts$4(), index___ts_exports$4));
+var _page15 = () => Promise.resolve().then(() => (init_import___ts(), import___ts_exports));
+var _page16 = () => Promise.resolve().then(() => (init__id____ts(), _id____ts_exports));
+var _page17 = () => Promise.resolve().then(() => (init_index___ts$3(), index___ts_exports$3));
+var _page18 = () => Promise.resolve().then(() => (init_remedial___ts(), remedial___ts_exports));
+var _page19 = () => Promise.resolve().then(() => (init_index___ts$2(), index___ts_exports$2));
+var _page20 = () => Promise.resolve().then(() => (init_activate___ts(), activate___ts_exports));
+var _page21 = () => Promise.resolve().then(() => (init_index___ts$1(), index___ts_exports$1));
+var _page22 = () => Promise.resolve().then(() => (init_index___ts(), index___ts_exports));
+var _page23 = () => Promise.resolve().then(() => (init_roster___astro(), roster___astro_exports));
+var _page24 = () => Promise.resolve().then(() => (init__id____astro$2(), _id____astro_exports$2));
+var _page25 = () => Promise.resolve().then(() => (init_login___astro(), login___astro_exports));
+var _page26 = () => Promise.resolve().then(() => (init__id____astro$1(), _id____astro_exports$1));
+var _page27 = () => Promise.resolve().then(() => (init_password___astro(), password___astro_exports));
+var _page28 = () => Promise.resolve().then(() => (init__id____astro(), _id____astro_exports));
+var _page29 = () => Promise.resolve().then(() => (init_index___astro(), index___astro_exports));
 var pageMap = /* @__PURE__ */ new Map([
 	["node_modules/astro/dist/assets/endpoint/generic.js", _page0],
 	["src/pages/academic-years/[id].astro", _page1],
@@ -33168,24 +33653,26 @@ var pageMap = /* @__PURE__ */ new Map([
 	["src/pages/api/assessments/[id]/reorder.ts", _page7],
 	["src/pages/api/assessments/[id].ts", _page8],
 	["src/pages/api/assessments/index.ts", _page9],
-	["src/pages/api/auth/login.ts", _page10],
-	["src/pages/api/auth/logout.ts", _page11],
-	["src/pages/api/classrooms/[id]/matrix.ts", _page12],
-	["src/pages/api/classrooms/index.ts", _page13],
-	["src/pages/api/enrollments/import.ts", _page14],
-	["src/pages/api/enrollments/[id].ts", _page15],
-	["src/pages/api/enrollments/index.ts", _page16],
-	["src/pages/api/scores/[id]/remedial.ts", _page17],
-	["src/pages/api/scores/index.ts", _page18],
-	["src/pages/api/semesters/[id]/activate.ts", _page19],
-	["src/pages/api/semesters/index.ts", _page20],
-	["src/pages/api/students/index.ts", _page21],
-	["src/pages/classrooms/[id]/roster.astro", _page22],
-	["src/pages/classrooms/[id].astro", _page23],
-	["src/pages/login.astro", _page24],
-	["src/pages/semesters/[id].astro", _page25],
-	["src/pages/view/[id].astro", _page26],
-	["src/pages/index.astro", _page27]
+	["src/pages/api/auth/change-password.ts", _page10],
+	["src/pages/api/auth/login.ts", _page11],
+	["src/pages/api/auth/logout.ts", _page12],
+	["src/pages/api/classrooms/[id]/matrix.ts", _page13],
+	["src/pages/api/classrooms/index.ts", _page14],
+	["src/pages/api/enrollments/import.ts", _page15],
+	["src/pages/api/enrollments/[id].ts", _page16],
+	["src/pages/api/enrollments/index.ts", _page17],
+	["src/pages/api/scores/[id]/remedial.ts", _page18],
+	["src/pages/api/scores/index.ts", _page19],
+	["src/pages/api/semesters/[id]/activate.ts", _page20],
+	["src/pages/api/semesters/index.ts", _page21],
+	["src/pages/api/students/index.ts", _page22],
+	["src/pages/classrooms/[id]/roster.astro", _page23],
+	["src/pages/classrooms/[id].astro", _page24],
+	["src/pages/login.astro", _page25],
+	["src/pages/semesters/[id].astro", _page26],
+	["src/pages/settings/password.astro", _page27],
+	["src/pages/view/[id].astro", _page28],
+	["src/pages/index.astro", _page29]
 ]);
 //#endregion
 //#region \0virtual:astro:actions/noop-entrypoint
@@ -34484,21 +34971,39 @@ var init_middleware$2 = __esmMin((() => {
 	init_sequence();
 }));
 //#endregion
+//#region src/lib/publicRoutes.ts
+/**
+* Determine whether a pathname may be accessed without an authenticated teacher/admin session.
+* Note: `/view/[id]` and `/api/classrooms/[id]/matrix` are intentionally NOT public to prevent
+* leaking class rosters and grades without authentication.
+*/
+function isPublicRoute(pathname) {
+	if (EXACT_PUBLIC_ROUTES.has(pathname)) return true;
+	if (pathname === "/quiz" || pathname.startsWith("/quiz/")) return true;
+	if (pathname.startsWith("/api/public/")) return true;
+	return false;
+}
+var EXACT_PUBLIC_ROUTES;
+var init_publicRoutes = __esmMin((() => {
+	EXACT_PUBLIC_ROUTES = /* @__PURE__ */ new Set([
+		"/login",
+		"/api/auth/login",
+		"/api/auth/logout",
+		"/view"
+	]);
+}));
+//#endregion
 //#region src/middleware.ts
-var PUBLIC_ROUTES, onRequest$2;
+var onRequest$2;
 var init_middleware$1 = __esmMin((() => {
 	init_middleware$2();
 	init_client();
 	init_auth();
-	PUBLIC_ROUTES = [
-		"/login",
-		"/api/auth/login",
-		"/api/auth/logout"
-	];
+	init_publicRoutes();
 	onRequest$2 = defineMiddleware(async (context, next) => {
 		const { pathname } = new URL(context.request.url);
 		if (pathname.startsWith("/_astro/") || pathname.startsWith("/favicon.") || pathname === "/robots.txt") return next();
-		const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname === route) || pathname.startsWith("/view/") || pathname === "/view" || context.request.method === "GET" && /^\/api\/classrooms\/\d+\/matrix$/.test(pathname);
+		const publicRoute = isPublicRoute(pathname);
 		const sessionId = context.cookies.get(SESSION_COOKIE_NAME)?.value;
 		const d1 = context.locals.runtime?.env?.TMS_DB;
 		if (d1 && sessionId) try {
@@ -34508,7 +35013,7 @@ var init_middleware$1 = __esmMin((() => {
 			console.error("Session validation error:", err);
 		}
 		if (pathname === "/login" && context.locals.user) return context.redirect("/");
-		if (isPublicRoute) return next();
+		if (publicRoute) return next();
 		if (!context.locals.user) {
 			if (pathname.startsWith("/api/")) return new Response(JSON.stringify({
 				error: "UNAUTHORIZED",
@@ -34661,7 +35166,7 @@ var init__virtual_astro_server_island_manifest = __esmMin((() => {
 }));
 //#endregion
 //#region \0virtual:astro:manifest
-var _manifest = deserializeManifest({"rootDir":"file:///E:/TMS-proj/","cacheDir":"file:///E:/TMS-proj/node_modules/.astro/","outDir":"file:///E:/TMS-proj/dist/","srcDir":"file:///E:/TMS-proj/src/","publicDir":"file:///E:/TMS-proj/public/","buildClientDir":"file:///E:/TMS-proj/dist/","buildServerDir":"file:///E:/TMS-proj/dist/_worker.js/","adapterName":"@astrojs/cloudflare","assetsDir":"_astro","routes":[{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"type":"page","component":"_server-islands.astro","params":["name"],"segments":[[{"content":"_server-islands","dynamic":false,"spread":false}],[{"content":"name","dynamic":true,"spread":false}]],"pattern":"^\\/_server-islands\\/([^/]+?)\\/?$","prerender":false,"isIndex":false,"fallbackRoutes":[],"route":"/_server-islands/[name]","origin":"internal","distURL":[],"_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/_image","component":"node_modules/astro/dist/assets/endpoint/generic.js","params":[],"pathname":"/_image","pattern":"^\\/_image\\/?$","segments":[[{"content":"_image","dynamic":false,"spread":false}]],"type":"endpoint","prerender":false,"fallbackRoutes":[],"distURL":[],"isIndex":false,"origin":"internal","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/academic-years/[id]","isIndex":false,"type":"page","pattern":"^\\/academic-years\\/([^/]+?)\\/?$","segments":[[{"content":"academic-years","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/academic-years/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/academic-years","isIndex":true,"type":"page","pattern":"^\\/academic-years\\/?$","segments":[[{"content":"academic-years","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/academic-years/index.astro","pathname":"/academic-years","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/academic-years/[id]/activate","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/academic-years\\/([^/]+?)\\/activate\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"academic-years","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"activate","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/academic-years/[id]/activate.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/academic-years","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/academic-years\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"academic-years","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/academic-years/index.ts","pathname":"/api/academic-years","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessment-categories/[id]","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/assessment-categories\\/([^/]+?)\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessment-categories","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/api/assessment-categories/[id].ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessment-categories","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/assessment-categories\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessment-categories","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/assessment-categories/index.ts","pathname":"/api/assessment-categories","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessments/[id]/reorder","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/assessments\\/([^/]+?)\\/reorder\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessments","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"reorder","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/assessments/[id]/reorder.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessments/[id]","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/assessments\\/([^/]+?)\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessments","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/api/assessments/[id].ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessments","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/assessments\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessments","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/assessments/index.ts","pathname":"/api/assessments","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/auth/login","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/auth\\/login\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"auth","dynamic":false,"spread":false}],[{"content":"login","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/auth/login.ts","pathname":"/api/auth/login","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/auth/logout","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/auth\\/logout\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"auth","dynamic":false,"spread":false}],[{"content":"logout","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/auth/logout.ts","pathname":"/api/auth/logout","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/classrooms/[id]/matrix","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/classrooms\\/([^/]+?)\\/matrix\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"classrooms","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"matrix","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/classrooms/[id]/matrix.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/classrooms","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/classrooms\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"classrooms","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/classrooms/index.ts","pathname":"/api/classrooms","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/enrollments/import","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/enrollments\\/import\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"enrollments","dynamic":false,"spread":false}],[{"content":"import","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/enrollments/import.ts","pathname":"/api/enrollments/import","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/enrollments/[id]","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/enrollments\\/([^/]+?)\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"enrollments","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/api/enrollments/[id].ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/enrollments","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/enrollments\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"enrollments","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/enrollments/index.ts","pathname":"/api/enrollments","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/scores/[id]/remedial","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/scores\\/([^/]+?)\\/remedial\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"scores","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"remedial","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/scores/[id]/remedial.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/scores","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/scores\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"scores","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/scores/index.ts","pathname":"/api/scores","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/semesters/[id]/activate","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/semesters\\/([^/]+?)\\/activate\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"semesters","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"activate","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/semesters/[id]/activate.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/semesters","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/semesters\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"semesters","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/semesters/index.ts","pathname":"/api/semesters","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/students","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/students\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"students","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/students/index.ts","pathname":"/api/students","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/classrooms/[id]/roster","isIndex":false,"type":"page","pattern":"^\\/classrooms\\/([^/]+?)\\/roster\\/?$","segments":[[{"content":"classrooms","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"roster","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/classrooms/[id]/roster.astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/classrooms/[id]","isIndex":false,"type":"page","pattern":"^\\/classrooms\\/([^/]+?)\\/?$","segments":[[{"content":"classrooms","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/classrooms/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/login","isIndex":false,"type":"page","pattern":"^\\/login\\/?$","segments":[[{"content":"login","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/login.astro","pathname":"/login","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/semesters/[id]","isIndex":false,"type":"page","pattern":"^\\/semesters\\/([^/]+?)\\/?$","segments":[[{"content":"semesters","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/semesters/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/view/[id]","isIndex":false,"type":"page","pattern":"^\\/view\\/([^/]+?)\\/?$","segments":[[{"content":"view","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/view/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Bymo-1Ul.css"}],"routeData":{"route":"/","isIndex":true,"type":"page","pattern":"^\\/$","segments":[],"params":[],"component":"src/pages/index.astro","pathname":"/","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}}],"serverLike":true,"middlewareMode":"classic","base":"/","trailingSlash":"ignore","compressHTML":"jsx","componentMetadata":[["E:/TMS-proj/src/pages/academic-years/[id].astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/academic-years/index.astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/classrooms/[id].astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/classrooms/[id]/roster.astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/index.astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/semesters/[id].astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/view/[id].astro",{"propagation":"none","containsHead":true}],["E:/TMS-proj/src/pages/login.astro",{"propagation":"none","containsHead":true}]],"renderers":[],"clientDirectives":[["idle","(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value==\"object\"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};\"requestIdleCallback\"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event(\"astro:idle\"));})();"],["load","(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event(\"astro:load\"));})();"],["media","(()=>{var n=(a,t)=>{let i=async()=>{await(await a())()};if(t.value){let e=matchMedia(t.value);e.matches?i():e.addEventListener(\"change\",i,{once:!0})}};(self.Astro||(self.Astro={})).media=n;window.dispatchEvent(new Event(\"astro:media\"));})();"],["only","(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).only=e;window.dispatchEvent(new Event(\"astro:only\"));})();"],["visible","(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value==\"object\"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event(\"astro:visible\"));})();"]],"entryModules":{"virtual:astro:legacy-ssr-entry":"index.js","E:/TMS-proj/src/components/AssessmentColumnManager.tsx":"_astro/AssessmentColumnManager.CZNPKUBR.js","E:/TMS-proj/src/components/GradeLedger.tsx":"_astro/GradeLedger.D_Z8Kb1y.js","E:/TMS-proj/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts":"_astro/Layout.astro_astro_type_script_index_0_lang.CSTPDA0P.js","E:/TMS-proj/src/components/StudentCardView.tsx":"_astro/StudentCardView.BO31H6Nz.js","E:/TMS-proj/src/components/TSVImportDialog.tsx":"_astro/TSVImportDialog.CE6Qt5Qw.js","E:/TMS-proj/src/pages/academic-years/[id].astro?astro&type=script&index=0&lang.ts":"_astro/_id_.astro_astro_type_script_index_0_lang.DRikkG1m.js","E:/TMS-proj/src/pages/semesters/[id].astro?astro&type=script&index=0&lang.ts":"_astro/_id_.astro_astro_type_script_index_0_lang._8x_sOwt.js","@astrojs/react/client.js":"_astro/client.Ck5JDgtT.js","E:/TMS-proj/src/pages/academic-years/index.astro?astro&type=script&index=0&lang.ts":"_astro/index.astro_astro_type_script_index_0_lang.BH7VpJHI.js","E:/TMS-proj/src/pages/index.astro?astro&type=script&index=0&lang.ts":"_astro/index.astro_astro_type_script_index_0_lang._8x_sOwt.js","E:/TMS-proj/src/pages/login.astro?astro&type=script&index=0&lang.ts":"_astro/login.astro_astro_type_script_index_0_lang.Db-tu_Ha.js","E:/TMS-proj/src/pages/classrooms/[id]/roster.astro?astro&type=script&index=0&lang.ts":"_astro/roster.astro_astro_type_script_index_0_lang.CbeOuzpj.js","astro:scripts/before-hydration.js":""},"inlinedScripts":[["E:/TMS-proj/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`logout-btn`);e&&e.addEventListener(`click`,async()=>{try{await fetch(`/api/auth/logout`,{method:`POST`})}finally{window.location.href=`/login`}});"],["E:/TMS-proj/src/pages/academic-years/[id].astro?astro&type=script&index=0&lang.ts","document.querySelectorAll(`.activate-sem-btn`).forEach(e=>{e.addEventListener(`click`,async e=>{let t=e.currentTarget.dataset.semId;if(t)try{if(!(await fetch(`/api/semesters/${t}/activate`,{method:`PATCH`})).ok)throw Error(`Activation failed`);window.location.reload()}catch(e){alert(e.message)}})});var e=document.getElementById(`create-semester-modal`),t=document.getElementById(`submit-create-sem-btn`),n=document.getElementById(`sem-error`);t?.addEventListener(`click`,async()=>{let r=Number(e?.dataset?.yearId),i=document.getElementById(`new-sem-name`)?.value,a=i===`Ganjil`?1:2;if(!r||isNaN(r))n&&(n.textContent=`Invalid Academic Year ID`,n.classList.remove(`hidden`));else{t.disabled=!0,t.textContent=`Adding...`;try{let e=await fetch(`/api/semesters`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({academic_year_id:r,name:i,term_number:a})}),t=await e.json();if(!e.ok)throw Error(t.error||`Failed to create semester`);window.location.reload()}catch(e){n&&(n.textContent=e.message,n.classList.remove(`hidden`)),t.disabled=!1,t.textContent=`Add Semester`}}});"],["E:/TMS-proj/src/pages/semesters/[id].astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`create-classroom-modal`),t=document.getElementById(`submit-create-classroom-btn`),n=document.getElementById(`classroom-error`);t?.addEventListener(`click`,async()=>{let r=Number(e?.dataset?.semesterId),i=document.getElementById(`new-classroom-name`)?.value?.trim(),a=document.getElementById(`new-classroom-subject`)?.value?.trim();if(!i||!a)n&&(n.textContent=`Please fill out both name and subject.`,n.classList.remove(`hidden`));else if(!r||isNaN(r))n&&(n.textContent=`Invalid Semester ID.`,n.classList.remove(`hidden`));else{t.disabled=!0,t.textContent=`Creating...`;try{let e=await fetch(`/api/classrooms`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({semester_id:r,name:i,subject:a})}),t=await e.json();if(!e.ok)throw Error(t.error||`Failed to create classroom`);window.location.reload()}catch(e){n&&(n.textContent=e.message,n.classList.remove(`hidden`)),t.disabled=!1,t.textContent=`Create Classroom`}}});"],["E:/TMS-proj/src/pages/academic-years/index.astro?astro&type=script&index=0&lang.ts","document.querySelectorAll(`.activate-year-btn`).forEach(e=>{e.addEventListener(`click`,async e=>{let t=e.currentTarget.dataset.yearId;if(t)try{if(!(await fetch(`/api/academic-years/${t}/activate`,{method:`PATCH`})).ok)throw Error(`Activation failed`);window.location.reload()}catch(e){alert(e.message)}})});var e=document.getElementById(`submit-create-year-btn`),t=document.getElementById(`year-error`);e?.addEventListener(`click`,async()=>{let e=document.getElementById(`new-year-name`)?.value?.trim();if(!e)t&&(t.textContent=`Name is required (1-20 characters)`,t.classList.remove(`hidden`));else try{let t=await fetch(`/api/academic-years`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({name:e})}),n=await t.json();if(!t.ok)throw Error(n.error||`Failed to create academic year`);window.location.reload()}catch(e){t&&(t.textContent=e.message,t.classList.remove(`hidden`))}});"],["E:/TMS-proj/src/pages/index.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`create-classroom-modal`),t=document.getElementById(`submit-create-classroom-btn`),n=document.getElementById(`classroom-error`);t?.addEventListener(`click`,async()=>{let r=Number(e?.dataset?.semesterId),i=document.getElementById(`new-classroom-name`)?.value?.trim(),a=document.getElementById(`new-classroom-subject`)?.value?.trim();if(!i||!a)n&&(n.textContent=`Please fill out both name and subject.`,n.classList.remove(`hidden`));else if(!r||isNaN(r))n&&(n.textContent=`Invalid Semester ID.`,n.classList.remove(`hidden`));else{t.disabled=!0,t.textContent=`Creating...`;try{let e=await fetch(`/api/classrooms`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({semester_id:r,name:i,subject:a})}),t=await e.json();if(!e.ok)throw Error(t.error||`Failed to create classroom`);window.location.reload()}catch(e){n&&(n.textContent=e.message,n.classList.remove(`hidden`)),t.disabled=!1,t.textContent=`Create Classroom`}}});"],["E:/TMS-proj/src/pages/login.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`login-form`),t=document.getElementById(`error-alert`),n=document.getElementById(`error-message`),r=document.getElementById(`submit-btn`),i=document.getElementById(`btn-text`),a=document.getElementById(`btn-spinner`);e.addEventListener(`submit`,async o=>{o.preventDefault(),t.classList.add(`hidden`),r.disabled=!0,i.textContent=`Signing in...`,a.classList.remove(`hidden`);let s=new FormData(e),c=s.get(`username`),l=s.get(`password`);try{let e=await fetch(`/api/auth/login`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({username:c,password:l})}),o=await e.json();if(!e.ok){n.textContent=o.message||`Invalid username or password`,t.classList.remove(`hidden`),r.disabled=!1,i.textContent=`Sign In`,a.classList.add(`hidden`);return}window.location.href=`/`}catch{n.textContent=`Network or server error during sign in`,t.classList.remove(`hidden`),r.disabled=!1,i.textContent=`Sign In`,a.classList.add(`hidden`)}});"],["E:/TMS-proj/src/pages/classrooms/[id]/roster.astro?astro&type=script&index=0&lang.ts","document.querySelectorAll(`.delete-enr-btn`).forEach(e=>{e.addEventListener(`click`,async e=>{let t=e.currentTarget.dataset.enrollmentId;if(t&&confirm(`Are you sure you want to remove this student from the classroom roster?`))try{let e=await fetch(`/api/enrollments/${t}`,{method:`DELETE`});if(!e.ok){let t=await e.json().catch(()=>({}));throw Error(t.error||`Failed to delete enrollment`)}window.location.reload()}catch(e){alert(e.message)}})});"]],"assets":["/_astro/AssessmentColumnManager.CZNPKUBR.js","/_astro/GradeLedger.D_Z8Kb1y.js","/_astro/StudentCardView.BO31H6Nz.js","/_astro/TSVImportDialog.CE6Qt5Qw.js","/_astro/client.Ck5JDgtT.js","/_astro/index.Bymo-1Ul.css","/_astro/jsx-runtime.DvU585tb.js","/_astro/react.yIOJJ3r4.js","/_worker.js/_astro/index.Bymo-1Ul.css","/_worker.js/index.js"],"buildFormat":"directory","checkOrigin":true,"actionBodySizeLimit":1048576,"serverIslandBodySizeLimit":1048576,"allowedDomains":[],"key":"RzBzdFn7htnUMZg+pwEO5mw8HpMxoNQBmXS0hBc6+XU=","sessionConfig":{"driver":"unstorage/drivers/cloudflare-kv-binding"},"image":{},"devToolbar":{"enabled":false,"debugInfoOutput":""},"logLevel":"info","shouldInjectCspMetaTags":false});
+var _manifest = deserializeManifest({"rootDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/","cacheDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/node_modules/.astro/","outDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/dist/","srcDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/src/","publicDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/public/","buildClientDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/dist/","buildServerDir":"file:///C:/Users/onekuta39/Documents/PROJ/TMS/dist/_worker.js/","adapterName":"@astrojs/cloudflare","assetsDir":"_astro","routes":[{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"type":"page","component":"_server-islands.astro","params":["name"],"segments":[[{"content":"_server-islands","dynamic":false,"spread":false}],[{"content":"name","dynamic":true,"spread":false}]],"pattern":"^\\/_server-islands\\/([^/]+?)\\/?$","prerender":false,"isIndex":false,"fallbackRoutes":[],"route":"/_server-islands/[name]","origin":"internal","distURL":[],"_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/_image","component":"node_modules/astro/dist/assets/endpoint/generic.js","params":[],"pathname":"/_image","pattern":"^\\/_image\\/?$","segments":[[{"content":"_image","dynamic":false,"spread":false}]],"type":"endpoint","prerender":false,"fallbackRoutes":[],"distURL":[],"isIndex":false,"origin":"internal","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/academic-years/[id]","isIndex":false,"type":"page","pattern":"^\\/academic-years\\/([^/]+?)\\/?$","segments":[[{"content":"academic-years","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/academic-years/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/academic-years","isIndex":true,"type":"page","pattern":"^\\/academic-years\\/?$","segments":[[{"content":"academic-years","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/academic-years/index.astro","pathname":"/academic-years","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/academic-years/[id]/activate","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/academic-years\\/([^/]+?)\\/activate\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"academic-years","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"activate","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/academic-years/[id]/activate.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/academic-years","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/academic-years\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"academic-years","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/academic-years/index.ts","pathname":"/api/academic-years","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessment-categories/[id]","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/assessment-categories\\/([^/]+?)\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessment-categories","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/api/assessment-categories/[id].ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessment-categories","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/assessment-categories\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessment-categories","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/assessment-categories/index.ts","pathname":"/api/assessment-categories","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessments/[id]/reorder","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/assessments\\/([^/]+?)\\/reorder\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessments","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"reorder","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/assessments/[id]/reorder.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessments/[id]","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/assessments\\/([^/]+?)\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessments","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/api/assessments/[id].ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/assessments","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/assessments\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"assessments","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/assessments/index.ts","pathname":"/api/assessments","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/auth/change-password","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/auth\\/change-password\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"auth","dynamic":false,"spread":false}],[{"content":"change-password","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/auth/change-password.ts","pathname":"/api/auth/change-password","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/auth/login","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/auth\\/login\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"auth","dynamic":false,"spread":false}],[{"content":"login","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/auth/login.ts","pathname":"/api/auth/login","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/auth/logout","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/auth\\/logout\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"auth","dynamic":false,"spread":false}],[{"content":"logout","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/auth/logout.ts","pathname":"/api/auth/logout","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/classrooms/[id]/matrix","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/classrooms\\/([^/]+?)\\/matrix\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"classrooms","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"matrix","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/classrooms/[id]/matrix.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/classrooms","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/classrooms\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"classrooms","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/classrooms/index.ts","pathname":"/api/classrooms","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/enrollments/import","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/enrollments\\/import\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"enrollments","dynamic":false,"spread":false}],[{"content":"import","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/enrollments/import.ts","pathname":"/api/enrollments/import","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/enrollments/[id]","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/enrollments\\/([^/]+?)\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"enrollments","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/api/enrollments/[id].ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/enrollments","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/enrollments\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"enrollments","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/enrollments/index.ts","pathname":"/api/enrollments","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/scores/[id]/remedial","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/scores\\/([^/]+?)\\/remedial\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"scores","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"remedial","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/scores/[id]/remedial.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/scores","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/scores\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"scores","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/scores/index.ts","pathname":"/api/scores","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/semesters/[id]/activate","isIndex":false,"type":"endpoint","pattern":"^\\/api\\/semesters\\/([^/]+?)\\/activate\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"semesters","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"activate","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/api/semesters/[id]/activate.ts","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/semesters","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/semesters\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"semesters","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/semesters/index.ts","pathname":"/api/semesters","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[],"routeData":{"route":"/api/students","isIndex":true,"type":"endpoint","pattern":"^\\/api\\/students\\/?$","segments":[[{"content":"api","dynamic":false,"spread":false}],[{"content":"students","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/api/students/index.ts","pathname":"/api/students","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/classrooms/[id]/roster","isIndex":false,"type":"page","pattern":"^\\/classrooms\\/([^/]+?)\\/roster\\/?$","segments":[[{"content":"classrooms","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}],[{"content":"roster","dynamic":false,"spread":false}]],"params":["id"],"component":"src/pages/classrooms/[id]/roster.astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/classrooms/[id]","isIndex":false,"type":"page","pattern":"^\\/classrooms\\/([^/]+?)\\/?$","segments":[[{"content":"classrooms","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/classrooms/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/login","isIndex":false,"type":"page","pattern":"^\\/login\\/?$","segments":[[{"content":"login","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/login.astro","pathname":"/login","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/semesters/[id]","isIndex":false,"type":"page","pattern":"^\\/semesters\\/([^/]+?)\\/?$","segments":[[{"content":"semesters","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/semesters/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/settings/password","isIndex":false,"type":"page","pattern":"^\\/settings\\/password\\/?$","segments":[[{"content":"settings","dynamic":false,"spread":false}],[{"content":"password","dynamic":false,"spread":false}]],"params":[],"component":"src/pages/settings/password.astro","pathname":"/settings/password","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/view/[id]","isIndex":false,"type":"page","pattern":"^\\/view\\/([^/]+?)\\/?$","segments":[[{"content":"view","dynamic":false,"spread":false}],[{"content":"id","dynamic":true,"spread":false}]],"params":["id"],"component":"src/pages/view/[id].astro","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}},{"file":"","links":[],"scripts":[],"styles":[{"type":"external","src":"_astro/index.Dlzkdeom.css"}],"routeData":{"route":"/","isIndex":true,"type":"page","pattern":"^\\/$","segments":[],"params":[],"component":"src/pages/index.astro","pathname":"/","prerender":false,"fallbackRoutes":[],"distURL":[],"origin":"project","_meta":{"trailingSlash":"ignore"}}}],"serverLike":true,"middlewareMode":"classic","base":"/","trailingSlash":"ignore","compressHTML":"jsx","componentMetadata":[["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/[id].astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/index.astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id].astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id]/roster.astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/index.astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/semesters/[id].astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/settings/password.astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/view/[id].astro",{"propagation":"none","containsHead":true}],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/login.astro",{"propagation":"none","containsHead":true}]],"renderers":[],"clientDirectives":[["idle","(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value==\"object\"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};\"requestIdleCallback\"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event(\"astro:idle\"));})();"],["load","(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event(\"astro:load\"));})();"],["media","(()=>{var n=(a,t)=>{let i=async()=>{await(await a())()};if(t.value){let e=matchMedia(t.value);e.matches?i():e.addEventListener(\"change\",i,{once:!0})}};(self.Astro||(self.Astro={})).media=n;window.dispatchEvent(new Event(\"astro:media\"));})();"],["only","(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).only=e;window.dispatchEvent(new Event(\"astro:only\"));})();"],["visible","(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value==\"object\"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event(\"astro:visible\"));})();"]],"entryModules":{"virtual:astro:legacy-ssr-entry":"index.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/components/AssessmentColumnManager.tsx":"_astro/AssessmentColumnManager.CZNPKUBR.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/components/GradeLedger.tsx":"_astro/GradeLedger.D_Z8Kb1y.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts":"_astro/Layout.astro_astro_type_script_index_0_lang.CSTPDA0P.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/components/StudentCardView.tsx":"_astro/StudentCardView.BO31H6Nz.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/components/TSVImportDialog.tsx":"_astro/TSVImportDialog.CE6Qt5Qw.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/[id].astro?astro&type=script&index=0&lang.ts":"_astro/_id_.astro_astro_type_script_index_0_lang.DRikkG1m.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/semesters/[id].astro?astro&type=script&index=0&lang.ts":"_astro/_id_.astro_astro_type_script_index_0_lang._8x_sOwt.js","@astrojs/react/client.js":"_astro/client.Ck5JDgtT.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/index.astro?astro&type=script&index=0&lang.ts":"_astro/index.astro_astro_type_script_index_0_lang.BH7VpJHI.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/index.astro?astro&type=script&index=0&lang.ts":"_astro/index.astro_astro_type_script_index_0_lang._8x_sOwt.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/login.astro?astro&type=script&index=0&lang.ts":"_astro/login.astro_astro_type_script_index_0_lang.Qhlvew9R.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/settings/password.astro?astro&type=script&index=0&lang.ts":"_astro/password.astro_astro_type_script_index_0_lang.D77FoMtK.js","C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id]/roster.astro?astro&type=script&index=0&lang.ts":"_astro/roster.astro_astro_type_script_index_0_lang.CbeOuzpj.js","astro:scripts/before-hydration.js":""},"inlinedScripts":[["C:/Users/onekuta39/Documents/PROJ/TMS/src/layouts/Layout.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`logout-btn`);e&&e.addEventListener(`click`,async()=>{try{await fetch(`/api/auth/logout`,{method:`POST`})}finally{window.location.href=`/login`}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/[id].astro?astro&type=script&index=0&lang.ts","document.querySelectorAll(`.activate-sem-btn`).forEach(e=>{e.addEventListener(`click`,async e=>{let t=e.currentTarget.dataset.semId;if(t)try{if(!(await fetch(`/api/semesters/${t}/activate`,{method:`PATCH`})).ok)throw Error(`Activation failed`);window.location.reload()}catch(e){alert(e.message)}})});var e=document.getElementById(`create-semester-modal`),t=document.getElementById(`submit-create-sem-btn`),n=document.getElementById(`sem-error`);t?.addEventListener(`click`,async()=>{let r=Number(e?.dataset?.yearId),i=document.getElementById(`new-sem-name`)?.value,a=i===`Ganjil`?1:2;if(!r||isNaN(r))n&&(n.textContent=`Invalid Academic Year ID`,n.classList.remove(`hidden`));else{t.disabled=!0,t.textContent=`Adding...`;try{let e=await fetch(`/api/semesters`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({academic_year_id:r,name:i,term_number:a})}),t=await e.json();if(!e.ok)throw Error(t.error||`Failed to create semester`);window.location.reload()}catch(e){n&&(n.textContent=e.message,n.classList.remove(`hidden`)),t.disabled=!1,t.textContent=`Add Semester`}}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/semesters/[id].astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`create-classroom-modal`),t=document.getElementById(`submit-create-classroom-btn`),n=document.getElementById(`classroom-error`);t?.addEventListener(`click`,async()=>{let r=Number(e?.dataset?.semesterId),i=document.getElementById(`new-classroom-name`)?.value?.trim(),a=document.getElementById(`new-classroom-subject`)?.value?.trim();if(!i||!a)n&&(n.textContent=`Please fill out both name and subject.`,n.classList.remove(`hidden`));else if(!r||isNaN(r))n&&(n.textContent=`Invalid Semester ID.`,n.classList.remove(`hidden`));else{t.disabled=!0,t.textContent=`Creating...`;try{let e=await fetch(`/api/classrooms`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({semester_id:r,name:i,subject:a})}),t=await e.json();if(!e.ok)throw Error(t.error||`Failed to create classroom`);window.location.reload()}catch(e){n&&(n.textContent=e.message,n.classList.remove(`hidden`)),t.disabled=!1,t.textContent=`Create Classroom`}}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/academic-years/index.astro?astro&type=script&index=0&lang.ts","document.querySelectorAll(`.activate-year-btn`).forEach(e=>{e.addEventListener(`click`,async e=>{let t=e.currentTarget.dataset.yearId;if(t)try{if(!(await fetch(`/api/academic-years/${t}/activate`,{method:`PATCH`})).ok)throw Error(`Activation failed`);window.location.reload()}catch(e){alert(e.message)}})});var e=document.getElementById(`submit-create-year-btn`),t=document.getElementById(`year-error`);e?.addEventListener(`click`,async()=>{let e=document.getElementById(`new-year-name`)?.value?.trim();if(!e)t&&(t.textContent=`Name is required (1-20 characters)`,t.classList.remove(`hidden`));else try{let t=await fetch(`/api/academic-years`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({name:e})}),n=await t.json();if(!t.ok)throw Error(n.error||`Failed to create academic year`);window.location.reload()}catch(e){t&&(t.textContent=e.message,t.classList.remove(`hidden`))}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/index.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`create-classroom-modal`),t=document.getElementById(`submit-create-classroom-btn`),n=document.getElementById(`classroom-error`);t?.addEventListener(`click`,async()=>{let r=Number(e?.dataset?.semesterId),i=document.getElementById(`new-classroom-name`)?.value?.trim(),a=document.getElementById(`new-classroom-subject`)?.value?.trim();if(!i||!a)n&&(n.textContent=`Please fill out both name and subject.`,n.classList.remove(`hidden`));else if(!r||isNaN(r))n&&(n.textContent=`Invalid Semester ID.`,n.classList.remove(`hidden`));else{t.disabled=!0,t.textContent=`Creating...`;try{let e=await fetch(`/api/classrooms`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({semester_id:r,name:i,subject:a})}),t=await e.json();if(!e.ok)throw Error(t.error||`Failed to create classroom`);window.location.reload()}catch(e){n&&(n.textContent=e.message,n.classList.remove(`hidden`)),t.disabled=!1,t.textContent=`Create Classroom`}}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/login.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`login-form`),t=document.getElementById(`error-alert`),n=document.getElementById(`error-message`),r=document.getElementById(`submit-btn`),i=document.getElementById(`btn-text`),a=document.getElementById(`btn-spinner`);e.addEventListener(`submit`,async o=>{o.preventDefault(),t.classList.add(`hidden`),r.disabled=!0,i.textContent=`Signing in...`,a.classList.remove(`hidden`);let s=new FormData(e),c=s.get(`username`),l=s.get(`password`);try{let e=await fetch(`/api/auth/login`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({username:c,password:l})}),o=await e.json();if(!e.ok){n.textContent=o.message||`Invalid username or password`,t.classList.remove(`hidden`),r.disabled=!1,i.textContent=`Sign In`,a.classList.add(`hidden`);return}window.location.href=o.user?.mustChangePassword?`/settings/password`:`/`}catch{n.textContent=`Network or server error during sign in`,t.classList.remove(`hidden`),r.disabled=!1,i.textContent=`Sign In`,a.classList.add(`hidden`)}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/settings/password.astro?astro&type=script&index=0&lang.ts","var e=document.getElementById(`change-password-form`),t=document.getElementById(`status-alert`),n=document.getElementById(`submit-btn`);function r(e,n){t&&(t.textContent=e,t.className=n?`px-4 py-3 rounded-xl text-sm border bg-rose-50 border-rose-200 text-rose-700`:`px-4 py-3 rounded-xl text-sm border bg-emerald-50 border-emerald-200 text-emerald-700`,t.classList.remove(`hidden`))}e?.addEventListener(`submit`,async t=>{if(t.preventDefault(),!n)return;let i=new FormData(e),a=String(i.get(`currentPassword`)||``),o=String(i.get(`newPassword`)||``),s=String(i.get(`confirmPassword`)||``);if(o.length<8)r(`New password must be at least 8 characters.`,!0);else if(o!==s)r(`New password and confirmation do not match.`,!0);else{n.disabled=!0,n.textContent=`Updating...`;try{let t=await fetch(`/api/auth/change-password`,{method:`POST`,headers:{\"Content-Type\":`application/json`},body:JSON.stringify({currentPassword:a,newPassword:o})}),i=await t.json();if(!t.ok){r(i.message||`Failed to update password.`,!0),n.disabled=!1,n.textContent=`Update Password`;return}e.reset(),r(`Password updated successfully. You may now return to the dashboard.`,!1),n.disabled=!1,n.textContent=`Update Password`}catch{r(`Network error while updating password.`,!0),n.disabled=!1,n.textContent=`Update Password`}}});"],["C:/Users/onekuta39/Documents/PROJ/TMS/src/pages/classrooms/[id]/roster.astro?astro&type=script&index=0&lang.ts","document.querySelectorAll(`.delete-enr-btn`).forEach(e=>{e.addEventListener(`click`,async e=>{let t=e.currentTarget.dataset.enrollmentId;if(t&&confirm(`Are you sure you want to remove this student from the classroom roster?`))try{let e=await fetch(`/api/enrollments/${t}`,{method:`DELETE`});if(!e.ok){let t=await e.json().catch(()=>({}));throw Error(t.error||`Failed to delete enrollment`)}window.location.reload()}catch(e){alert(e.message)}})});"]],"assets":["/_astro/AssessmentColumnManager.CZNPKUBR.js","/_astro/GradeLedger.D_Z8Kb1y.js","/_astro/StudentCardView.BO31H6Nz.js","/_astro/TSVImportDialog.CE6Qt5Qw.js","/_astro/client.Ck5JDgtT.js","/_astro/index.Dlzkdeom.css","/_astro/jsx-runtime.DvU585tb.js","/_astro/react.yIOJJ3r4.js","/_worker.js/_astro/index.Dlzkdeom.css","/_worker.js/index.js"],"buildFormat":"directory","checkOrigin":true,"actionBodySizeLimit":1048576,"serverIslandBodySizeLimit":1048576,"allowedDomains":[],"key":"ZhlqV4TbwGH5+KWDfaSPEpipnMuK0GWpyTap0/J5y/Y=","sessionConfig":{"driver":"unstorage/drivers/cloudflare-kv-binding"},"image":{},"devToolbar":{"enabled":false,"debugInfoOutput":""},"logLevel":"info","shouldInjectCspMetaTags":false});
 var manifestRoutes = _manifest.routes;
 var manifest = Object.assign(_manifest, {
 	renderers,

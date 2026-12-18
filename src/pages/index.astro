@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { createDb } from '../db/client';
 import { academicYears, semesters, classrooms, enrollments } from '../db/schema';
-import { eq, asc, sql } from 'drizzle-orm';
+import { and, eq, asc, sql } from 'drizzle-orm';
 
 const db = createDb(Astro.locals.runtime.env.TMS_DB);
 
@@ -22,8 +22,18 @@ const [activeSemester] = await db
 
 let activeClassrooms: any[] = [];
 
+const currentUser = Astro.locals.user;
+const isAdmin = currentUser?.role === 'ADMIN';
+
 if (activeSemester) {
   // Fetch classrooms in the active semester with student enrollment counts
+  const classroomCondition = isAdmin || !currentUser
+    ? eq(classrooms.semester_id, activeSemester.id)
+    : and(
+        eq(classrooms.semester_id, activeSemester.id),
+        eq(classrooms.teacher_id, currentUser.id),
+      );
+
   const rawClassrooms = await db
     .select({
       id: classrooms.id,
@@ -31,7 +41,7 @@ if (activeSemester) {
       subject: classrooms.subject,
     })
     .from(classrooms)
-    .where(eq(classrooms.semester_id, activeSemester.id))
+    .where(classroomCondition)
     .orderBy(asc(classrooms.name));
 
   // Get enrollment counts for each classroom

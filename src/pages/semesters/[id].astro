@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { createDb } from '../../db/client';
 import { semesters, academicYears, classrooms, enrollments } from '../../db/schema';
-import { eq, asc, sql } from 'drizzle-orm';
+import { and, eq, asc, sql } from 'drizzle-orm';
 
 const semesterId = Number(Astro.params.id);
 if (!semesterId || isNaN(semesterId)) {
@@ -29,10 +29,20 @@ if (!sem) {
   return Astro.redirect('/academic-years');
 }
 
+const currentUser = Astro.locals.user;
+const isAdmin = currentUser?.role === 'ADMIN';
+
+const classroomCondition = isAdmin || !currentUser
+  ? eq(classrooms.semester_id, semesterId)
+  : and(
+      eq(classrooms.semester_id, semesterId),
+      eq(classrooms.teacher_id, currentUser.id),
+    );
+
 const rawClassrooms = await db
   .select()
   .from(classrooms)
-  .where(eq(classrooms.semester_id, semesterId))
+  .where(classroomCondition)
   .orderBy(asc(classrooms.name));
 
 const semesterClassrooms = await Promise.all(

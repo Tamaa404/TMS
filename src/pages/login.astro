@@ -141,8 +141,8 @@
             return;
           }
 
-          // Successful login: redirect to dashboard
-          window.location.href = '/';
+          // Successful login: redirect to password settings if required, otherwise dashboard
+          window.location.href = data.user?.mustChangePassword ? '/settings/password' : '/';
         } catch (err: any) {
           errorMessage.textContent = 'Network or server error during sign in';
           errorAlert.classList.remove('hidden');

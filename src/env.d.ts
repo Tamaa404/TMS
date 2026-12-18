@@ -12,6 +12,10 @@ declare namespace App {
     user?: {
       id: string;
       username: string;
+      displayName: string | null;
+      role: 'ADMIN' | 'TEACHER';
+      isActive: boolean;
+      mustChangePassword: boolean;
     };
   }
 }

@@ -4,6 +4,7 @@ import { createDb } from '../../../db/client';
 import { classrooms, semesters, academicYears, enrollments, students } from '../../../db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { TSVImportDialog } from '../../../components/TSVImportDialog';
+import { requireClassroomAccess } from '../../../lib/guards';
 
 const classroomId = Number(Astro.params.id);
 if (!classroomId || isNaN(classroomId)) {
@@ -11,6 +12,11 @@ if (!classroomId || isNaN(classroomId)) {
 }
 
 const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+if (accessDenied) {
+  return accessDenied;
+}
 
 const [cls] = await db
   .select({

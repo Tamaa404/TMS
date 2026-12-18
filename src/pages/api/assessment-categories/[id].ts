@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { assessmentCategories, assessments } from '../../../db/schema';
+import { requireAdmin } from '../../../lib/guards';
 
 export const GET: APIRoute = async ({ locals, params }) => {
   const id = Number(params.id);
@@ -24,6 +25,9 @@ export const GET: APIRoute = async ({ locals, params }) => {
 };
 
 export const PUT: APIRoute = async ({ locals, params, request }) => {
+  const denied = requireAdmin(locals);
+  if (denied) return denied;
+
   const id = Number(params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ error: 'invalid id', code: 'INVALID_ID' }, { status: 400 });
@@ -86,6 +90,9 @@ export const PUT: APIRoute = async ({ locals, params, request }) => {
 };
 
 export const DELETE: APIRoute = async ({ locals, params }) => {
+  const denied = requireAdmin(locals);
+  if (denied) return denied;
+
   const id = Number(params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ error: 'invalid id', code: 'INVALID_ID' }, { status: 400 });

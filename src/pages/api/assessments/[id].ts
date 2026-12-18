@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { assessments, assessmentCategories, scores } from '../../../db/schema';
-import { checkAssessmentActive } from '../../../lib/guards';
+import { checkAssessmentActive, requireClassroomAccess } from '../../../lib/guards';
 
 export const GET: APIRoute = async ({ locals, params }) => {
   const id = Number(params.id);
@@ -20,6 +20,9 @@ export const GET: APIRoute = async ({ locals, params }) => {
   if (!row) {
     return Response.json({ error: 'Assessment not found', code: 'NOT_FOUND' }, { status: 404 });
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, row.classroom_id);
+  if (accessDenied) return accessDenied;
 
   return Response.json(row);
 };
@@ -44,6 +47,10 @@ export const PUT: APIRoute = async ({ locals, params, request }) => {
   if (guard.notFound) {
     return Response.json({ error: 'Assessment not found', code: 'NOT_FOUND' }, { status: 404 });
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, guard.assessment!.classroom_id);
+  if (accessDenied) return accessDenied;
+
   if (guard.archived) {
     return Response.json(
       { error: 'Cannot modify archived semester', code: 'SEMESTER_ARCHIVED' },
@@ -125,6 +132,10 @@ export const DELETE: APIRoute = async ({ locals, params }) => {
   if (guard.notFound) {
     return Response.json({ error: 'Assessment not found', code: 'NOT_FOUND' }, { status: 404 });
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, guard.assessment!.classroom_id);
+  if (accessDenied) return accessDenied;
+
   if (guard.archived) {
     return Response.json(
       { error: 'Cannot modify archived semester', code: 'SEMESTER_ARCHIVED' },

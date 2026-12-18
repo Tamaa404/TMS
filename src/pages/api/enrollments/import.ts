@@ -3,7 +3,7 @@ import { eq, and } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { students, enrollments } from '../../../db/schema';
 import { parseTSV, type ImportRow, type RowError } from '../../../lib/tsv';
-import { checkClassroomActive } from '../../../lib/guards';
+import { checkClassroomActive, requireClassroomAccess } from '../../../lib/guards';
 
 export const POST: APIRoute = async ({ locals, request }) => {
   const db = createDb(locals.runtime.env.TMS_DB);
@@ -23,7 +23,10 @@ export const POST: APIRoute = async ({ locals, request }) => {
     );
   }
 
-  // Active semester guard
+  // Classroom access & active semester guard
+  const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+  if (accessDenied) return accessDenied;
+
   const guard = await checkClassroomActive(db, classroomId);
   if (guard.notFound) {
     return Response.json(

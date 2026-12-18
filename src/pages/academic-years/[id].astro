@@ -21,6 +21,7 @@ const yearSemesters = await db
   .from(semesters)
   .where(eq(semesters.academic_year_id, yearId))
   .orderBy(asc(semesters.term_number));
+const isAdmin = Astro.locals.user?.role === 'ADMIN';
 ---
 
 <Layout title={`Academic Year ${year.name}`}>
@@ -41,13 +42,15 @@ const yearSemesters = await db
         </p>
       </div>
 
-      <button
-        type="button"
-        onclick="document.getElementById('create-semester-modal').showModal()"
-        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition"
-      >
-        + Add Semester
-      </button>
+      {isAdmin && (
+        <button
+          type="button"
+          onclick="document.getElementById('create-semester-modal').showModal()"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-lg shadow-sm transition"
+        >
+          + Add Semester
+        </button>
+      )}
     </div>
 
     {/* Semester List */}
@@ -93,7 +96,7 @@ const yearSemesters = await db
                   >
                     View Classrooms →
                   </a>
-                  {!sem.is_active && (
+                  {isAdmin && !sem.is_active && (
                     <button
                       type="button"
                       data-sem-id={sem.id}

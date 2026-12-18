@@ -1,9 +1,87 @@
 import { eq } from 'drizzle-orm';
-import type { createDb } from '../db/client';
+import type { DB } from '../db/client';
 import { classrooms, semesters, enrollments, assessments, scores } from '../db/schema';
 
+/**
+ * Ensure the current user is an active ADMIN.
+ * Returns null if authorized, or a 401/403 Response otherwise.
+ */
+export function requireAdmin(locals: Pick<App.Locals, 'user'>): Response | null {
+  if (!locals.user) {
+    return Response.json(
+      { error: 'UNAUTHORIZED', message: 'Authentication required' },
+      { status: 401 },
+    );
+  }
+  if (!locals.user.isActive) {
+    return Response.json(
+      { error: 'FORBIDDEN', message: 'Account is inactive' },
+      { status: 403 },
+    );
+  }
+  if (locals.user.role !== 'ADMIN') {
+    return Response.json(
+      { error: 'FORBIDDEN', message: 'Admin privileges required' },
+      { status: 403 },
+    );
+  }
+  return null;
+}
+
+/**
+ * Ensure the current user may access the given classroom (ADMIN or owning TEACHER).
+ * Returns null if authorized, or a 401/403/404 Response otherwise.
+ */
+export async function requireClassroomAccess(
+  locals: Pick<App.Locals, 'user'>,
+  db: DB,
+  classroomId: number,
+): Promise<Response | null> {
+  if (!locals.user) {
+    return Response.json(
+      { error: 'UNAUTHORIZED', message: 'Authentication required' },
+      { status: 401 },
+    );
+  }
+  if (!locals.user.isActive) {
+    return Response.json(
+      { error: 'FORBIDDEN', message: 'Account is inactive' },
+      { status: 403 },
+    );
+  }
+
+  const [cls] = await db
+    .select({
+      id: classrooms.id,
+      teacher_id: classrooms.teacher_id,
+    })
+    .from(classrooms)
+    .where(eq(classrooms.id, classroomId))
+    .limit(1);
+
+  if (!cls) {
+    return Response.json(
+      { error: 'NOT_FOUND', message: 'Classroom not found' },
+      { status: 404 },
+    );
+  }
+
+  if (locals.user.role === 'ADMIN') {
+    return null;
+  }
+
+  if (cls.teacher_id !== locals.user.id) {
+    return Response.json(
+      { error: 'FORBIDDEN', message: 'You do not have access to this classroom' },
+      { status: 403 },
+    );
+  }
+
+  return null;
+}
+
 export async function checkClassroomActive(
-  db: ReturnType<typeof createDb>,
+  db: DB,
   classroomId: number,
 ): Promise<{ notFound?: boolean; archived?: boolean; semesterId?: number }> {
   const [cls] = await db
@@ -27,7 +105,7 @@ export async function checkClassroomActive(
 }
 
 export async function checkEnrollmentActive(
-  db: ReturnType<typeof createDb>,
+  db: DB,
   enrollmentId: number,
 ): Promise<{ notFound?: boolean; archived?: boolean; enrollment?: typeof enrollments.$inferSelect }> {
   const [enr] = await db
@@ -51,7 +129,7 @@ export async function checkEnrollmentActive(
 }
 
 export async function checkAssessmentActive(
-  db: ReturnType<typeof createDb>,
+  db: DB,
   assessmentId: number,
 ): Promise<{ notFound?: boolean; archived?: boolean; assessment?: typeof assessments.$inferSelect }> {
   const [asm] = await db
@@ -75,7 +153,7 @@ export async function checkAssessmentActive(
 }
 
 export async function checkScoreActive(
-  db: ReturnType<typeof createDb>,
+  db: DB,
   scoreId: number,
 ): Promise<{
   notFound?: boolean;

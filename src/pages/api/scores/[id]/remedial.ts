@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { createDb } from '../../../../db/client';
 import { scores } from '../../../../db/schema';
 import { computeFinalScoreAfterRemedial } from '../../../../lib/remedial';
-import { checkScoreActive } from '../../../../lib/guards';
+import { checkScoreActive, requireClassroomAccess } from '../../../../lib/guards';
 
 export const PATCH: APIRoute = async ({ locals, params, request }) => {
   const id = Number(params.id);
@@ -30,6 +30,10 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
       { status: 404 },
     );
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, guard.assessment!.classroom_id);
+  if (accessDenied) return accessDenied;
+
   if (guard.archived) {
     return Response.json(
       { error: 'Cannot modify archived semester', code: 'SEMESTER_ARCHIVED' },

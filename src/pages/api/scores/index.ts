@@ -3,7 +3,7 @@ import { eq, inArray } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { scores, assessments, students } from '../../../db/schema';
 import { deriveRemedialFlags } from '../../../lib/remedial';
-import { checkAssessmentActive } from '../../../lib/guards';
+import { checkAssessmentActive, requireClassroomAccess } from '../../../lib/guards';
 
 export const GET: APIRoute = async ({ locals, url }) => {
   const db = createDb(locals.runtime.env.TMS_DB);
@@ -23,6 +23,9 @@ export const GET: APIRoute = async ({ locals, url }) => {
       { status: 422 },
     );
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, classroomId);
+  if (accessDenied) return accessDenied;
 
   // Find all assessments for this classroom
   const classroomAssessments = await db
@@ -85,6 +88,10 @@ export const POST: APIRoute = async ({ locals, request }) => {
       { status: 404 },
     );
   }
+
+  const accessDenied = await requireClassroomAccess(locals, db, guard.assessment!.classroom_id);
+  if (accessDenied) return accessDenied;
+
   if (guard.archived) {
     return Response.json(
       { error: 'Cannot modify archived semester', code: 'SEMESTER_ARCHIVED' },

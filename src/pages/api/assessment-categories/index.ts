@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { asc } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { assessmentCategories } from '../../../db/schema';
+import { requireAdmin } from '../../../lib/guards';
 
 export const GET: APIRoute = async ({ locals }) => {
   const db = createDb(locals.runtime.env.TMS_DB);
@@ -14,6 +15,9 @@ export const GET: APIRoute = async ({ locals }) => {
 };
 
 export const POST: APIRoute = async ({ locals, request }) => {
+  const denied = requireAdmin(locals);
+  if (denied) return denied;
+
   const db = createDb(locals.runtime.env.TMS_DB);
 
   let body: any;

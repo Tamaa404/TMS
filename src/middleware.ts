@@ -1,12 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { createDb } from './db/client';
 import { validateSession, SESSION_COOKIE_NAME } from './lib/auth';
-
-const PUBLIC_ROUTES = [
-  '/login',
-  '/api/auth/login',
-  '/api/auth/logout',
-];
+import { isPublicRoute } from './lib/publicRoutes';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = new URL(context.request.url);
@@ -20,11 +15,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
-  const isPublicRoute =
-    PUBLIC_ROUTES.some((route) => pathname === route) ||
-    pathname.startsWith('/view/') ||
-    pathname === '/view' ||
-    (context.request.method === 'GET' && /^\/api\/classrooms\/\d+\/matrix$/.test(pathname));
+  const publicRoute = isPublicRoute(pathname);
 
   const sessionId = context.cookies.get(SESSION_COOKIE_NAME)?.value;
   const d1 = context.locals.runtime?.env?.TMS_DB;
@@ -47,7 +38,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   // Public routes allowed without authentication
-  if (isPublicRoute) {
+  if (publicRoute) {
     return next();
   }
 

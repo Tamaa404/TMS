@@ -15,6 +15,13 @@
       "when": 1791418806510,
       "tag": "0001_careful_maginty",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797581442308,
+      "tag": "0002_overrated_war_machine",
+      "breakpoints": true
     }
   ]
 }

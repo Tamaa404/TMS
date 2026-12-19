@@ -9,7 +9,7 @@ export const PATCH: APIRoute = async ({ locals, params }) => {
   if (denied) return denied;
 
   const id = Number(params.id);
-  if (!id || isNaN(id)) {
+  if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ error: 'invalid id' }, { status: 400 });
   }
 
@@ -19,6 +19,19 @@ export const PATCH: APIRoute = async ({ locals, params }) => {
   }
 
   const db = createDb(d1);
+
+  const [existing] = await db
+    .select({ id: semesters.id })
+    .from(semesters)
+    .where(eq(semesters.id, id))
+    .limit(1);
+
+  if (!existing) {
+    return Response.json(
+      { error: 'Semester not found', code: 'NOT_FOUND' },
+      { status: 404 },
+    );
+  }
 
   // Global exclusivity: deactivate all semesters then activate target via atomic D1 batch
   await db.batch([

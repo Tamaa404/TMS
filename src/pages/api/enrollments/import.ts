@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { eq, and } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
-import { students, enrollments } from '../../../db/schema';
+import { students, enrollments, classrooms, semesters } from '../../../db/schema';
 import { parseTSV, parseBirthDate, type ImportRow, type RowError } from '../../../lib/tsv';
 import { checkClassroomActive, requireClassroomAccess } from '../../../lib/guards';
 
@@ -116,28 +116,88 @@ export const POST: APIRoute = async ({ locals, request }) => {
   for (let i = 0; i < validRows.length; i++) {
     const row = validRows[i];
     try {
-      // 1. Match or upsert student (NEVER wipe existing birth_date when omitted)
+      // 1. Lookup existing student, enrollment, and attendance conflict BEFORE any mutation
       const [existingStudent] = await db
         .select()
         .from(students)
         .where(eq(students.nis, row.nis))
         .limit(1);
 
+      const [existingEnrollment] = existingStudent
+        ? await db
+            .select()
+            .from(enrollments)
+            .where(
+              and(
+                eq(enrollments.classroom_id, classroomId),
+                eq(enrollments.student_id, existingStudent.id),
+              ),
+            )
+            .limit(1)
+        : [undefined];
+
+      // Check if attendance_number is taken by someone else BEFORE creating/updating student
+      const [attendanceTaken] = await db
+        .select()
+        .from(enrollments)
+        .where(
+          and(
+            eq(enrollments.classroom_id, classroomId),
+            eq(enrollments.attendance_number, row.no),
+          ),
+        )
+        .limit(1);
+
+      if (
+        (existingEnrollment && attendanceTaken && attendanceTaken.id !== existingEnrollment.id) ||
+        (!existingEnrollment && attendanceTaken)
+      ) {
+        skipped++;
+        errors.push({
+          line: i + 1,
+          reason: `attendance number ${row.no} already taken in classroom`,
+        });
+        continue;
+      }
+
+      // 2. Match or upsert student (NEVER wipe existing birth_date when omitted;
+      //    for non-admin teachers, only update an existing student if already enrolled
+      //    in an active classroom owned by this teacher)
       let studentId: number;
       if (existingStudent) {
         studentId = existingStudent.id;
-        const updates: Partial<{ name: string; birth_date: string }> = {};
-        if (existingStudent.name !== row.name) {
-          updates.name = row.name;
+        let canUpdateStudent = locals.user?.role === 'ADMIN' || Boolean(existingEnrollment);
+        if (!canUpdateStudent && locals.user) {
+          const [ownedActive] = await db
+            .select({ id: enrollments.id })
+            .from(enrollments)
+            .innerJoin(classrooms, eq(enrollments.classroom_id, classrooms.id))
+            .innerJoin(semesters, eq(classrooms.semester_id, semesters.id))
+            .where(
+              and(
+                eq(enrollments.student_id, existingStudent.id),
+                eq(classrooms.teacher_id, locals.user.id),
+                eq(semesters.is_active, true),
+              ),
+            )
+            .limit(1);
+          canUpdateStudent = Boolean(ownedActive);
         }
-        if (row.birthDate !== undefined && existingStudent.birth_date !== row.birthDate) {
-          updates.birth_date = row.birthDate;
-        }
-        if (Object.keys(updates).length > 0) {
-          await db
-            .update(students)
-            .set(updates)
-            .where(eq(students.id, studentId));
+
+        if (canUpdateStudent) {
+          const updates: Partial<{ name: string; birth_date: string }> = {};
+          if (existingStudent.name !== row.name) {
+            updates.name = row.name;
+          }
+          if (row.birthDate !== undefined && existingStudent.birth_date !== row.birthDate) {
+            updates.birth_date = row.birthDate;
+          }
+          if (Object.keys(updates).length > 0) {
+            await db
+              .update(students)
+              .set(updates)
+              .where(eq(students.id, studentId));
+          }
         }
       } else {
         const [newStudent] = await db
@@ -151,40 +211,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
         studentId = newStudent.id;
       }
 
-      // 2. Check enrollment in this classroom
-      const [existingEnrollment] = await db
-        .select()
-        .from(enrollments)
-        .where(
-          and(
-            eq(enrollments.classroom_id, classroomId),
-            eq(enrollments.student_id, studentId),
-          ),
-        )
-        .limit(1);
-
-      // Check if attendance_number is taken by someone else
-      const [attendanceTaken] = await db
-        .select()
-        .from(enrollments)
-        .where(
-          and(
-            eq(enrollments.classroom_id, classroomId),
-            eq(enrollments.attendance_number, row.no),
-          ),
-        )
-        .limit(1);
-
+      // 3. Create or update enrollment in this classroom
       if (existingEnrollment) {
-        if (attendanceTaken && attendanceTaken.id !== existingEnrollment.id) {
-          skipped++;
-          errors.push({
-            line: i + 1,
-            reason: `attendance number ${row.no} already taken in classroom`,
-          });
-          continue;
-        }
-
         if (existingEnrollment.attendance_number !== row.no) {
           await db
             .update(enrollments)
@@ -193,15 +221,6 @@ export const POST: APIRoute = async ({ locals, request }) => {
         }
         updated++;
       } else {
-        if (attendanceTaken) {
-          skipped++;
-          errors.push({
-            line: i + 1,
-            reason: `attendance number ${row.no} already taken in classroom`,
-          });
-          continue;
-        }
-
         await db.insert(enrollments).values({
           classroom_id: classroomId,
           student_id: studentId,

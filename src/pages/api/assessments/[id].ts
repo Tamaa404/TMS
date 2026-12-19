@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
-import { assessments, assessmentCategories, scores } from '../../../db/schema';
+import { assessments, assessmentCategories, quizAssignments, scores } from '../../../db/schema';
 import { checkAssessmentActive, requireClassroomAccess } from '../../../lib/guards';
 import { validateTpForClassroom } from '../../../lib/teachingLogs';
 
@@ -236,9 +236,15 @@ export const DELETE: APIRoute = async ({ locals, params }) => {
     );
   }
 
-  // Clean up associated scores first to prevent orphaned records / foreign key constraint errors
-  await db.delete(scores).where(eq(scores.assessment_id, id));
-  await db.delete(assessments).where(eq(assessments.id, id));
+  // Detach linked quiz assignments and delete scores + assessment atomically
+  await db.batch([
+    db
+      .update(quizAssignments)
+      .set({ assessment_id: null })
+      .where(eq(quizAssignments.assessment_id, id)),
+    db.delete(scores).where(eq(scores.assessment_id, id)),
+    db.delete(assessments).where(eq(assessments.id, id)),
+  ]);
 
   return Response.json({ success: true });
 };

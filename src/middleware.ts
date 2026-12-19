@@ -32,9 +32,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  // If already authenticated and navigating to login, redirect to dashboard
+  // If already authenticated and navigating to login, redirect to dashboard or password change
   if (pathname === '/login' && context.locals.user) {
-    return context.redirect('/');
+    return context.redirect(
+      context.locals.user.mustChangePassword ? '/settings/password' : '/',
+    );
   }
 
   // Public routes allowed without authentication
@@ -54,6 +56,31 @@ export const onRequest = defineMiddleware(async (context, next) => {
       );
     }
     return context.redirect('/login');
+  }
+
+  // Enforce password change server-side before accessing any other protected route
+  if (context.locals.user.mustChangePassword) {
+    const allowed =
+      pathname === '/settings/password' ||
+      pathname === '/settings/password/' ||
+      pathname === '/api/auth/change-password' ||
+      pathname === '/api/auth/logout';
+    if (!allowed) {
+      if (pathname.startsWith('/api/')) {
+        return new Response(
+          JSON.stringify({
+            error: 'PASSWORD_CHANGE_REQUIRED',
+            code: 'PASSWORD_CHANGE_REQUIRED',
+            message: 'You must change your password before accessing this resource',
+          }),
+          {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
+      }
+      return context.redirect('/settings/password');
+    }
   }
 
   // Enforce ADMIN role on /admin pages and /api/admin/* endpoints

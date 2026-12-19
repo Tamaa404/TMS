@@ -26,6 +26,18 @@ export interface ExportScore {
 }
 
 /**
+ * Neutralizes spreadsheet formula injection (Excel/Calc/Sheets DDE attacks).
+ * Prefixes a single quote when a string starts with optional whitespace followed by
+ * `=`, `+`, `-`, `@`, `|`, or starts directly with `\t`, `\r`, or `\n`.
+ */
+export function neutralizeSpreadsheetFormula(value: string): string {
+  if (/^(?:[ \t\r\n]*[=+\-@|]|[\t\r\n])/.test(value)) {
+    return `'${value}`;
+  }
+  return value;
+}
+
+/**
  * Escapes a cell value according to RFC 4180 and protects against formula injection.
  */
 export function escapeCsvCell(value: string | number | null | undefined): string {
@@ -38,13 +50,7 @@ export function escapeCsvCell(value: string | number | null | undefined): string
     return Number.isFinite(value) ? String(value) : '';
   }
 
-  let str = String(value);
-
-  // Prevent CSV Formula Injection (DDE attack mitigation in Excel/Calc)
-  // If cell starts with '=', '+', '-', '@', '\t', '\r', prefix with a single quote.
-  if (/^[=+\-@\t\r]/.test(str)) {
-    str = `'${str}`;
-  }
+  const str = neutralizeSpreadsheetFormula(String(value));
 
   // RFC 4180: If string contains double-quote, comma, or newline, enclose in quotes and double quotes
   if (/[",\n\r]/.test(str)) {

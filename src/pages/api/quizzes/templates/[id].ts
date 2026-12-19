@@ -194,6 +194,23 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
   }
 
   if ('questions' in body || 'questions_json' in body) {
+    const [inUse] = await db
+      .select({ id: quizAssignments.id })
+      .from(quizAssignments)
+      .where(eq(quizAssignments.template_id, id))
+      .limit(1);
+
+    if (inUse) {
+      return Response.json(
+        {
+          error: 'TEMPLATE_IN_USE',
+          code: 'TEMPLATE_IN_USE',
+          message: 'Template sudah ditugaskan ke kelas. Duplikat (Clone) template untuk mengubah soal.',
+        },
+        { status: 409 },
+      );
+    }
+
     const rawQuestions =
       'questions' in body
         ? body.questions

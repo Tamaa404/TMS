@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
-import { scores, assessments, students } from '../../../db/schema';
+import { scores, assessments, enrollments, students } from '../../../db/schema';
 import { deriveRemedialFlags } from '../../../lib/remedial';
 import { checkAssessmentActive, requireClassroomAccess } from '../../../lib/guards';
 
@@ -123,6 +123,28 @@ export const POST: APIRoute = async ({ locals, request }) => {
     return Response.json(
       { error: 'Student not found', code: 'NOT_FOUND' },
       { status: 404 },
+    );
+  }
+
+  // Verify student is enrolled in this assessment's classroom
+  const [enrollment] = await db
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(
+      and(
+        eq(enrollments.classroom_id, assessment.classroom_id),
+        eq(enrollments.student_id, studentId),
+      ),
+    )
+    .limit(1);
+
+  if (!enrollment) {
+    return Response.json(
+      {
+        error: 'Student is not enrolled in this classroom',
+        code: 'STUDENT_NOT_ENROLLED',
+      },
+      { status: 400 },
     );
   }
 

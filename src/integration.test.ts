@@ -28,11 +28,15 @@ import { POST as createAcademicYear } from './pages/api/academic-years/index';
 import { POST as createSemester } from './pages/api/semesters/index';
 import { POST as createCategory } from './pages/api/assessment-categories/index';
 import { GET as getAssessments, POST as createAssessment } from './pages/api/assessments/index';
-import { PATCH as patchAssessment } from './pages/api/assessments/[id]';
+import { PATCH as patchAssessment, DELETE as deleteAssessment } from './pages/api/assessments/[id]';
+import { PATCH as activateAcademicYear } from './pages/api/academic-years/[id]/activate';
+import { PATCH as activateSemester } from './pages/api/semesters/[id]/activate';
 import { GET as getEnrollments } from './pages/api/enrollments/index';
 import { POST as importEnrollments } from './pages/api/enrollments/import';
+import { GET as getStudents, POST as postStudent } from './pages/api/students/index';
 import { PATCH as patchStudent } from './pages/api/students/[id]';
-import { GET as getScores } from './pages/api/scores/index';
+import { GET as getScores, POST as postScore } from './pages/api/scores/index';
+import { syncQuizScoreToLedger } from './lib/quiz';
 import { POST as changePassword } from './pages/api/auth/change-password';
 import { GET as getAdminUsers, POST as createAdminUser } from './pages/api/admin/users/index';
 import { PATCH as patchAdminUser } from './pages/api/admin/users/[id]';
@@ -2776,5 +2780,586 @@ describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
       finalScore: 100,
       isRemedial: true,
     });
+  });
+
+  // Ticket T7B: Security Hardening & Integrity Fix Patch regression tests
+  test('T7B /api/students IDOR lockdown blocks TEACHER on list-all and standalone upsert', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const teacher = await createUser(`t7b-stu-t-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+    const admin = await createUser(`t7b-stu-a-${suffix}`, 'Pass1234!', db, { role: 'ADMIN' });
+
+    // GET /api/students without classroom_id
+    const tGetAll = await getStudents({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      url: new URL('http://localhost/api/students'),
+    } as any);
+    expect(tGetAll.status).toBe(403);
+
+    const aGetAll = await getStudents({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      url: new URL('http://localhost/api/students'),
+    } as any);
+    expect(aGetAll.status).toBe(200);
+    expect(aGetAll.headers.get('Cache-Control')).toBe('private, no-store');
+
+    // Standalone POST /api/students (no classroom_id / attendance_number)
+    const tStandalonePost = await postStudent({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: new Request('http://localhost/api/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nis: `T7B-${suffix}`, name: 'Blocked Student' }),
+      }),
+    } as any);
+    expect(tStandalonePost.status).toBe(403);
+
+    const aStandalonePost = await postStudent({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: new Request('http://localhost/api/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nis: `T7BA-${suffix}`, name: 'Admin Created Student' }),
+      }),
+    } as any);
+    expect(aStandalonePost.status).toBe(200);
+  });
+
+  test('T7B cross-teacher enrollments/import non-mutation, attendance conflict pre-check, and archived PATCH /api/students/[id] block', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+
+    const t1 = await createUser(`t7b-imp1-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+    const t2 = await createUser(`t7b-imp2-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+    const tArch = await createUser(`t7b-arch-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+
+    const [cls1] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.IMP1-${suffix}`,
+      subject: 'Informatika',
+      teacher_id: t1.id,
+    }).returning();
+    const [cls2] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.IMP2-${suffix}`,
+      subject: 'Informatika',
+      teacher_id: t2.id,
+    }).returning();
+    const [clsArch] = await db.insert(classrooms).values({
+      semester_id: archivedSem.id,
+      name: `8.IMPA-${suffix}`,
+      subject: 'Informatika',
+      teacher_id: tArch.id,
+    }).returning();
+
+    const nisVictim = `V${suffix}`;
+    const nisOther = `O${suffix}`;
+    const [victim] = await db.insert(students).values({
+      nis: nisVictim,
+      name: 'Original Name',
+      birth_date: '10102011',
+    }).returning();
+    const [occupant] = await db.insert(students).values({
+      nis: nisOther,
+      name: 'Occupant Name',
+    }).returning();
+
+    await db.insert(enrollments).values([
+      { classroom_id: cls1.id, student_id: victim.id, attendance_number: 1 },
+      { classroom_id: cls2.id, student_id: occupant.id, attendance_number: 5 },
+      { classroom_id: clsArch.id, student_id: victim.id, attendance_number: 1 },
+    ]);
+
+    // 1. Cross-teacher import of victim into cls2 must NOT overwrite victim's name or birth_date
+    const crossImpRes = await importEnrollments({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      request: new Request('http://localhost/api/enrollments/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          classroom_id: cls2.id,
+          rows: [{ no: 2, nis: nisVictim, name: 'Tampered Name', birthDate: '01012012' }],
+        }),
+      }),
+    } as any);
+    expect(crossImpRes.status).toBe(200);
+    const crossImpBody = (await crossImpRes.json()) as any;
+    expect(crossImpBody.created).toBe(1);
+
+    const [victimAfterCross] = await db.select().from(students).where(eq(students.id, victim.id)).limit(1);
+    expect(victimAfterCross.name).toBe('Original Name');
+    expect(victimAfterCross.birth_date).toBe('10102011');
+
+    // 2. Attendance conflict BEFORE mutating students (existing student & brand-new student)
+    const conflictNisNew = `NEWC${suffix}`;
+    const conflictRes = await importEnrollments({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: new Request('http://localhost/api/enrollments/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          classroom_id: cls1.id,
+          rows: [
+            { no: 1, nis: conflictNisNew, name: 'Should Not Exist' },
+          ],
+        }),
+      }),
+    } as any);
+    expect(conflictRes.status).toBe(200);
+    const conflictBody = (await conflictRes.json()) as any;
+    expect(conflictBody.skipped).toBe(1);
+    expect(conflictBody.created).toBe(0);
+    const [ghost] = await db.select().from(students).where(eq(students.nis, conflictNisNew)).limit(1);
+    expect(ghost).toBeUndefined();
+
+    // Existing student conflict on t2's occupied attendance number 5 must not mutate occupant name
+    const conflictExistingRes = await importEnrollments({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      request: new Request('http://localhost/api/enrollments/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          classroom_id: cls2.id,
+          rows: [{ no: 5, nis: nisVictim, name: 'Conflict Rename' }],
+        }),
+      }),
+    } as any);
+    expect(conflictExistingRes.status).toBe(200);
+    const conflictExistingBody = (await conflictExistingRes.json()) as any;
+    expect(conflictExistingBody.skipped).toBe(1);
+
+    const [victimAfterConflict] = await db.select().from(students).where(eq(students.id, victim.id)).limit(1);
+    expect(victimAfterConflict.name).toBe('Original Name');
+
+    // 3. Teacher whose only link to student is an archived semester classroom -> 403 on PATCH /api/students/[id]
+    const archPatchRes = await patchStudent({
+      params: { id: String(victim.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: tArch },
+      request: new Request(`http://localhost/api/students/${victim.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Archived Teacher Edit' }),
+      }),
+    } as any);
+    expect(archPatchRes.status).toBe(403);
+  });
+
+  test('T7B archived-semester public quiz /enter and /submit return 403 QUIZ_CLOSED', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+    const teacher = await createUser(`t7b-qarch-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: archivedSem.id,
+      name: `8.QA-${suffix}`,
+      subject: 'Informatika',
+      teacher_id: teacher.id,
+    }).returning();
+
+    const [stu] = await db.insert(students).values({
+      nis: `QA${suffix}`,
+      name: 'Archived Quiz Student',
+      birth_date: '15082012',
+    }).returning();
+    await db.insert(enrollments).values({
+      classroom_id: cls.id,
+      student_id: stu.id,
+      attendance_number: 1,
+    });
+
+    const [tpl] = await db.insert(quizTemplates).values({
+      created_by: teacher.id,
+      grade_level: 8,
+      title: `Archived Quiz ${suffix}`,
+      questions_json: JSON.stringify([
+        {
+          id: 'q1',
+          type: 'mc',
+          prompt: '2+2?',
+          points: 100,
+          options: [
+            { id: 'a', text: '4' },
+            { id: 'b', text: '5' },
+          ],
+          correctOptionId: 'a',
+        },
+      ]),
+      has_short_answer: false,
+      is_shared: false,
+      created_at: Date.now(),
+    }).returning();
+
+    const [assignment] = await db.insert(quizAssignments).values({
+      assignment_code: `AR${suffix}`,
+      template_id: tpl.id,
+      classroom_id: cls.id,
+      assessment_id: null,
+      access_token: 'TOK123',
+      is_remedial: false,
+      is_active: true,
+    }).returning();
+
+    const enterRes = await publicQuizEnter({
+      params: { code: assignment.assignment_code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: new Request(`http://localhost/api/public/quiz/${assignment.assignment_code}/enter`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken: 'TOK123', nis: stu.nis, birthDate: '15082012' }),
+      }),
+    } as any);
+    expect(enterRes.status).toBe(403);
+    expect(enterRes.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(((await enterRes.json()) as any).code).toBe('QUIZ_CLOSED');
+
+    const submitRes = await publicQuizSubmit({
+      params: { code: assignment.assignment_code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: new Request(`http://localhost/api/public/quiz/${assignment.assignment_code}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accessToken: 'TOK123',
+          nis: stu.nis,
+          birthDate: '15082012',
+          answers: { q1: 'a' },
+        }),
+      }),
+    } as any);
+    expect(submitRes.status).toBe(403);
+    expect(submitRes.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(((await submitRes.json()) as any).code).toBe('QUIZ_CLOSED');
+  });
+
+  test('T7B change-password revokes old sessions, creates a new session, and sets secure cookie', async () => {
+    const { createUser, createSession, validateSession, SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const user = await createUser(`t7b-pw-${suffix}`, 'OldPass123!', db, {
+      role: 'TEACHER',
+      mustChangePassword: true,
+    });
+    const oldSession1 = await createSession(user.id, db);
+    const oldSession2 = await createSession(user.id, db);
+
+    const cookieCalls: Array<{ name: string; value: string; options: Record<string, unknown> }> = [];
+    const cookies = {
+      set: (name: string, value: string, options: Record<string, unknown>) => {
+        cookieCalls.push({ name, value, options });
+      },
+    };
+
+    const res = await changePassword({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user },
+      cookies,
+      request: new Request('http://localhost/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: 'OldPass123!', newPassword: 'NewStrongPassword123!' }),
+      }),
+    } as any);
+    expect(res.status).toBe(200);
+
+    expect(await validateSession(oldSession1, db)).toBeNull();
+    expect(await validateSession(oldSession2, db)).toBeNull();
+
+    expect(cookieCalls).toHaveLength(1);
+    expect(cookieCalls[0].name).toBe(SESSION_COOKIE_NAME);
+    expect(cookieCalls[0].options).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SECONDS,
+    });
+
+    const newSession = await validateSession(cookieCalls[0].value, db);
+    expect(newSession).not.toBeNull();
+    expect(newSession!.user.id).toBe(user.id);
+    expect(newSession!.user.mustChangePassword).toBe(false);
+  });
+
+  test('T7B syncQuizScoreToLedger supports downward remedial re-grade preserving raw_score floor', async () => {
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [cat] = await db.select().from(assessmentCategories).limit(1);
+    const suffix = Date.now().toString().slice(-6);
+
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.REM-${suffix}`,
+      subject: 'Informatika',
+    }).returning();
+    const [asm] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `REM-ASM-${suffix}`,
+      max_score: 100,
+      passing_score: 75,
+      order_index: 1,
+    }).returning();
+    const [stu1] = await db.insert(students).values({ nis: `R1-${suffix}`, name: 'Rem One' }).returning();
+    const [stu2] = await db.insert(students).values({ nis: `R2-${suffix}`, name: 'Rem Two' }).returning();
+
+    await db.insert(scores).values({
+      assessment_id: asm.id,
+      student_id: stu1.id,
+      raw_score: 50,
+      remedial_score: null,
+      final_score: 50,
+      is_remedial: true,
+    });
+
+    const remedialAssignment = { assessmentId: asm.id, isRemedial: true, maxScoreCap: 75 };
+
+    // Mistaken high remedial 90 (capped at 75)
+    await syncQuizScoreToLedger(db, { assignment: remedialAssignment, studentId: stu1.id, finalScore: 90 });
+    let [row1] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stu1.id)));
+    expect(row1.remedial_score).toBe(90);
+    expect(row1.final_score).toBe(75);
+
+    // Re-grade downward to 65 -> final_score adjusts down to 65
+    await syncQuizScoreToLedger(db, { assignment: remedialAssignment, studentId: stu1.id, finalScore: 65 });
+    [row1] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stu1.id)));
+    expect(row1.remedial_score).toBe(65);
+    expect(row1.final_score).toBe(65);
+
+    // Re-grade downward to 40 -> preserves original raw_score floor of 50
+    await syncQuizScoreToLedger(db, { assignment: remedialAssignment, studentId: stu1.id, finalScore: 40 });
+    [row1] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stu1.id)));
+    expect(row1.remedial_score).toBe(40);
+    expect(row1.final_score).toBe(50);
+
+    // No-prior-score remedial insert followed by downward re-grade
+    await syncQuizScoreToLedger(db, { assignment: remedialAssignment, studentId: stu2.id, finalScore: 95 });
+    let [row2] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stu2.id)));
+    expect(row2.raw_score).toBe(0);
+    expect(row2.final_score).toBe(75);
+
+    await syncQuizScoreToLedger(db, { assignment: remedialAssignment, studentId: stu2.id, finalScore: 60 });
+    [row2] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stu2.id)));
+    expect(row2.remedial_score).toBe(60);
+    expect(row2.final_score).toBe(60);
+  });
+
+  test('T7B freezes questions on in-use quiz template while allowing metadata edits', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const teacher = await createUser(`t7b-tpl-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.TPL-${suffix}`,
+      subject: 'Informatika',
+      teacher_id: teacher.id,
+    }).returning();
+
+    const validQuestions = [
+      {
+        id: 'q1',
+        type: 'mc',
+        prompt: 'Original?',
+        points: 100,
+        options: [
+          { id: 'a', text: 'Yes' },
+          { id: 'b', text: 'No' },
+        ],
+        correctOptionId: 'a',
+      },
+    ];
+
+    const [tpl] = await db.insert(quizTemplates).values({
+      created_by: teacher.id,
+      grade_level: 8,
+      title: `In-Use Template ${suffix}`,
+      questions_json: JSON.stringify(validQuestions),
+      has_short_answer: false,
+      is_shared: false,
+      created_at: Date.now(),
+    }).returning();
+
+    await db.insert(quizAssignments).values({
+      assignment_code: `IU${suffix}`,
+      template_id: tpl.id,
+      classroom_id: cls.id,
+      assessment_id: null,
+      access_token: 'ABCDEF',
+      is_remedial: false,
+      is_active: true,
+    });
+
+    // Reject questions edit
+    const qEditRes = await patchQuizTemplate({
+      params: { id: String(tpl.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: new Request(`http://localhost/api/quizzes/templates/${tpl.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questions: validQuestions }),
+      }),
+    } as any);
+    expect(qEditRes.status).toBe(409);
+    const qEditBody = (await qEditRes.json()) as any;
+    expect(qEditBody.code).toBe('TEMPLATE_IN_USE');
+    expect(qEditBody.message).toBe('Template sudah ditugaskan ke kelas. Duplikat (Clone) template untuk mengubah soal.');
+
+    // Reject questions_json edit
+    const qJsonEditRes = await patchQuizTemplate({
+      params: { id: String(tpl.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: new Request(`http://localhost/api/quizzes/templates/${tpl.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questions_json: JSON.stringify(validQuestions) }),
+      }),
+    } as any);
+    expect(qJsonEditRes.status).toBe(409);
+
+    // Metadata update still succeeds
+    const metaRes = await patchQuizTemplate({
+      params: { id: String(tpl.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: new Request(`http://localhost/api/quizzes/templates/${tpl.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: `Renamed ${suffix}`, isShared: true }),
+      }),
+    } as any);
+    expect(metaRes.status).toBe(200);
+    const metaBody = (await metaRes.json()) as any;
+    expect(metaBody.title).toBe(`Renamed ${suffix}`);
+    expect(metaBody.isShared).toBe(true);
+  });
+
+  test('T7B POST /api/scores rejects unenrolled student and DELETE /api/assessments/[id] detaches quiz_assignments', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [cat] = await db.select().from(assessmentCategories).limit(1);
+    const teacher = await createUser(`t7b-sc-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.SC-${suffix}`,
+      subject: 'Informatika',
+      teacher_id: teacher.id,
+    }).returning();
+    const [asm] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `SC-ASM-${suffix}`,
+      max_score: 100,
+      passing_score: 75,
+      order_index: 1,
+    }).returning();
+    const [outsider] = await db.insert(students).values({ nis: `OUT-${suffix}`, name: 'Not Enrolled' }).returning();
+    const [member] = await db.insert(students).values({ nis: `MEM-${suffix}`, name: 'Enrolled' }).returning();
+    await db.insert(enrollments).values({
+      classroom_id: cls.id,
+      student_id: member.id,
+      attendance_number: 1,
+    });
+
+    // Unenrolled student rejected
+    const badScoreRes = await postScore({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: new Request('http://localhost/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assessment_id: asm.id, student_id: outsider.id, raw_score: 80 }),
+      }),
+    } as any);
+    expect(badScoreRes.status).toBe(400);
+    expect(((await badScoreRes.json()) as any).code).toBe('STUDENT_NOT_ENROLLED');
+
+    // Enrolled student accepted
+    const okScoreRes = await postScore({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: new Request('http://localhost/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assessment_id: asm.id, student_id: member.id, raw_score: 85 }),
+      }),
+    } as any);
+    expect(okScoreRes.status).toBe(200);
+
+    // Link a quiz_assignment to the assessment, then delete the assessment cleanly
+    const [tpl] = await db.insert(quizTemplates).values({
+      created_by: teacher.id,
+      grade_level: 8,
+      title: `Del Link Tpl ${suffix}`,
+      questions_json: '[]',
+      has_short_answer: false,
+      is_shared: false,
+      created_at: Date.now(),
+    }).returning();
+    const [qa] = await db.insert(quizAssignments).values({
+      assignment_code: `DL${suffix}`,
+      template_id: tpl.id,
+      classroom_id: cls.id,
+      assessment_id: asm.id,
+      access_token: 'XYZ123',
+      is_remedial: false,
+      is_active: true,
+    }).returning();
+
+    const delRes = await deleteAssessment({
+      params: { id: String(asm.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+    } as any);
+    expect(delRes.status).toBe(200);
+
+    const [qaAfter] = await db.select().from(quizAssignments).where(eq(quizAssignments.id, qa.id)).limit(1);
+    expect(qaAfter.assessment_id).toBeNull();
+    const [asmAfter] = await db.select().from(assessments).where(eq(assessments.id, asm.id)).limit(1);
+    expect(asmAfter).toBeUndefined();
+    const scoresAfter = await db.select().from(scores).where(eq(scores.assessment_id, asm.id));
+    expect(scoresAfter).toHaveLength(0);
+  });
+
+  test('T7B activate endpoints return 404 on missing ID without deactivating current active row', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-6);
+    const admin = await createUser(`t7b-act-${suffix}`, 'Pass1234!', db, { role: 'ADMIN' });
+
+    const [activeYearBefore] = await db.select().from(academicYears).where(eq(academicYears.is_active, true)).limit(1);
+    const [activeSemBefore] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    expect(activeYearBefore).toBeDefined();
+    expect(activeSemBefore).toBeDefined();
+
+    const ay404 = await activateAcademicYear({
+      params: { id: '999999' },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(ay404.status).toBe(404);
+
+    const sem404 = await activateSemester({
+      params: { id: '999999' },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(sem404.status).toBe(404);
+
+    const activeYearsAfter = await db.select().from(academicYears).where(eq(academicYears.is_active, true));
+    const activeSemsAfter = await db.select().from(semesters).where(eq(semesters.is_active, true));
+    expect(activeYearsAfter).toHaveLength(1);
+    expect(activeYearsAfter[0].id).toBe(activeYearBefore.id);
+    expect(activeSemsAfter).toHaveLength(1);
+    expect(activeSemsAfter[0].id).toBe(activeSemBefore.id);
   });
 });

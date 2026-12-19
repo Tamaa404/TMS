@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq, asc, and } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { students, enrollments } from '../../../db/schema';
-import { checkClassroomActive, requireClassroomAccess } from '../../../lib/guards';
+import { checkClassroomActive, requireAdmin, requireClassroomAccess } from '../../../lib/guards';
 
 export const GET: APIRoute = async ({ locals, url }) => {
   const db = createDb(locals.runtime.env.TMS_DB);
@@ -32,11 +32,18 @@ export const GET: APIRoute = async ({ locals, url }) => {
       .innerJoin(students, eq(enrollments.student_id, students.id))
       .where(eq(enrollments.classroom_id, cid))
       .orderBy(asc(enrollments.attendance_number));
-    return Response.json(rows);
+    return Response.json(rows, {
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
   }
 
+  const denied = requireAdmin(locals);
+  if (denied) return denied;
+
   const rows = await db.select().from(students).orderBy(asc(students.name));
-  return Response.json(rows);
+  return Response.json(rows, {
+    headers: { 'Cache-Control': 'private, no-store' },
+  });
 };
 
 export const POST: APIRoute = async ({ locals, request }) => {
@@ -53,6 +60,12 @@ export const POST: APIRoute = async ({ locals, request }) => {
   const name = String(body?.name ?? '').trim();
   const classroomIdRaw = body?.classroom_id;
   const attendanceNumberRaw = body?.attendance_number;
+
+  // Standalone upsert (when classroom_id and attendance_number are omitted) requires ADMIN
+  if (classroomIdRaw === undefined && attendanceNumberRaw === undefined) {
+    const denied = requireAdmin(locals);
+    if (denied) return denied;
+  }
 
   if (!nis || nis.length > 20) {
     return Response.json(

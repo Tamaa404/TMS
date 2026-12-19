@@ -1,10 +1,16 @@
 import type { APIRoute } from 'astro';
 import { eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
-import { users } from '../../../db/schema';
-import { hashPassword, verifyPassword } from '../../../lib/auth';
+import { sessions, users } from '../../../db/schema';
+import {
+  createSession,
+  hashPassword,
+  SESSION_COOKIE_NAME,
+  SESSION_MAX_AGE_SECONDS,
+  verifyPassword,
+} from '../../../lib/auth';
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request, locals, cookies }) => {
   if (!locals.user) {
     return Response.json(
       { error: 'UNAUTHORIZED', message: 'Authentication required' },
@@ -88,6 +94,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
       must_change_password: false,
     })
     .where(eq(users.id, user.id));
+
+  // Revoke all existing sessions and issue a fresh session cookie
+  await db.delete(sessions).where(eq(sessions.user_id, user.id));
+  const newSessionId = await createSession(user.id, db);
+  if (cookies?.set) {
+    cookies.set(SESSION_COOKIE_NAME, newSessionId, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SECONDS,
+    });
+  }
 
   return Response.json({
     success: true,

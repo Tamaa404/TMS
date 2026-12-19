@@ -3,7 +3,7 @@
  * answer-key stripping, score ledger synchronization, and public access verification.
  */
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { DB } from '../db/client';
 import {
   assessments,
@@ -12,6 +12,7 @@ import {
   quizAssignments,
   quizTemplates,
   scores,
+  semesters,
   students,
 } from '../db/schema';
 import { parseBirthDate } from './tsv';
@@ -704,38 +705,23 @@ export async function syncQuizScoreToLedger(
     const cap = assignment.maxScoreCap ?? assessment.passing_score;
     const cappedFinal = Math.min(clampedScore, cap);
 
-    const [existing] = await db
-      .select({
-        id: scores.id,
-        final_score: scores.final_score,
-      })
-      .from(scores)
-      .where(
-        and(
-          eq(scores.assessment_id, assessment.id),
-          eq(scores.student_id, studentId),
-        ),
-      )
-      .limit(1);
-
-    if (existing) {
-      await db
-        .update(scores)
-        .set({
-          remedial_score: clampedScore,
-          final_score: Math.max(existing.final_score ?? 0, cappedFinal),
-        })
-        .where(eq(scores.id, existing.id));
-    } else {
-      await db.insert(scores).values({
+    await db
+      .insert(scores)
+      .values({
         assessment_id: assessment.id,
         student_id: studentId,
         raw_score: 0,
         remedial_score: clampedScore,
         final_score: cappedFinal,
         is_remedial: true,
+      })
+      .onConflictDoUpdate({
+        target: [scores.assessment_id, scores.student_id],
+        set: {
+          remedial_score: clampedScore,
+          final_score: sql`MAX(COALESCE(${scores.raw_score}, 0), ${cappedFinal})`,
+        },
       });
-    }
   }
 
   return { synced: true, score: clampedScore };
@@ -782,6 +768,10 @@ export async function verifyPublicQuizAccess(
         subject: classrooms.subject,
         grade_level: classrooms.grade_level,
       },
+      semester: {
+        id: semesters.id,
+        is_active: semesters.is_active,
+      },
       assessment: {
         id: assessments.id,
         title: assessments.title,
@@ -792,6 +782,7 @@ export async function verifyPublicQuizAccess(
     .from(quizAssignments)
     .innerJoin(quizTemplates, eq(quizAssignments.template_id, quizTemplates.id))
     .innerJoin(classrooms, eq(quizAssignments.classroom_id, classrooms.id))
+    .innerJoin(semesters, eq(classrooms.semester_id, semesters.id))
     .leftJoin(assessments, eq(quizAssignments.assessment_id, assessments.id))
     .where(eq(quizAssignments.assignment_code, cleanCode))
     .limit(1);
@@ -808,6 +799,7 @@ export async function verifyPublicQuizAccess(
 
   const { assignment } = row;
   if (
+    !row.semester.is_active ||
     !assignment.is_active ||
     (assignment.expires_at !== null && assignment.expires_at <= Date.now())
   ) {

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { and, eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
-import { classrooms, enrollments, students } from '../../../db/schema';
+import { classrooms, enrollments, semesters, students } from '../../../db/schema';
 import { parseBirthDate } from '../../../lib/tsv';
 
 export const PATCH: APIRoute = async ({ locals, params, request }) => {
@@ -41,16 +41,18 @@ export const PATCH: APIRoute = async ({ locals, params, request }) => {
     );
   }
 
-  // Non-admins must own at least one classroom where this student is enrolled
+  // Non-admins must own at least one active-semester classroom where this student is enrolled
   if (locals.user.role !== 'ADMIN') {
     const owned = await db
       .select({ id: enrollments.id })
       .from(enrollments)
       .innerJoin(classrooms, eq(enrollments.classroom_id, classrooms.id))
+      .innerJoin(semesters, eq(classrooms.semester_id, semesters.id))
       .where(
         and(
           eq(enrollments.student_id, studentId),
           eq(classrooms.teacher_id, locals.user.id),
+          eq(semesters.is_active, true),
         ),
       )
       .limit(1);

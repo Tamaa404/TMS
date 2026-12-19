@@ -51,7 +51,7 @@ const [enrolledRows, attemptRows] = await Promise.all([
 
 const pendingCount = attemptRows.filter((a) => a.gradingStatus === 'PENDING_AI').length;
 const joinUrl = `${Astro.url.origin}/quiz/${meta.assignment.assignment_code}`;
-const qrSvg = generateQrSvg(joinUrl, { margin: 3, darkColor: '#0f172a', lightColor: '#ffffff' });
+const qrSvg = generateQrSvg(joinUrl, { margin: 4, darkColor: '#0f172a', lightColor: '#ffffff' });
 ---
 
 <!doctype html>

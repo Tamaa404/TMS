@@ -4,7 +4,12 @@
  */
 
 import type { Row, Sheet, CellObject } from 'write-excel-file/browser';
-import type { ExportStudent, ExportAssessment, ExportScore } from './exportCsv';
+import {
+  neutralizeSpreadsheetFormula,
+  type ExportStudent,
+  type ExportAssessment,
+  type ExportScore,
+} from './exportCsv';
 import {
   computeClassroomMastery,
   getActiveClassroomTps,
@@ -36,7 +41,7 @@ export interface ExportClassroomXlsxInput {
 function headerCell(text: string): CellObject {
   return {
     type: String,
-    value: text,
+    value: neutralizeSpreadsheetFormula(text),
     fontWeight: 'bold',
     backgroundColor: '#E2E8F0',
     textColor: '#0F172A',
@@ -63,7 +68,7 @@ function numberCell(value: number, options?: Partial<CellObject>): CellObject {
 function textCell(value: string, options?: Partial<CellObject>): CellObject {
   return {
     type: String,
-    value,
+    value: neutralizeSpreadsheetFormula(value),
     alignVertical: 'center',
     borderStyle: 'thin',
     borderColor: '#E2E8F0',
@@ -95,14 +100,16 @@ export function buildClassroomXlsxSheets({
   const masteryMap = computeClassroomMastery(students, assessments, scores, tps);
   const activeTps = getActiveClassroomTps(tps, assessments);
 
-  const metaLine = [
-    `Kelas: ${classroomName}`,
-    `Mapel: ${subject}`,
-    academicYear ? `TA: ${academicYear}` : null,
-    semester ? `Semester: ${semester}` : null,
-  ]
-    .filter(Boolean)
-    .join(' | ');
+  const metaLine = neutralizeSpreadsheetFormula(
+    [
+      `Kelas: ${classroomName}`,
+      `Mapel: ${subject}`,
+      academicYear ? `TA: ${academicYear}` : null,
+      semester ? `Semester: ${semester}` : null,
+    ]
+      .filter(Boolean)
+      .join(' | '),
+  );
 
   // ── Sheet 1: Nilai Detail ──────────────────────────────────────────────────
   const detailHeader: Row = [

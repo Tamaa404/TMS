@@ -9,7 +9,7 @@ export const PATCH: APIRoute = async ({ locals, params }) => {
   if (denied) return denied;
 
   const id = Number(params.id);
-  if (!id || isNaN(id)) {
+  if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ error: 'invalid id' }, { status: 400 });
   }
 
@@ -19,6 +19,19 @@ export const PATCH: APIRoute = async ({ locals, params }) => {
   }
 
   const db = createDb(d1);
+
+  const [existing] = await db
+    .select({ id: academicYears.id })
+    .from(academicYears)
+    .where(eq(academicYears.id, id))
+    .limit(1);
+
+  if (!existing) {
+    return Response.json(
+      { error: 'Academic year not found', code: 'NOT_FOUND' },
+      { status: 404 },
+    );
+  }
 
   // Use db.batch for atomic execution in Cloudflare D1
   await db.batch([

@@ -3,6 +3,7 @@ const EXACT_PUBLIC_ROUTES = new Set([
   '/api/auth/login',
   '/api/auth/logout',
   '/view',
+  '/view/',
 ]);
 
 /**

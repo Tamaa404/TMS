@@ -70,7 +70,8 @@ import { GET as getQuizAssignmentResults } from './pages/api/quizzes/assignments
 import { POST as gradeQuizAttempt } from './pages/api/quizzes/attempts/[id]/grade';
 import { POST as publicQuizEnter } from './pages/api/public/quiz/[code]/enter';
 import { POST as publicQuizSubmit } from './pages/api/public/quiz/[code]/submit';
-import { quizAttempts } from './db/schema';
+import { POST as publicStudentLookup } from './pages/api/public/student-lookup';
+import { quizAttempts, quizAssignments } from './db/schema';
 
 describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
   let proxy: any;
@@ -2527,5 +2528,253 @@ describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
       .where(eq(quizAttempts.id, stuRow.attempt.id));
     expect(attemptRow.grading_status).toBe('GRADED');
     expect(attemptRow.final_score).toBe(90);
+  });
+
+  // Ticket T6: Privacy-hardened Student Self-Service Portal (/api/public/student-lookup)
+  test('T6 Student lookup enforces NIS+DOB gates, computes scoped grades/TP/attendance/quizzes, and leaks ZERO peer or secret data', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [cat] = await db.select().from(assessmentCategories).limit(1);
+
+    const teacher = await createUser(`t6-tch-${suffix}`, 'TeachPass123!', db, {
+      role: 'TEACHER',
+      displayName: 'Guru T6',
+    });
+
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.T6-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: teacher.id,
+    }).returning();
+
+    const [tp1] = await db.insert(learningObjectives).values({
+      semester_id: activeSem.id,
+      grade_level: 8,
+      code: `TP-T6-${suffix}`,
+      element: 'BK',
+      description: 'Dekomposisi masalah komputasional',
+      kktp: 75,
+      created_by: teacher.id,
+    }).returning();
+
+    const [asm1] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `Tugas BK ${suffix}`,
+      passing_score: 75,
+      max_score: 100,
+      order_index: 1,
+      tp_id: tp1.id,
+      kind: 'TASK',
+    }).returning();
+
+    const [asm2] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `UH BK ${suffix}`,
+      passing_score: 75,
+      max_score: 100,
+      order_index: 2,
+      tp_id: tp1.id,
+      kind: 'DAILY_EXAM',
+    }).returning();
+
+    const [stuA] = await db.insert(students).values({
+      nis: `T6A${suffix}`,
+      name: `Siswa Alpha ${suffix}`,
+      birth_date: '15082012',
+    }).returning();
+
+    const [stuB] = await db.insert(students).values({
+      nis: `T6B${suffix}`,
+      name: `PEER_SECRET_NAME_${suffix}`,
+      birth_date: '20092012',
+    }).returning();
+
+    const [stuNoDob] = await db.insert(students).values({
+      nis: `T6N${suffix}`,
+      name: `Siswa NoDob ${suffix}`,
+      birth_date: null,
+    }).returning();
+
+    await db.insert(enrollments).values([
+      { classroom_id: cls.id, student_id: stuA.id, attendance_number: 1 },
+      { classroom_id: cls.id, student_id: stuB.id, attendance_number: 2 },
+      { classroom_id: cls.id, student_id: stuNoDob.id, attendance_number: 3 },
+    ]);
+
+    // Scores for A and B (A has 1 passing, 1 pending remedial)
+    await db.insert(scores).values([
+      { assessment_id: asm1.id, student_id: stuA.id, raw_score: 80, final_score: 80, is_remedial: false, remedial_score: null },
+      { assessment_id: asm2.id, student_id: stuA.id, raw_score: 60, final_score: 60, is_remedial: true, remedial_score: null },
+      { assessment_id: asm1.id, student_id: stuB.id, raw_score: 99, final_score: 99, is_remedial: false, remedial_score: null },
+    ]);
+
+    // Two meetings: 2026-12-10 (teaching log) and 2026-12-12 (attendance exception)
+    await db.insert(teachingLogs).values({
+      classroom_id: cls.id,
+      teacher_id: teacher.id,
+      tp_id: tp1.id,
+      meeting_date: '2026-12-10',
+      topic_covered: 'Pengenalan Dekomposisi',
+      active_assignment_note: 'Kerjakan LKPD 1 sebelum Jumat',
+      created_at: Date.now(),
+    });
+
+    await db.insert(attendanceRecords).values([
+      { classroom_id: cls.id, student_id: stuA.id, meeting_date: '2026-12-12', status: 'S', note: 'Demam ringan', recorded_by: teacher.id },
+      { classroom_id: cls.id, student_id: stuB.id, meeting_date: '2026-12-12', status: 'A', note: 'PEER_SECRET_ATT_NOTE', recorded_by: teacher.id },
+    ]);
+
+    // Active quiz with secret access token + unsubmitted & attempted quizzes
+    const [tpl] = await db.insert(quizTemplates).values({
+      created_by: teacher.id,
+      grade_level: 8,
+      tp_id: tp1.id,
+      title: `Kuis BK ${suffix}`,
+      questions_json: JSON.stringify([
+        { id: 'q1', type: 'mc', prompt: 'Q?', points: 100, options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }], correctOptionId: 'a' },
+      ]),
+      has_short_answer: false,
+      is_shared: false,
+      created_at: Date.now(),
+    }).returning();
+
+    const [activeQuiz] = await db.insert(quizAssignments).values({
+      assignment_code: `Q6A${suffix}`,
+      template_id: tpl.id,
+      classroom_id: cls.id,
+      access_token: 'SECRET_TOK_99',
+      is_remedial: false,
+      is_active: true,
+    }).returning();
+
+    const [doneQuiz] = await db.insert(quizAssignments).values({
+      assignment_code: `Q6D${suffix}`,
+      template_id: tpl.id,
+      classroom_id: cls.id,
+      access_token: 'SECRET_TOK_88',
+      is_remedial: true,
+      is_active: false,
+    }).returning();
+
+    await db.insert(quizAttempts).values({
+      assignment_id: doneQuiz.id,
+      student_id: stuA.id,
+      answers_json: JSON.stringify({ q1: 'a' }),
+      objective_score: 100,
+      ai_score: 0,
+      final_score: 100,
+      grading_status: 'AUTO_GRADED',
+      submitted_at: Date.now(),
+      graded_at: Date.now(),
+    });
+
+    const lookupReq = (body: unknown) =>
+      new Request('http://localhost/api/public/student-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // 1. 400 INVALID_INPUT (malformed DOB & empty NIS)
+    const badDobFmt = await publicStudentLookup({
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: lookupReq({ nis: stuA.nis, birthDate: '99999999' }),
+    } as any);
+    expect(badDobFmt.status).toBe(400);
+    expect(badDobFmt.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(((await badDobFmt.json()) as any).code).toBe('INVALID_INPUT');
+
+    const emptyNis = await publicStudentLookup({
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: lookupReq({ nis: '   ', birthDate: '15082012' }),
+    } as any);
+    expect(emptyNis.status).toBe(400);
+    expect(((await emptyNis.json()) as any).code).toBe('INVALID_INPUT');
+
+    // 2. 403 DOB_NOT_CONFIGURED
+    const noDobRes = await publicStudentLookup({
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: lookupReq({ nis: stuNoDob.nis, birthDate: '15082012' }),
+    } as any);
+    expect(noDobRes.status).toBe(403);
+    expect(noDobRes.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(((await noDobRes.json()) as any).code).toBe('DOB_NOT_CONFIGURED');
+
+    // 3. 401 INVALID_CREDENTIALS (unknown NIS & wrong DOB)
+    const unknownRes = await publicStudentLookup({
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: lookupReq({ nis: 'UNKNOWN_999', birthDate: '15082012' }),
+    } as any);
+    expect(unknownRes.status).toBe(401);
+    expect(((await unknownRes.json()) as any).code).toBe('INVALID_CREDENTIALS');
+
+    const wrongDobRes = await publicStudentLookup({
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: lookupReq({ nis: stuA.nis, birthDate: '01012011' }),
+    } as any);
+    expect(wrongDobRes.status).toBe(401);
+    expect(((await wrongDobRes.json()) as any).code).toBe('INVALID_CREDENTIALS');
+
+    // 4. 200 Valid lookup for Student A + Zero-Leak Privacy Assertion
+    const okRes = await publicStudentLookup({
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: lookupReq({ nis: stuA.nis, birthDate: '15/08/2012' }),
+    } as any);
+    expect(okRes.status).toBe(200);
+    expect(okRes.headers.get('Cache-Control')).toBe('private, no-store');
+
+    const rawText = await okRes.text();
+    // ZERO peer data or secrets
+    expect(rawText).not.toContain(stuB.name);
+    expect(rawText).not.toContain(stuB.nis);
+    expect(rawText).not.toContain('PEER_SECRET_ATT_NOTE');
+    expect(rawText).not.toContain('15082012');
+    expect(rawText).not.toContain('birth_date');
+    expect(rawText).not.toContain('birthDate');
+    expect(rawText).not.toContain('SECRET_TOK_99');
+    expect(rawText).not.toContain('SECRET_TOK_88');
+    expect(rawText).not.toContain('accessToken');
+    expect(rawText).not.toContain('access_token');
+    expect(rawText).not.toContain('questionsJson');
+    expect(rawText).not.toContain('correctOptionId');
+
+    const payload = JSON.parse(rawText);
+    expect(payload.student).toEqual({ nis: stuA.nis, name: stuA.name });
+    expect(payload.enrollments).toHaveLength(1);
+
+    const enr = payload.enrollments[0];
+    expect(enr.classroomName).toBe(cls.name);
+    expect(enr.teacherName).toBe('Guru T6');
+    expect(enr.assessments).toHaveLength(2);
+    expect(enr.assessments[0]).toMatchObject({ title: asm1.title, kind: 'TASK', finalScore: 80, isRemedial: false });
+    expect(enr.assessments[1]).toMatchObject({ title: asm2.title, kind: 'DAILY_EXAM', finalScore: 60, isRemedial: true });
+    expect(enr.tpMastery).toHaveLength(1);
+    expect(enr.tpMastery[0]).toMatchObject({ tpCode: tp1.code, kktp: 75, status: 'BELUM_TUNTAS' });
+    expect(enr.semesterAverage).toBe(70);
+    expect(enr.pendingRemedialCount).toBe(1);
+    expect(enr.attendance.summary).toEqual({ totalMeetings: 2, H: 1, S: 1, I: 0, A: 0 });
+    expect(enr.attendance.exceptions).toEqual([{ meetingDate: '2026-12-12', status: 'S', note: 'Demam ringan' }]);
+    expect(enr.latestLog).toMatchObject({
+      meetingDate: '2026-12-10',
+      tpCode: tp1.code,
+      topicCovered: 'Pengenalan Dekomposisi',
+      activeAssignmentNote: 'Kerjakan LKPD 1 sebelum Jumat',
+    });
+    expect(enr.quizzes).toHaveLength(2);
+    expect(enr.quizzes.find((q: any) => q.assignmentCode === activeQuiz.assignment_code)).toMatchObject({
+      submitted: false,
+      isActive: true,
+    });
+    expect(enr.quizzes.find((q: any) => q.assignmentCode === doneQuiz.assignment_code)).toMatchObject({
+      submitted: true,
+      gradingStatus: 'AUTO_GRADED',
+      finalScore: 100,
+      isRemedial: true,
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import type { DB } from '../db/client';
 import {
   academicYears,
@@ -24,6 +24,17 @@ export interface StudentAttendanceSummary {
   S: number;
   I: number;
   A: number;
+}
+
+export interface StudentAttendanceException {
+  meetingDate: string;
+  status: 'S' | 'I' | 'A';
+  note: string;
+}
+
+export interface StudentAttendanceDetail {
+  summary: StudentAttendanceSummary;
+  exceptions: StudentAttendanceException[];
 }
 
 export interface RosterAttendanceItem {
@@ -175,5 +186,80 @@ export async function getClassroomAttendanceData(
     recordedDates,
     totalMeetings,
     roster,
+  };
+}
+
+/**
+ * Privacy-safe single-student attendance helper.
+ * Never selects peer student IDs, names, or exception notes.
+ */
+export async function getStudentClassroomAttendance(
+  db: DB,
+  classroomId: number,
+  studentId: number,
+): Promise<StudentAttendanceDetail> {
+  const [logDates, attendanceDates, studentRows] = await Promise.all([
+    db
+      .select({ meetingDate: teachingLogs.meeting_date })
+      .from(teachingLogs)
+      .where(eq(teachingLogs.classroom_id, classroomId)),
+    db
+      .select({ meetingDate: attendanceRecords.meeting_date })
+      .from(attendanceRecords)
+      .where(eq(attendanceRecords.classroom_id, classroomId)),
+    db
+      .select({
+        meetingDate: attendanceRecords.meeting_date,
+        status: attendanceRecords.status,
+        note: attendanceRecords.note,
+      })
+      .from(attendanceRecords)
+      .where(
+        and(
+          eq(attendanceRecords.classroom_id, classroomId),
+          eq(attendanceRecords.student_id, studentId),
+        ),
+      )
+      .orderBy(desc(attendanceRecords.meeting_date)),
+  ]);
+
+  const dateSet = new Set<string>();
+  for (const row of logDates) {
+    if (row.meetingDate) dateSet.add(row.meetingDate);
+  }
+  for (const row of attendanceDates) {
+    if (row.meetingDate) dateSet.add(row.meetingDate);
+  }
+
+  const totalMeetings = dateSet.size;
+  let S = 0;
+  let I = 0;
+  let A = 0;
+  const exceptions: StudentAttendanceException[] = [];
+
+  for (const row of studentRows) {
+    if (row.status === 'S' || row.status === 'I' || row.status === 'A') {
+      if (row.status === 'S') S += 1;
+      else if (row.status === 'I') I += 1;
+      else if (row.status === 'A') A += 1;
+      exceptions.push({
+        meetingDate: row.meetingDate,
+        status: row.status,
+        note: row.note ?? '',
+      });
+    }
+  }
+
+  const H = Math.max(0, totalMeetings - (S + I + A));
+
+  return {
+    summary: {
+      totalMeetings,
+      H,
+      S,
+      I,
+      A,
+    },
+    exceptions,
   };
 }

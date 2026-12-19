@@ -64,11 +64,10 @@ export default function () {
   const vuIdx = exec.vu.idInScenario - 1;
   const student = cfg.students[(offset + vuIdx) % cfg.students.length];
 
-  const answers = {
-    ...cfg.sampleAnswers,
+  const answers = Object.assign({}, cfg.sampleAnswers, {
     lt_q9: `Jawaban abstraksi dari ${student.nis} (wave offset ${offset}).`,
     lt_q10: `Contoh algoritma oleh ${student.nis} pada iterasi ${exec.scenario.name}.`,
-  };
+  });
 
   const payload = JSON.stringify({
     nis: student.nis,

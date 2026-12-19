@@ -55,8 +55,8 @@ export default function () {
       if (r.status !== 200) return false;
       try {
         const body = r.json();
-        return body?.student?.nis === student.nis;
-      } catch {
+        return Boolean(body && body.student && body.student.nis === student.nis);
+      } catch (_err) {
         return false;
       }
     },

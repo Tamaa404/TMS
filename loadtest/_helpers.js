@@ -48,11 +48,14 @@ export function recordStatus(res) {
 }
 
 function metricCount(data, name) {
-  return data.metrics?.[name]?.values?.count ?? 0;
+  const m = data && data.metrics && data.metrics[name];
+  const count = m && m.values && m.values.count;
+  return typeof count === 'number' ? count : 0;
 }
 
 function metricValue(data, name, key) {
-  const val = data.metrics?.[name]?.values?.[key];
+  const m = data && data.metrics && data.metrics[name];
+  const val = m && m.values && m.values[key];
   return typeof val === 'number' ? val : null;
 }
 
@@ -62,7 +65,8 @@ function fmtMs(val) {
 
 export function buildSummary(scriptName, profile, baseUrl, data) {
   const totalReqs = metricCount(data, 'http_reqs');
-  const rps = metricValue(data, 'http_reqs', 'rate') ?? 0;
+  const rateVal = metricValue(data, 'http_reqs', 'rate');
+  const rps = rateVal !== null ? rateVal : 0;
   const p50 = metricValue(data, 'http_req_duration', 'med');
   const p95 = metricValue(data, 'http_req_duration', 'p(95)');
   const p99 = metricValue(data, 'http_req_duration', 'p(99)');
@@ -121,11 +125,11 @@ export function buildSummary(scriptName, profile, baseUrl, data) {
         rps: Number(rps.toFixed(2)),
         latencyMs: { avg, p50, p95, p99, max },
         statusCounts: {
-          200: c200,
-          409: c409,
-          429: c429,
+          '200': c200,
+          '409': c409,
+          '429': c429,
           other4xx: c4xxOther,
-          5xx: c5xx,
+          '5xx': c5xx,
           networkErr: cNetErr,
         },
         thresholds: {

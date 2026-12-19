@@ -57,7 +57,7 @@ export default function () {
       try {
         const body = r.json();
         return Array.isArray(body.questions) || body.alreadySubmitted === true;
-      } catch {
+      } catch (_err) {
         return false;
       }
     },

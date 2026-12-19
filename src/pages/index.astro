@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { createDb } from '../db/client';
-import { academicYears, semesters, classrooms, enrollments } from '../db/schema';
+import { academicYears, semesters, classrooms, enrollments, schedules, users } from '../db/schema';
 import { and, eq, asc, sql } from 'drizzle-orm';
+import { DAY_NAMES_ID, getWitaDayOfWeek, getWitaToday } from '../lib/date';
 
 const db = createDb(Astro.locals.runtime.env.TMS_DB);
 
@@ -21,9 +22,21 @@ const [activeSemester] = await db
   .limit(1);
 
 let activeClassrooms: any[] = [];
+let todaySchedules: Array<{
+  id: number;
+  classroomId: number;
+  startTime: string;
+  endTime: string;
+  name: string;
+  subject: string;
+  gradeLevel: number;
+  teacherName: string | null;
+}> = [];
 
 const currentUser = Astro.locals.user;
 const isAdmin = currentUser?.role === 'ADMIN';
+const todayDow = getWitaDayOfWeek();
+const witaToday = getWitaToday();
 
 if (activeSemester) {
   // Fetch classrooms in the active semester with student enrollment counts
@@ -57,6 +70,47 @@ if (activeSemester) {
       };
     })
   );
+
+  // Fetch today's schedules (WITA day of week)
+  const scheduleCondition = isAdmin || !currentUser
+    ? and(
+        eq(classrooms.semester_id, activeSemester.id),
+        eq(schedules.day_of_week, todayDow),
+      )
+    : and(
+        eq(classrooms.semester_id, activeSemester.id),
+        eq(schedules.day_of_week, todayDow),
+        eq(classrooms.teacher_id, currentUser.id),
+      );
+
+  const rawTodaySchedules = await db
+    .select({
+      id: schedules.id,
+      classroomId: schedules.classroom_id,
+      startTime: schedules.start_time,
+      endTime: schedules.end_time,
+      name: classrooms.name,
+      subject: classrooms.subject,
+      gradeLevel: classrooms.grade_level,
+      displayName: users.display_name,
+      username: users.username,
+    })
+    .from(schedules)
+    .innerJoin(classrooms, eq(schedules.classroom_id, classrooms.id))
+    .leftJoin(users, eq(schedules.teacher_id, users.id))
+    .where(scheduleCondition)
+    .orderBy(asc(schedules.start_time), asc(schedules.id));
+
+  todaySchedules = rawTodaySchedules.map((s) => ({
+    id: s.id,
+    classroomId: s.classroomId,
+    startTime: s.startTime,
+    endTime: s.endTime,
+    name: s.name,
+    subject: s.subject,
+    gradeLevel: s.gradeLevel,
+    teacherName: s.displayName || s.username || null,
+  }));
 }
 
 const activeContext = activeSemester
@@ -114,7 +168,72 @@ const activeContext = activeSemester
       </div>
     ) : (
       /* Case B: Active Semester Classrooms (Requirement 3.3) */
-      <div class="space-y-6">
+      <div class="space-y-8">
+        {/* Compact "Jadwal Hari Ini" Card (WITA) */}
+        <section class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">
+                🗓️
+              </span>
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Jadwal Hari Ini</h2>
+                <p class="text-xs text-slate-500">
+                  {DAY_NAMES_ID[todayDow]}, {witaToday} (WITA)
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <a href="/journal/progress" class="font-semibold text-slate-600 hover:text-indigo-600 transition">
+                Progres Kelas
+              </a>
+              <a href="/schedules" class="font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                Kelola Jadwal →
+              </a>
+            </div>
+          </div>
+
+          {todaySchedules.length === 0 ? (
+            <p class="text-sm text-slate-500 pt-4">
+              Tidak ada jadwal mengajar hari ini ({DAY_NAMES_ID[todayDow]}).
+            </p>
+          ) : (
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-4">
+              {todaySchedules.map((slot) => (
+                <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
+                        {slot.startTime} – {slot.endTime}
+                      </span>
+                      <span class="text-[11px] font-medium text-slate-500">{slot.subject}</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 mt-2">{slot.name}</h3>
+                    {isAdmin && slot.teacherName && (
+                      <p class="text-[11px] text-slate-500 mt-0.5">👤 {slot.teacherName}</p>
+                    )}
+                  </div>
+                  <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                    <a
+                      href={`/classrooms/${slot.classroomId}/attendance`}
+                      class="flex-1 text-center px-2.5 py-1.5 text-xs font-semibold rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+                    >
+                      Absensi
+                    </a>
+                    <a
+                      href={`/classrooms/${slot.classroomId}/journal`}
+                      class="flex-1 text-center px-2.5 py-1.5 text-xs font-semibold rounded-md bg-white hover:bg-indigo-50 text-indigo-700 border border-slate-200 hover:border-indigo-200 transition"
+                    >
+                      Jurnal
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <div class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-slate-800">
             Current Classrooms ({activeClassrooms.length})
@@ -158,6 +277,7 @@ const activeContext = activeSemester
             ))}
           </div>
         )}
+        </div>
       </div>
     )}
 

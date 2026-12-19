@@ -5,6 +5,7 @@ import { classrooms, semesters, academicYears, enrollments, students } from '../
 import { eq, asc } from 'drizzle-orm';
 import { TSVImportDialog } from '../../../components/TSVImportDialog';
 import { RosterTable, type RosterEnrollment } from '../../../components/RosterTable';
+import ClassroomNav from '../../../components/ClassroomNav.astro';
 import { requireClassroomAccess } from '../../../lib/guards';
 
 const classroomId = Number(Astro.params.id);
@@ -87,6 +88,8 @@ const currentEnrollments: RosterEnrollment[] = await db
         ← Back to Grade Ledger
       </a>
     </div>
+
+    <ClassroomNav classroomId={cls.id} activeTab="roster" />
 
     {/* TSV Import Dialog Island */}
     {!isArchived ? (

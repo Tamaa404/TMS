@@ -117,12 +117,26 @@ const navLinkClass = (active: boolean) =>
                 Academic Years
               </a>
               {currentUser && (
-                <a
-                  href="/tp-bank"
-                  class={navLinkClass(currentPath === '/tp-bank')}
-                >
-                  Bank TP
-                </a>
+                <>
+                  <a
+                    href="/schedules"
+                    class={navLinkClass(currentPath === '/schedules' || currentPath.startsWith('/schedules/'))}
+                  >
+                    Jadwal
+                  </a>
+                  <a
+                    href="/journal/progress"
+                    class={navLinkClass(currentPath === '/journal/progress' || currentPath.startsWith('/journal/'))}
+                  >
+                    Progres Kelas
+                  </a>
+                  <a
+                    href="/tp-bank"
+                    class={navLinkClass(currentPath === '/tp-bank')}
+                  >
+                    Bank TP
+                  </a>
+                </>
               )}
               {isAdmin && (
                 <a

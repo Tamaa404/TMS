@@ -14,6 +14,7 @@ import {
 import { eq, asc, inArray } from 'drizzle-orm';
 import { GradeLedger } from '../../components/GradeLedger';
 import { AssessmentColumnManager } from '../../components/AssessmentColumnManager';
+import ClassroomNav from '../../components/ClassroomNav.astro';
 import { requireClassroomAccess } from '../../lib/guards';
 
 const classroomId = Number(Astro.params.id);
@@ -157,6 +158,8 @@ if (assessmentIds.length > 0) {
         </a>
       </div>
     </div>
+
+    <ClassroomNav classroomId={cls.id} activeTab="grades" />
 
     {/* Column Manager Island */}
     <AssessmentColumnManager

@@ -1,0 +1,77 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ClassroomNav from '../../../components/ClassroomNav.astro';
+import { AttendanceManager } from '../../../components/AttendanceManager';
+import { createDb } from '../../../db/client';
+import { getClassroomAttendanceData } from '../../../lib/attendance';
+import { getWitaToday, isValidIsoDate } from '../../../lib/date';
+import { requireClassroomAccess } from '../../../lib/guards';
+
+const classroomId = Number(Astro.params.id);
+if (!classroomId || isNaN(classroomId)) {
+  return Astro.redirect('/');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+if (accessDenied) {
+  return accessDenied;
+}
+
+const witaToday = getWitaToday();
+const requestedDate = Astro.url.searchParams.get('date');
+const initialDate =
+  requestedDate && isValidIsoDate(requestedDate) ? requestedDate : witaToday;
+
+const initialData = await getClassroomAttendanceData(db, classroomId, initialDate);
+if (!initialData) {
+  return Astro.redirect('/');
+}
+
+const cls = initialData.classroom;
+---
+
+<Layout
+  title={`Absensi - ${cls.name}`}
+  isArchived={cls.isArchived}
+  activeContext={{ academicYear: cls.academicYearName, semester: cls.semesterName }}
+>
+  <div class="space-y-6">
+    {/* Breadcrumbs */}
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+      <a href="/" class="hover:underline">Dashboard</a>
+      <span>/</span>
+      <a href={`/classrooms/${cls.id}`} class="hover:underline">{cls.name}</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">Absensi</span>
+    </div>
+
+    {/* Header */}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {cls.name}
+          </h1>
+          <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">
+            {cls.subject}
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 mt-1">
+          Absensi Berbasis Pengecualian (Default H) • {initialData.roster.length} Siswa •{' '}
+          {cls.academicYearName} Semester {cls.semesterName}
+        </p>
+      </div>
+    </div>
+
+    <ClassroomNav classroomId={cls.id} activeTab="attendance" />
+
+    <AttendanceManager
+      client:load
+      classroomId={cls.id}
+      isArchived={cls.isArchived}
+      witaToday={witaToday}
+      initialData={initialData}
+    />
+  </div>
+</Layout>

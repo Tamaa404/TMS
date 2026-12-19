@@ -1,0 +1,127 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ClassroomNav from '../../../components/ClassroomNav.astro';
+import {
+  TeachingJournalManager,
+  type JournalTpOption,
+} from '../../../components/TeachingJournalManager';
+import { createDb } from '../../../db/client';
+import {
+  academicYears,
+  classrooms,
+  learningObjectives,
+  semesters,
+} from '../../../db/schema';
+import { and, asc, eq } from 'drizzle-orm';
+import { getWitaToday } from '../../../lib/date';
+import { requireClassroomAccess } from '../../../lib/guards';
+import { getClassroomTeachingLogs } from '../../../lib/teachingLogs';
+
+const classroomId = Number(Astro.params.id);
+if (!classroomId || isNaN(classroomId)) {
+  return Astro.redirect('/');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+const accessDenied = await requireClassroomAccess(Astro.locals, db, classroomId);
+if (accessDenied) {
+  return accessDenied;
+}
+
+const [cls] = await db
+  .select({
+    id: classrooms.id,
+    name: classrooms.name,
+    subject: classrooms.subject,
+    gradeLevel: classrooms.grade_level,
+    semesterId: classrooms.semester_id,
+    semesterName: semesters.name,
+    semesterIsActive: semesters.is_active,
+    academicYearName: academicYears.name,
+  })
+  .from(classrooms)
+  .innerJoin(semesters, eq(classrooms.semester_id, semesters.id))
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(classrooms.id, classroomId))
+  .limit(1);
+
+if (!cls) {
+  return Astro.redirect('/');
+}
+
+const isArchived = !cls.semesterIsActive;
+const witaToday = getWitaToday();
+
+const [tpRows, initialLogs] = await Promise.all([
+  db
+    .select({
+      id: learningObjectives.id,
+      code: learningObjectives.code,
+      element: learningObjectives.element,
+      description: learningObjectives.description,
+    })
+    .from(learningObjectives)
+    .where(
+      and(
+        eq(learningObjectives.semester_id, cls.semesterId),
+        eq(learningObjectives.grade_level, cls.gradeLevel),
+      ),
+    )
+    .orderBy(asc(learningObjectives.code)),
+  getClassroomTeachingLogs(db, classroomId),
+]);
+
+const tpOptions: JournalTpOption[] = tpRows;
+---
+
+<Layout
+  title={`Jurnal - ${cls.name}`}
+  isArchived={isArchived}
+  activeContext={{ academicYear: cls.academicYearName, semester: cls.semesterName }}
+>
+  <div class="space-y-6">
+    {/* Breadcrumbs */}
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+      <a href="/" class="hover:underline">Dashboard</a>
+      <span>/</span>
+      <a href={`/classrooms/${cls.id}`} class="hover:underline">{cls.name}</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">Jurnal</span>
+    </div>
+
+    {/* Header */}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {cls.name}
+          </h1>
+          <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700">
+            {cls.subject}
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 mt-1">
+          Jurnal Mengajar Terhubung Bank TP • {initialLogs.length} Pertemuan •{' '}
+          {cls.academicYearName} Semester {cls.semesterName}
+        </p>
+      </div>
+      <a
+        href="/journal/progress"
+        class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 rounded-lg shadow-xs transition self-start"
+      >
+        Bandingkan Kelas Paralel →
+      </a>
+    </div>
+
+    <ClassroomNav classroomId={cls.id} activeTab="journal" />
+
+    <TeachingJournalManager
+      client:load
+      classroomId={cls.id}
+      isArchived={isArchived}
+      defaultDate={witaToday}
+      tpOptions={tpOptions}
+      initialLogs={initialLogs}
+    />
+  </div>
+</Layout>

@@ -14,10 +14,12 @@ import {
   users,
   sessions,
   learningObjectives,
+  schedules,
   teachingLogs,
+  attendanceRecords,
   quizTemplates,
 } from './db/schema';
-import { eq, asc } from 'drizzle-orm';
+import { and, eq, asc } from 'drizzle-orm';
 import { deriveRemedialFlags, computeFinalScoreAfterRemedial } from './lib/remedial';
 import { GET as getMatrix } from './pages/api/classrooms/[id]/matrix';
 import { GET as getClassrooms, POST as createClassroom } from './pages/api/classrooms/index';
@@ -35,6 +37,20 @@ import { GET as getAdminUsers, POST as createAdminUser } from './pages/api/admin
 import { PATCH as patchAdminUser } from './pages/api/admin/users/[id]';
 import { GET as getTps, POST as createTp } from './pages/api/tps/index';
 import { PATCH as patchTp, DELETE as deleteTp } from './pages/api/tps/[id]';
+import { GET as getSchedules, POST as createSchedule } from './pages/api/schedules/index';
+import { DELETE as deleteSchedule } from './pages/api/schedules/[id]';
+import {
+  GET as getAttendance,
+  PUT as putAttendance,
+} from './pages/api/classrooms/[id]/attendance';
+import {
+  GET as getTeachingLogs,
+  POST as createTeachingLog,
+} from './pages/api/teaching-logs/index';
+import {
+  PATCH as patchTeachingLog,
+  DELETE as deleteTeachingLog,
+} from './pages/api/teaching-logs/[id]';
 
 describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
   let proxy: any;
@@ -1165,5 +1181,530 @@ describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
       locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
     } as any);
     expect(delOk.status).toBe(200);
+  });
+
+  // Ticket T3: Weekly Schedules CRUD, validation, ordering, and teacher scoping
+  test('T3 Schedules CRUD, startTime < endTime validation, archived guard, and teacher scoping', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+
+    const admin = await createUser(`sch-adm-${suffix}`, 'AdminPass123!', db, { role: 'ADMIN', displayName: 'Sch Admin' });
+    const t1 = await createUser(`sch-t1-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru Satu' });
+    const t2 = await createUser(`sch-t2-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru Dua' });
+
+    const [cls1] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.SCH1-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t1.id,
+    }).returning();
+    const [cls2] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.SCH2-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t2.id,
+    }).returning();
+    const [archCls] = await db.insert(classrooms).values({
+      semester_id: archivedSem.id,
+      name: `8.SCHA-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t1.id,
+    }).returning();
+
+    const postReq = (body: unknown) =>
+      new Request('http://localhost/api/schedules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // Invalid dayOfWeek (0 and 7)
+    expect((await createSchedule({ locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 }, request: postReq({ classroomId: cls1.id, dayOfWeek: 0, startTime: '07:30', endTime: '09:00' }) } as any)).status).toBe(400);
+    expect((await createSchedule({ locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 }, request: postReq({ classroomId: cls1.id, dayOfWeek: 7, startTime: '07:30', endTime: '09:00' }) } as any)).status).toBe(400);
+
+    // Invalid time format
+    expect((await createSchedule({ locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 }, request: postReq({ classroomId: cls1.id, dayOfWeek: 1, startTime: '7:30', endTime: '09:00' }) } as any)).status).toBe(400);
+
+    // startTime >= endTime rejected
+    expect((await createSchedule({ locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 }, request: postReq({ classroomId: cls1.id, dayOfWeek: 1, startTime: '09:00', endTime: '08:00' }) } as any)).status).toBe(400);
+    expect((await createSchedule({ locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 }, request: postReq({ classroomId: cls1.id, dayOfWeek: 1, startTime: '08:00', endTime: '08:00' }) } as any)).status).toBe(400);
+
+    // Non-owner teacher blocked -> 403
+    expect((await createSchedule({ locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 }, request: postReq({ classroomId: cls1.id, dayOfWeek: 1, startTime: '07:30', endTime: '09:00' }) } as any)).status).toBe(403);
+
+    // Archived semester blocked -> 403 SEMESTER_ARCHIVED
+    const archCreate = await createSchedule({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: postReq({ classroomId: archCls.id, dayOfWeek: 2, startTime: '07:30', endTime: '09:00' }),
+    } as any);
+    expect(archCreate.status).toBe(403);
+    expect(((await archCreate.json()) as any).code).toBe('SEMESTER_ARCHIVED');
+
+    // Admin creates schedule for t1's class -> teacher_id must be set to t1.id
+    const sLateRes = await createSchedule({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: postReq({ classroomId: cls1.id, dayOfWeek: 3, startTime: '10:00', endTime: '11:30' }),
+    } as any);
+    expect(sLateRes.status).toBe(201);
+    const sLate = (await sLateRes.json()) as any;
+    expect(sLate.teacherId).toBe(t1.id);
+    expect(sLate.displayName).toBe('Guru Satu');
+
+    const sEarlyRes = await createSchedule({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: postReq({ classroomId: cls1.id, dayOfWeek: 1, startTime: '07:30', endTime: '09:00' }),
+    } as any);
+    expect(sEarlyRes.status).toBe(201);
+    const sEarly = (await sEarlyRes.json()) as any;
+
+    const sOtherRes = await createSchedule({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      request: postReq({ classroomId: cls2.id, dayOfWeek: 2, startTime: '08:00', endTime: '09:30' }),
+    } as any);
+    expect(sOtherRes.status).toBe(201);
+    const sOther = (await sOtherRes.json()) as any;
+
+    // TEACHER only sees own schedules, ordered day_of_week ASC, start_time ASC
+    const t1ListRes = await getSchedules({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      url: new URL('http://localhost/api/schedules'),
+    } as any);
+    expect(t1ListRes.status).toBe(200);
+    const t1List = (await t1ListRes.json()) as any[];
+    expect(t1List.map((r) => r.id)).toEqual([sEarly.id, sLate.id]);
+
+    // ADMIN sees all and can filter by teacherId
+    const admAllRes = await getSchedules({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      url: new URL('http://localhost/api/schedules'),
+    } as any);
+    expect(admAllRes.status).toBe(200);
+    const admAll = (await admAllRes.json()) as any[];
+    expect(admAll.some((r) => r.id === sEarly.id)).toBe(true);
+    expect(admAll.some((r) => r.id === sOther.id)).toBe(true);
+
+    const admFilteredRes = await getSchedules({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      url: new URL(`http://localhost/api/schedules?teacherId=${t2.id}`),
+    } as any);
+    const admFiltered = (await admFilteredRes.json()) as any[];
+    expect(admFiltered.every((r) => r.teacherId === t2.id)).toBe(true);
+    expect(admFiltered.some((r) => r.id === sOther.id)).toBe(true);
+
+    // DELETE guards: non-owner -> 403, archived -> 403, owner -> 200
+    expect((await deleteSchedule({ params: { id: String(sEarly.id) }, locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 } } as any)).status).toBe(403);
+
+    const [archSch] = await db.insert(schedules).values({
+      teacher_id: t1.id,
+      classroom_id: archCls.id,
+      day_of_week: 4,
+      start_time: '07:30',
+      end_time: '09:00',
+    }).returning();
+    const archDel = await deleteSchedule({
+      params: { id: String(archSch.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(archDel.status).toBe(403);
+    expect(((await archDel.json()) as any).code).toBe('SEMESTER_ARCHIVED');
+
+    expect((await deleteSchedule({ params: { id: String(sEarly.id) }, locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 } } as any)).status).toBe(200);
+  });
+
+  // Ticket T3: Exception-based attendance (Default H), deletion on revert, and semester summary math
+  test('T3 Exception-based attendance stores only S/I/A, deletes reverted H, validates enrollment, and computes summary', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+
+    const teacher = await createUser(`att-t-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER' });
+    const otherTeacher = await createUser(`att-o-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER' });
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.ATT-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: teacher.id,
+    }).returning();
+    const [archCls] = await db.insert(classrooms).values({
+      semester_id: archivedSem.id,
+      name: `8.ATTA-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: teacher.id,
+    }).returning();
+
+    const [stu1] = await db.insert(students).values({ nis: `A1${suffix}`, name: 'Agus' }).returning();
+    const [stu2] = await db.insert(students).values({ nis: `A2${suffix}`, name: 'Bima' }).returning();
+    const [stu3] = await db.insert(students).values({ nis: `A3${suffix}`, name: 'Citra' }).returning();
+    const [outsider] = await db.insert(students).values({ nis: `AX${suffix}`, name: 'Outsider' }).returning();
+
+    await db.insert(enrollments).values([
+      { classroom_id: cls.id, student_id: stu1.id, attendance_number: 1 },
+      { classroom_id: cls.id, student_id: stu2.id, attendance_number: 2 },
+      { classroom_id: cls.id, student_id: stu3.id, attendance_number: 3 },
+    ]);
+
+    const putReq = (body: unknown) =>
+      new Request(`http://localhost/api/classrooms/${cls.id}/attendance`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // Initial GET defaults all enrolled students to H, totalMeetings 0
+    const initRes = await getAttendance({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      url: new URL(`http://localhost/api/classrooms/${cls.id}/attendance?date=2026-12-10`),
+    } as any);
+    expect(initRes.status).toBe(200);
+    const initData = (await initRes.json()) as any;
+    expect(initData.totalMeetings).toBe(0);
+    expect(initData.roster.every((r: any) => r.status === 'H')).toBe(true);
+
+    // Non-owner blocked -> 403
+    expect(
+      (await getAttendance({
+        params: { id: String(cls.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: otherTeacher },
+        url: new URL(`http://localhost/api/classrooms/${cls.id}/attendance?date=2026-12-10`),
+      } as any)).status,
+    ).toBe(403);
+
+    // Invalid date -> 400
+    expect(
+      (await putAttendance({
+        params: { id: String(cls.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+        request: putReq({ meetingDate: '2026-02-30', records: [] }),
+      } as any)).status,
+    ).toBe(400);
+
+    // Non-enrolled student -> 400
+    expect(
+      (await putAttendance({
+        params: { id: String(cls.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+        request: putReq({
+          meetingDate: '2026-12-10',
+          records: [{ studentId: outsider.id, status: 'S', note: 'Nope' }],
+        }),
+      } as any)).status,
+    ).toBe(400);
+
+    // Archived semester write blocked -> 403 SEMESTER_ARCHIVED
+    const archPut = await putAttendance({
+      params: { id: String(archCls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: putReq({ meetingDate: '2026-12-10', records: [] }),
+    } as any);
+    expect(archPut.status).toBe(403);
+    expect(((await archPut.json()) as any).code).toBe('SEMESTER_ARCHIVED');
+
+    // Save 1 H, 1 S, 1 A on 2026-12-10 -> ONLY 2 exception rows in D1
+    const save1 = await putAttendance({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: putReq({
+        meetingDate: '2026-12-10',
+        records: [
+          { studentId: stu1.id, status: 'H' },
+          { studentId: stu2.id, status: 'S', note: 'Demam' },
+          { studentId: stu3.id, status: 'A', note: 'Tanpa keterangan' },
+        ],
+      }),
+    } as any);
+    expect(save1.status).toBe(200);
+
+    const rowsAfterSave1 = await db
+      .select()
+      .from(attendanceRecords)
+      .where(and(eq(attendanceRecords.classroom_id, cls.id), eq(attendanceRecords.meeting_date, '2026-12-10')));
+    expect(rowsAfterSave1).toHaveLength(2);
+    expect(rowsAfterSave1.find((r) => r.student_id === stu1.id)).toBeUndefined();
+    expect(rowsAfterSave1.find((r) => r.student_id === stu2.id)?.status).toBe('S');
+    expect(rowsAfterSave1.find((r) => r.student_id === stu2.id)?.note).toBe('Demam');
+    expect(rowsAfterSave1.find((r) => r.student_id === stu3.id)?.status).toBe('A');
+
+    // Revert stu2 back to H -> exception row must be DELETED
+    const save2 = await putAttendance({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: putReq({
+        meetingDate: '2026-12-10',
+        records: [{ studentId: stu2.id, status: 'H' }],
+      }),
+    } as any);
+    expect(save2.status).toBe(200);
+
+    const rowsAfterRevert = await db
+      .select()
+      .from(attendanceRecords)
+      .where(and(eq(attendanceRecords.classroom_id, cls.id), eq(attendanceRecords.meeting_date, '2026-12-10')));
+    expect(rowsAfterRevert).toHaveLength(1);
+    expect(rowsAfterRevert[0].student_id).toBe(stu3.id);
+
+    // Add teaching_log on 2026-12-12 and I exception on 2026-12-15
+    await db.insert(teachingLogs).values({
+      classroom_id: cls.id,
+      teacher_id: teacher.id,
+      meeting_date: '2026-12-12',
+      topic_covered: 'Algoritma dasar',
+      created_at: Date.now(),
+    });
+    await putAttendance({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: putReq({
+        meetingDate: '2026-12-15',
+        records: [{ studentId: stu2.id, status: 'I', note: 'Lomba' }],
+      }),
+    } as any);
+
+    const summaryRes = await getAttendance({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      url: new URL(`http://localhost/api/classrooms/${cls.id}/attendance?date=2026-12-15`),
+    } as any);
+    expect(summaryRes.status).toBe(200);
+    const summaryData = (await summaryRes.json()) as any;
+    expect(summaryData.recordedDates).toEqual(['2026-12-15', '2026-12-12', '2026-12-10']);
+    expect(summaryData.totalMeetings).toBe(3);
+
+    const byId = new Map<number, any>(summaryData.roster.map((r: any) => [r.studentId, r]));
+    expect(byId.get(stu1.id).summary).toEqual({ totalMeetings: 3, H: 3, S: 0, I: 0, A: 0 });
+    expect(byId.get(stu2.id).summary).toEqual({ totalMeetings: 3, H: 2, S: 0, I: 1, A: 0 });
+    expect(byId.get(stu3.id).summary).toEqual({ totalMeetings: 3, H: 2, S: 0, I: 0, A: 1 });
+  });
+
+  // Ticket T3: Teaching Logs CRUD, TP scope validation, archived guard, and Parallel Class Progress scoping
+  test('T3 Teaching logs CRUD, INVALID_TP_SCOPE validation, archived guard, and parallel progress board scoping', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+
+    const admin = await createUser(`jrn-adm-${suffix}`, 'AdminPass123!', db, { role: 'ADMIN', displayName: 'Jrn Admin' });
+    const t1 = await createUser(`jrn-t1-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru Alpha' });
+    const t2 = await createUser(`jrn-t2-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru Beta' });
+
+    const [cls1] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.J1-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t1.id,
+    }).returning();
+    const [cls2] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.J2-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t2.id,
+    }).returning();
+    const [archCls] = await db.insert(classrooms).values({
+      semester_id: archivedSem.id,
+      name: `8.JA-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t1.id,
+    }).returning();
+
+    const [tpValid] = await db.insert(learningObjectives).values({
+      semester_id: activeSem.id,
+      grade_level: 8,
+      code: `TP-8J-${suffix}`,
+      element: 'AP',
+      description: 'Algoritma & Pemrograman',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+    const [tpWrongGrade] = await db.insert(learningObjectives).values({
+      semester_id: activeSem.id,
+      grade_level: 7,
+      code: `TP-7J-${suffix}`,
+      element: 'BK',
+      description: 'Kelas 7 TP',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+    const [tpWrongSem] = await db.insert(learningObjectives).values({
+      semester_id: archivedSem.id,
+      grade_level: 8,
+      code: `TP-8A-${suffix}`,
+      element: 'SK',
+      description: 'Archived Sem TP',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+
+    const mkReq = (method: string, body: unknown) =>
+      new Request('http://localhost/api/teaching-logs', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // Wrong grade TP -> 400 INVALID_TP_SCOPE
+    const badGradeRes = await createTeachingLog({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('POST', {
+        classroomId: cls1.id,
+        meetingDate: '2026-12-10',
+        topicCovered: 'Test',
+        tpId: tpWrongGrade.id,
+      }),
+    } as any);
+    expect(badGradeRes.status).toBe(400);
+    expect(((await badGradeRes.json()) as any).code).toBe('INVALID_TP_SCOPE');
+
+    // Wrong semester TP -> 400 INVALID_TP_SCOPE
+    const badSemRes = await createTeachingLog({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('POST', {
+        classroomId: cls1.id,
+        meetingDate: '2026-12-10',
+        topicCovered: 'Test',
+        tpId: tpWrongSem.id,
+      }),
+    } as any);
+    expect(badSemRes.status).toBe(400);
+    expect(((await badSemRes.json()) as any).code).toBe('INVALID_TP_SCOPE');
+
+    // Nonexistent TP -> 400 INVALID_TP_SCOPE
+    const badMissingRes = await createTeachingLog({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('POST', {
+        classroomId: cls1.id,
+        meetingDate: '2026-12-10',
+        topicCovered: 'Test',
+        tpId: 9999999,
+      }),
+    } as any);
+    expect(badMissingRes.status).toBe(400);
+    expect(((await badMissingRes.json()) as any).code).toBe('INVALID_TP_SCOPE');
+
+    // Archived semester write blocked -> 403 SEMESTER_ARCHIVED
+    const archLogRes = await createTeachingLog({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('POST', {
+        classroomId: archCls.id,
+        meetingDate: '2026-12-10',
+        topicCovered: 'Blocked',
+      }),
+    } as any);
+    expect(archLogRes.status).toBe(403);
+    expect(((await archLogRes.json()) as any).code).toBe('SEMESTER_ARCHIVED');
+
+    // Create two valid logs for cls1
+    const log1Res = await createTeachingLog({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('POST', {
+        classroomId: cls1.id,
+        meetingDate: '2026-12-08',
+        topicCovered: 'Pertemuan Pertama',
+        tpId: tpValid.id,
+      }),
+    } as any);
+    expect(log1Res.status).toBe(201);
+    const log1 = (await log1Res.json()) as any;
+    expect(log1.tpCode).toBe(tpValid.code);
+    expect(log1.teacherName).toBe('Guru Alpha');
+
+    const log2Res = await createTeachingLog({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('POST', {
+        classroomId: cls1.id,
+        meetingDate: '2026-12-15',
+        topicCovered: 'Pertemuan Kedua',
+        tpId: tpValid.id,
+        activeAssignmentNote: 'LKPD Percabangan',
+      }),
+    } as any);
+    expect(log2Res.status).toBe(201);
+    const log2 = (await log2Res.json()) as any;
+
+    // Non-owner blocked on GET ?classroomId=
+    expect(
+      (await getTeachingLogs({
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+        url: new URL(`http://localhost/api/teaching-logs?classroomId=${cls1.id}`),
+      } as any)).status,
+    ).toBe(403);
+
+    // Owner GET returns DESC by meeting_date, id
+    const clsLogsRes = await getTeachingLogs({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      url: new URL(`http://localhost/api/teaching-logs?classroomId=${cls1.id}`),
+    } as any);
+    expect(clsLogsRes.status).toBe(200);
+    const clsLogs = (await clsLogsRes.json()) as any[];
+    expect(clsLogs.map((l) => l.id)).toEqual([log2.id, log1.id]);
+
+    // PATCH re-validates TP scope -> 400 INVALID_TP_SCOPE
+    const badPatch = await patchTeachingLog({
+      params: { id: String(log1.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('PATCH', { tpId: tpWrongGrade.id }),
+    } as any);
+    expect(badPatch.status).toBe(400);
+    expect(((await badPatch.json()) as any).code).toBe('INVALID_TP_SCOPE');
+
+    // Valid PATCH updates topic and unlinks TP
+    const okPatch = await patchTeachingLog({
+      params: { id: String(log1.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: mkReq('PATCH', { topicCovered: 'Pertemuan Pertama (Revisi)', tpId: null }),
+    } as any);
+    expect(okPatch.status).toBe(200);
+    const patchedLog = (await okPatch.json()) as any;
+    expect(patchedLog.topicCovered).toBe('Pertemuan Pertama (Revisi)');
+    expect(patchedLog.tpId).toBeNull();
+
+    // Parallel progress board scoping: TEACHER sees only own active-semester classes
+    const t1ProgRes = await getTeachingLogs({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      url: new URL('http://localhost/api/teaching-logs'),
+    } as any);
+    expect(t1ProgRes.status).toBe(200);
+    const t1Prog = (await t1ProgRes.json()) as any[];
+    expect(t1Prog.some((r) => r.classroomId === cls1.id)).toBe(true);
+    expect(t1Prog.some((r) => r.classroomId === cls2.id)).toBe(false);
+    expect(t1Prog.some((r) => r.classroomId === archCls.id)).toBe(false);
+    const cls1Prog = t1Prog.find((r) => r.classroomId === cls1.id);
+    expect(cls1Prog).toMatchObject({
+      classroomId: cls1.id,
+      name: cls1.name,
+      gradeLevel: 8,
+      teacherName: 'Guru Alpha',
+      totalMeetings: 2,
+      latestDate: '2026-12-15',
+      latestTpCode: tpValid.code,
+      latestTpElement: 'AP',
+      latestTopic: 'Pertemuan Kedua',
+      activeAssignmentNote: 'LKPD Percabangan',
+    });
+
+    // ADMIN sees both cls1 and cls2 (and not archived cls)
+    const admProgRes = await getTeachingLogs({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      url: new URL('http://localhost/api/teaching-logs'),
+    } as any);
+    expect(admProgRes.status).toBe(200);
+    const admProg = (await admProgRes.json()) as any[];
+    expect(admProg.some((r) => r.classroomId === cls1.id)).toBe(true);
+    expect(admProg.some((r) => r.classroomId === cls2.id)).toBe(true);
+    expect(admProg.some((r) => r.classroomId === archCls.id)).toBe(false);
+
+    // DELETE log
+    expect((await deleteTeachingLog({ params: { id: String(log1.id) }, locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 } } as any)).status).toBe(403);
+    expect((await deleteTeachingLog({ params: { id: String(log1.id) }, locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 } } as any)).status).toBe(200);
   });
 });

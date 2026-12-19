@@ -1,0 +1,188 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import { academicYears, semesters } from '../../db/schema';
+import { eq } from 'drizzle-orm';
+import { getParallelClassProgress } from '../../lib/teachingLogs';
+import { GRADE_LEVELS, GRADE_ROMAN, isValidGradeLevel } from '../../lib/tp';
+
+const currentUser = Astro.locals.user;
+if (!currentUser || !currentUser.isActive) {
+  return Astro.redirect('/login');
+}
+
+const isAdmin = currentUser.role === 'ADMIN';
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const gradeParam = Astro.url.searchParams.get('grade');
+const parsedGrade = gradeParam ? Number(gradeParam) : undefined;
+const selectedGrade =
+  parsedGrade !== undefined && isValidGradeLevel(parsedGrade) ? parsedGrade : undefined;
+
+const [activeSemester] = await db
+  .select({
+    id: semesters.id,
+    name: semesters.name,
+    academicYearName: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(semesters.is_active, true))
+  .limit(1);
+
+const progressRows = activeSemester
+  ? await getParallelClassProgress(db, currentUser, { gradeLevel: selectedGrade })
+  : [];
+
+const activeContext = activeSemester
+  ? { academicYear: activeSemester.academicYearName, semester: activeSemester.name }
+  : undefined;
+---
+
+<Layout title="Progres Kelas Paralel" activeContext={activeContext}>
+  <div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+          Papan Progres Kelas Paralel
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Pantau posisi materi, TP terakhir, dan tugas aktif di semua kelas secara berdampingan.
+        </p>
+      </div>
+
+      {/* Grade Level Filter Tabs */}
+      <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 self-start">
+        <a
+          href="/journal/progress"
+          class={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
+            selectedGrade === undefined
+              ? 'bg-white text-indigo-700 shadow-sm'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          Semua
+        </a>
+        {GRADE_LEVELS.map((g) => (
+          <a
+            href={`/journal/progress?grade=${g}`}
+            class={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
+              selectedGrade === g
+                ? 'bg-white text-indigo-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Kelas {GRADE_ROMAN[g]}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    {!activeSemester ? (
+      <div class="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+        <p class="font-semibold text-slate-700">Belum ada semester aktif.</p>
+        <p class="text-sm mt-1">Aktifkan semester terlebih dahulu untuk melihat progres kelas.</p>
+      </div>
+    ) : progressRows.length === 0 ? (
+      <div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+        Tidak ada kelas pada filter ini.
+      </div>
+    ) : (
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+            <tr>
+              <th class="py-3 px-4 min-w-[140px]">Kelas</th>
+              {isAdmin && <th class="py-3 px-4 min-w-[140px]">Guru</th>}
+              <th class="py-3 px-4 w-24 text-center">Pertemuan</th>
+              <th class="py-3 px-4 w-32">Tgl Terakhir</th>
+              <th class="py-3 px-4 w-36">TP Terakhir</th>
+              <th class="py-3 px-4 min-w-[240px]">Materi Terakhir & Tugas Aktif</th>
+              <th class="py-3 px-4 w-48 text-right">Aksi Cepat</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {progressRows.map((row) => (
+              <tr class="hover:bg-slate-50 align-top">
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900">{row.name}</span>
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">
+                      {GRADE_ROMAN[row.gradeLevel] ?? row.gradeLevel}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">{row.subject}</div>
+                </td>
+
+                {isAdmin && (
+                  <td class="py-3 px-4 text-xs text-slate-700">
+                    {row.teacherName ?? '—'}
+                  </td>
+                )}
+
+                <td class="py-3 px-4 text-center">
+                  <span class="inline-flex px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">
+                    {row.totalMeetings}x
+                  </span>
+                </td>
+
+                <td class="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                  {row.latestDate ?? <span class="text-slate-400 italic">Belum ada</span>}
+                </td>
+
+                <td class="py-3 px-4">
+                  {row.latestTpCode ? (
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-bold whitespace-nowrap">
+                      <span>{row.latestTpCode}</span>
+                      {row.latestTpElement && (
+                        <span class="opacity-75">• {row.latestTpElement}</span>
+                      )}
+                    </span>
+                  ) : (
+                    <span class="text-xs text-slate-400">—</span>
+                  )}
+                </td>
+
+                <td class="py-3 px-4 space-y-1.5">
+                  {row.latestTopic ? (
+                    <p class="text-xs text-slate-800 leading-relaxed">{row.latestTopic}</p>
+                  ) : (
+                    <p class="text-xs text-slate-400 italic">Belum ada catatan jurnal</p>
+                  )}
+                  {row.activeAssignmentNote && (
+                    <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+                      📌 <span class="font-semibold">Tugas:</span> {row.activeAssignmentNote}
+                    </p>
+                  )}
+                </td>
+
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <a
+                      href={`/classrooms/${row.classroomId}/attendance`}
+                      class="px-2 py-1 text-[11px] font-semibold rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition"
+                    >
+                      Absensi
+                    </a>
+                    <a
+                      href={`/classrooms/${row.classroomId}/journal`}
+                      class="px-2 py-1 text-[11px] font-semibold rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
+                    >
+                      Jurnal
+                    </a>
+                    <a
+                      href={`/classrooms/${row.classroomId}`}
+                      class="px-2 py-1 text-[11px] font-semibold rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition"
+                    >
+                      Nilai
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+</Layout>

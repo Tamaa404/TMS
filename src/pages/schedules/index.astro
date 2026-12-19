@@ -1,0 +1,157 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import { academicYears, classrooms, schedules, semesters, users } from '../../db/schema';
+import { and, asc, eq } from 'drizzle-orm';
+import {
+  ScheduleManager,
+  type ScheduleClassroomOption,
+  type ScheduleItem,
+  type ScheduleTeacherOption,
+} from '../../components/ScheduleManager';
+import { DAY_NAMES_ID, getWitaDayOfWeek, getWitaToday } from '../../lib/date';
+
+const currentUser = Astro.locals.user;
+if (!currentUser || !currentUser.isActive) {
+  return Astro.redirect('/login');
+}
+
+const isAdmin = currentUser.role === 'ADMIN';
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+const todayDow = getWitaDayOfWeek();
+const witaToday = getWitaToday();
+
+const [activeSemester] = await db
+  .select({
+    id: semesters.id,
+    name: semesters.name,
+    academicYearName: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(semesters.is_active, true))
+  .limit(1);
+
+let classroomOptions: ScheduleClassroomOption[] = [];
+let initialSchedules: ScheduleItem[] = [];
+let teacherOptions: ScheduleTeacherOption[] = [];
+
+if (activeSemester) {
+  const clsCond = isAdmin
+    ? eq(classrooms.semester_id, activeSemester.id)
+    : and(
+        eq(classrooms.semester_id, activeSemester.id),
+        eq(classrooms.teacher_id, currentUser.id),
+      );
+
+  const rawClassrooms = await db
+    .select({
+      id: classrooms.id,
+      name: classrooms.name,
+      gradeLevel: classrooms.grade_level,
+      subject: classrooms.subject,
+      displayName: users.display_name,
+      username: users.username,
+    })
+    .from(classrooms)
+    .leftJoin(users, eq(classrooms.teacher_id, users.id))
+    .where(clsCond)
+    .orderBy(asc(classrooms.grade_level), asc(classrooms.name));
+
+  classroomOptions = rawClassrooms.map((c) => ({
+    id: c.id,
+    name: c.name,
+    gradeLevel: c.gradeLevel,
+    subject: c.subject,
+    teacherName: c.displayName || c.username || null,
+  }));
+
+  const rawSchedules = await db
+    .select({
+      id: schedules.id,
+      classroomId: schedules.classroom_id,
+      teacherId: schedules.teacher_id,
+      dayOfWeek: schedules.day_of_week,
+      startTime: schedules.start_time,
+      endTime: schedules.end_time,
+      name: classrooms.name,
+      gradeLevel: classrooms.grade_level,
+      subject: classrooms.subject,
+      semesterId: classrooms.semester_id,
+      displayName: users.display_name,
+      username: users.username,
+    })
+    .from(schedules)
+    .innerJoin(classrooms, eq(schedules.classroom_id, classrooms.id))
+    .leftJoin(users, eq(schedules.teacher_id, users.id))
+    .where(clsCond)
+    .orderBy(asc(schedules.day_of_week), asc(schedules.start_time), asc(schedules.id));
+
+  initialSchedules = rawSchedules.map((s) => ({
+    id: s.id,
+    classroomId: s.classroomId,
+    teacherId: s.teacherId,
+    dayOfWeek: s.dayOfWeek,
+    startTime: s.startTime,
+    endTime: s.endTime,
+    name: s.name,
+    gradeLevel: s.gradeLevel,
+    subject: s.subject,
+    semesterId: s.semesterId,
+    displayName: s.displayName || s.username || null,
+  }));
+
+  if (isAdmin) {
+    const rawTeachers = await db
+      .select({
+        id: users.id,
+        displayName: users.display_name,
+        username: users.username,
+      })
+      .from(users)
+      .where(eq(users.is_active, true))
+      .orderBy(asc(users.display_name), asc(users.username));
+
+    teacherOptions = rawTeachers.map((t) => ({
+      id: t.id,
+      displayName: t.displayName || t.username,
+    }));
+  }
+}
+
+const activeContext = activeSemester
+  ? { academicYear: activeSemester.academicYearName, semester: activeSemester.name }
+  : undefined;
+---
+
+<Layout title="Jadwal Mengajar" activeContext={activeContext}>
+  <div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+          Jadwal Mengajar Mingguan
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Hari ini: <span class="font-semibold text-slate-700">{DAY_NAMES_ID[todayDow]}, {witaToday} (WITA)</span>
+          {isAdmin ? ' • Menampilkan semua guru' : ' • Jadwal kelas Anda'}
+        </p>
+      </div>
+      <a
+        href="/journal/progress"
+        class="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 rounded-lg shadow-xs transition self-start"
+      >
+        Lihat Progres Kelas →
+      </a>
+    </div>
+
+    <ScheduleManager
+      client:load
+      initialSchedules={initialSchedules}
+      classrooms={classroomOptions}
+      teachers={teacherOptions}
+      isAdmin={isAdmin}
+      hasActiveSemester={Boolean(activeSemester)}
+      todayDow={todayDow}
+    />
+  </div>
+</Layout>

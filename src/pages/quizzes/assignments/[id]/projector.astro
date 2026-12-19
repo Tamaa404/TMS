@@ -1,0 +1,92 @@
+---
+import { eq } from 'drizzle-orm';
+import { createDb } from '../../../../db/client';
+import { classrooms, enrollments, quizAssignments, quizAttempts, quizTemplates } from '../../../../db/schema';
+import { requireClassroomAccess } from '../../../../lib/guards';
+import { generateQrSvg } from '../../../../lib/qrcode';
+import { QuizProjectorView } from '../../../../components/QuizProjectorView';
+
+if (!Astro.locals.user || !Astro.locals.user.isActive) {
+  return Astro.redirect('/login');
+}
+
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id) || id <= 0) {
+  return Astro.redirect('/quizzes');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+const [meta] = await db
+  .select({
+    assignment: quizAssignments,
+    templateTitle: quizTemplates.title,
+    classroomName: classrooms.name,
+    classroomSubject: classrooms.subject,
+  })
+  .from(quizAssignments)
+  .innerJoin(quizTemplates, eq(quizAssignments.template_id, quizTemplates.id))
+  .innerJoin(classrooms, eq(quizAssignments.classroom_id, classrooms.id))
+  .where(eq(quizAssignments.id, id))
+  .limit(1);
+
+if (!meta) {
+  return Astro.redirect('/quizzes');
+}
+
+const denied = await requireClassroomAccess(Astro.locals, db, meta.assignment.classroom_id);
+if (denied) {
+  return Astro.redirect('/quizzes');
+}
+
+const [enrolledRows, attemptRows] = await Promise.all([
+  db
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(eq(enrollments.classroom_id, meta.assignment.classroom_id)),
+  db
+    .select({ gradingStatus: quizAttempts.grading_status })
+    .from(quizAttempts)
+    .where(eq(quizAttempts.assignment_id, id)),
+]);
+
+const pendingCount = attemptRows.filter((a) => a.gradingStatus === 'PENDING_AI').length;
+const joinUrl = `${Astro.url.origin}/quiz/${meta.assignment.assignment_code}`;
+const qrSvg = generateQrSvg(joinUrl, { margin: 3, darkColor: '#0f172a', lightColor: '#ffffff' });
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proyektor Kuis — {meta.templateTitle} | TeacherMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      body { font-family: 'Inter', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', monospace; }
+    </style>
+  </head>
+  <body class="bg-slate-950 text-white antialiased">
+    <QuizProjectorView
+      client:load
+      assignmentId={meta.assignment.id}
+      assignmentCode={meta.assignment.assignment_code}
+      templateTitle={meta.templateTitle}
+      classroomName={meta.classroomName}
+      classroomSubject={meta.classroomSubject}
+      joinUrl={joinUrl}
+      qrSvg={qrSvg}
+      initialAccessToken={meta.assignment.access_token}
+      initialIsActive={Boolean(meta.assignment.is_active)}
+      initialTotalAttempts={attemptRows.length}
+      initialEnrolledCount={enrolledRows.length}
+      initialPendingCount={pendingCount}
+      isRemedial={Boolean(meta.assignment.is_remedial)}
+    />
+  </body>
+</html>

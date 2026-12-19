@@ -136,6 +136,12 @@ const navLinkClass = (active: boolean) =>
                   >
                     Bank TP
                   </a>
+                  <a
+                    href="/quizzes"
+                    class={navLinkClass(currentPath === '/quizzes' || currentPath.startsWith('/quizzes/'))}
+                  >
+                    Kuis
+                  </a>
                 </>
               )}
               {isAdmin && (

@@ -52,6 +52,25 @@ import {
   PATCH as patchTeachingLog,
   DELETE as deleteTeachingLog,
 } from './pages/api/teaching-logs/[id]';
+import {
+  GET as getQuizTemplates,
+  POST as createQuizTemplate,
+} from './pages/api/quizzes/templates/index';
+import {
+  PATCH as patchQuizTemplate,
+  DELETE as deleteQuizTemplate,
+} from './pages/api/quizzes/templates/[id]';
+import { POST as cloneQuizTemplate } from './pages/api/quizzes/templates/[id]/clone';
+import {
+  GET as getQuizAssignments,
+  POST as createQuizAssignment,
+} from './pages/api/quizzes/assignments/index';
+import { PATCH as patchQuizAssignment } from './pages/api/quizzes/assignments/[id]';
+import { GET as getQuizAssignmentResults } from './pages/api/quizzes/assignments/[id]/results';
+import { POST as gradeQuizAttempt } from './pages/api/quizzes/attempts/[id]/grade';
+import { POST as publicQuizEnter } from './pages/api/public/quiz/[code]/enter';
+import { POST as publicQuizSubmit } from './pages/api/public/quiz/[code]/submit';
+import { quizAttempts } from './db/schema';
 
 describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
   let proxy: any;
@@ -1940,5 +1959,573 @@ describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
       tpKktp: 75,
       category_weight: cat.weight,
     });
+  });
+
+  // Ticket T5: MGMP Quiz Templates CRUD, clone, TEMPLATE_IN_USE guard, public entry/submit, remedial sync, and manual grading
+  test('T5 Quiz Engine end-to-end: templates, clone, public gates, scoring, remedial cap, and manual grading', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [cat] = await db.select().from(assessmentCategories).limit(1);
+
+    const t1 = await createUser(`q5-t1-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru Q1' });
+    const t2 = await createUser(`q5-t2-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru Q2' });
+
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.Q5-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t1.id,
+    }).returning();
+
+    const [otherCls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.Q5O-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t2.id,
+    }).returning();
+
+    const [asm] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `Kuis Ledger ${suffix}`,
+      passing_score: 75,
+      max_score: 100,
+      order_index: 1,
+      kind: 'TASK',
+    }).returning();
+
+    const [asmShort] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `Kuis Esai ${suffix}`,
+      passing_score: 75,
+      max_score: 100,
+      order_index: 2,
+      kind: 'TASK',
+    }).returning();
+
+    const [stuValid] = await db.insert(students).values({
+      nis: `Q51${suffix}`,
+      name: 'Siswa Valid',
+      birth_date: '15082012',
+    }).returning();
+
+    const [stuNoDob] = await db.insert(students).values({
+      nis: `Q52${suffix}`,
+      name: 'Siswa Tanpa DOB',
+      birth_date: null,
+    }).returning();
+
+    const [stuOutsider] = await db.insert(students).values({
+      nis: `Q53${suffix}`,
+      name: 'Siswa Kelas Lain',
+      birth_date: '01012012',
+    }).returning();
+
+    const [stuNoPrior] = await db.insert(students).values({
+      nis: `Q54${suffix}`,
+      name: 'Siswa Remedial Baru',
+      birth_date: '20052012',
+    }).returning();
+
+    await db.insert(enrollments).values([
+      { classroom_id: cls.id, student_id: stuValid.id, attendance_number: 1 },
+      { classroom_id: cls.id, student_id: stuNoDob.id, attendance_number: 2 },
+      { classroom_id: cls.id, student_id: stuNoPrior.id, attendance_number: 3 },
+      { classroom_id: otherCls.id, student_id: stuOutsider.id, attendance_number: 1 },
+    ]);
+
+    const jsonReq = (method: string, url: string, body: unknown) =>
+      new Request(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // 1. Create objective-only shared template
+    const objQuestions = [
+      {
+        id: 'mc1',
+        type: 'mc',
+        prompt: '1 + 1 = ?',
+        points: 50,
+        options: [
+          { id: 'a', text: '2' },
+          { id: 'b', text: '3' },
+        ],
+        correctOptionId: 'a',
+      },
+      {
+        id: 'ms1',
+        type: 'ms',
+        prompt: 'Pilih bilangan genap',
+        points: 50,
+        options: [
+          { id: 'e2', text: '2' },
+          { id: 'e4', text: '4' },
+          { id: 'o3', text: '3' },
+        ],
+        correctOptionIds: ['e2', 'e4'],
+      },
+    ];
+
+    const createTplRes = await createQuizTemplate({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('POST', 'http://localhost/api/quizzes/templates', {
+        title: `Template Obj ${suffix}`,
+        gradeLevel: 8,
+        isShared: true,
+        questions: objQuestions,
+      }),
+    } as any);
+    expect(createTplRes.status).toBe(201);
+    const tplObj = (await createTplRes.json()) as any;
+    expect(tplObj.hasShortAnswer).toBe(false);
+
+    // Non-owner cannot PATCH or DELETE t1's template
+    expect(
+      (await patchQuizTemplate({
+        params: { id: String(tplObj.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+        request: jsonReq('PATCH', `http://localhost/api/quizzes/templates/${tplObj.id}`, { title: 'Hacked' }),
+      } as any)).status,
+    ).toBe(403);
+    expect(
+      (await deleteQuizTemplate({
+        params: { id: String(tplObj.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      } as any)).status,
+    ).toBe(403);
+
+    // t2 sees shared template in GET and can clone it
+    const t2ListRes = await getQuizTemplates({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      url: new URL('http://localhost/api/quizzes/templates?gradeLevel=8'),
+    } as any);
+    expect(t2ListRes.status).toBe(200);
+    const t2List = (await t2ListRes.json()) as any[];
+    expect(t2List.some((t) => t.id === tplObj.id)).toBe(true);
+
+    const cloneRes = await cloneQuizTemplate({
+      params: { id: String(tplObj.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      request: new Request(`http://localhost/api/quizzes/templates/${tplObj.id}/clone`, { method: 'POST' }),
+    } as any);
+    expect(cloneRes.status).toBe(201);
+    const clonedTpl = (await cloneRes.json()) as any;
+    expect(clonedTpl.createdBy).toBe(t2.id);
+    expect(clonedTpl.isShared).toBe(false);
+    expect(clonedTpl.title).toContain('(Salinan)');
+
+    // 2. Assign tplObj to cls linked to asm
+    const assignRes = await createQuizAssignment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('POST', 'http://localhost/api/quizzes/assignments', {
+        templateId: tplObj.id,
+        classroomId: cls.id,
+        assessmentId: asm.id,
+        accessToken: 'ab12cd',
+        isRemedial: false,
+      }),
+    } as any);
+    expect(assignRes.status).toBe(201);
+    const assignment = (await assignRes.json()) as any;
+    expect(assignment.accessToken).toBe('AB12CD');
+    expect(assignment.assignmentCode).toHaveLength(8);
+
+    // Deleting template in use -> 409 TEMPLATE_IN_USE
+    const delInUseRes = await deleteQuizTemplate({
+      params: { id: String(tplObj.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+    } as any);
+    expect(delInUseRes.status).toBe(409);
+    expect(((await delInUseRes.json()) as any).code).toBe('TEMPLATE_IN_USE');
+
+    // Deleting unused clone succeeds
+    expect(
+      (await deleteQuizTemplate({
+        params: { id: String(clonedTpl.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+      } as any)).status,
+    ).toBe(200);
+
+    // Assignment list scoped to teacher
+    const t1AsgRes = await getQuizAssignments({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      url: new URL('http://localhost/api/quizzes/assignments'),
+    } as any);
+    expect(t1AsgRes.status).toBe(200);
+    expect(((await t1AsgRes.json()) as any[]).some((a) => a.id === assignment.id)).toBe(true);
+
+    // 3. Public /enter security gates
+    const code = assignment.assignmentCode;
+
+    // Wrong token -> 401 INVALID_TOKEN
+    const badTokRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'WRONG1',
+      }),
+    } as any);
+    expect(badTokRes.status).toBe(401);
+    expect(badTokRes.headers.get('Cache-Control')).toBe('private, no-store');
+    expect(((await badTokRes.json()) as any).code).toBe('INVALID_TOKEN');
+
+    // Null DOB -> 403 DOB_NOT_CONFIGURED
+    const noDobRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuNoDob.nis,
+        birthDate: '15082012',
+        accessToken: 'ab12cd',
+      }),
+    } as any);
+    expect(noDobRes.status).toBe(403);
+    expect(((await noDobRes.json()) as any).code).toBe('DOB_NOT_CONFIGURED');
+
+    // Wrong DOB -> 401 INVALID_CREDENTIALS
+    const badDobRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuValid.nis,
+        birthDate: '01012011',
+        accessToken: 'AB12CD',
+      }),
+    } as any);
+    expect(badDobRes.status).toBe(401);
+    expect(((await badDobRes.json()) as any).code).toBe('INVALID_CREDENTIALS');
+
+    // Wrong class -> 403 NOT_ENROLLED
+    const notEnrRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuOutsider.nis,
+        birthDate: '01012012',
+        accessToken: 'AB12CD',
+      }),
+    } as any);
+    expect(notEnrRes.status).toBe(403);
+    expect(((await notEnrRes.json()) as any).code).toBe('NOT_ENROLLED');
+
+    // Valid /enter -> 200 with Cache-Control: private, no-store and ZERO answer keys
+    const validEnterRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuValid.nis,
+        birthDate: '15/08/2012',
+        accessToken: 'ab12cd',
+      }),
+    } as any);
+    expect(validEnterRes.status).toBe(200);
+    expect(validEnterRes.headers.get('Cache-Control')).toBe('private, no-store');
+    const enterText = await validEnterRes.text();
+    expect(enterText).not.toContain('correctOptionId');
+    expect(enterText).not.toContain('correctOptionIds');
+    expect(enterText).not.toContain('correctPairs');
+    expect(enterText).not.toContain('rubric');
+    const enterJson = JSON.parse(enterText);
+    expect(enterJson.alreadySubmitted).toBe(false);
+    expect(enterJson.questions).toHaveLength(2);
+
+    // 4. Close session -> 403 QUIZ_CLOSED, then reopen
+    await patchQuizAssignment({
+      params: { id: String(assignment.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('PATCH', `http://localhost/api/quizzes/assignments/${assignment.id}`, { isActive: false }),
+    } as any);
+    const closedRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'AB12CD',
+      }),
+    } as any);
+    expect(closedRes.status).toBe(403);
+    expect(((await closedRes.json()) as any).code).toBe('QUIZ_CLOSED');
+    await patchQuizAssignment({
+      params: { id: String(assignment.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('PATCH', `http://localhost/api/quizzes/assignments/${assignment.id}`, { isActive: true }),
+    } as any);
+
+    // 5. Public /submit -> AUTO_GRADED + syncs scores (below KKM => is_remedial: true)
+    const submitRes = await publicQuizSubmit({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/submit`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'AB12CD',
+        answers: {
+          mc1: 'a', // 50
+          ms1: ['o3'], // wrong -> 0
+        },
+      }),
+    } as any);
+    expect(submitRes.status).toBe(200);
+    expect(submitRes.headers.get('Cache-Control')).toBe('private, no-store');
+    const subData = (await submitRes.json()) as any;
+    expect(subData).toEqual({
+      gradingStatus: 'AUTO_GRADED',
+      finalScore: 50,
+      objectiveScore: 50,
+    });
+
+    const [primaryLedger] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stuValid.id)));
+    expect(primaryLedger).toMatchObject({
+      raw_score: 50,
+      final_score: 50,
+      is_remedial: true,
+      remedial_score: null,
+    });
+
+    // Follow-up /enter shows alreadySubmitted: true without leaking answers
+    const reEnterRes = await publicQuizEnter({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/enter`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'AB12CD',
+      }),
+    } as any);
+    const reEnterText = await reEnterRes.text();
+    expect(reEnterText).not.toContain('answers');
+    const reEnterData = JSON.parse(reEnterText);
+    expect(reEnterData.alreadySubmitted).toBe(true);
+    expect(reEnterData.finalScore).toBe(50);
+
+    // Duplicate /submit -> 409 ALREADY_SUBMITTED
+    const dupRes = await publicQuizSubmit({
+      params: { code },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${code}/submit`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'AB12CD',
+        answers: { mc1: 'a', ms1: ['e2', 'e4'] },
+      }),
+    } as any);
+    expect(dupRes.status).toBe(409);
+    expect(((await dupRes.json()) as any).code).toBe('ALREADY_SUBMITTED');
+
+    // 6. Remedial quiz assignment caps final_score at maxScoreCap (75)
+    const remAsgRes = await createQuizAssignment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('POST', 'http://localhost/api/quizzes/assignments', {
+        templateId: tplObj.id,
+        classroomId: cls.id,
+        assessmentId: asm.id,
+        accessToken: 'REM777',
+        isRemedial: true,
+        maxScoreCap: 75,
+      }),
+    } as any);
+    expect(remAsgRes.status).toBe(201);
+    const remAsg = (await remAsgRes.json()) as any;
+
+    // stuValid scores 100 on remedial -> ledger remedial_score=100, final_score capped at 75
+    const remSubRes = await publicQuizSubmit({
+      params: { code: remAsg.assignmentCode },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${remAsg.assignmentCode}/submit`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'REM777',
+        answers: { mc1: 'a', ms1: ['e2', 'e4'] },
+      }),
+    } as any);
+    expect(remSubRes.status).toBe(200);
+
+    const [remLedger] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stuValid.id)));
+    expect(remLedger).toMatchObject({
+      raw_score: 50,
+      remedial_score: 100,
+      final_score: 75,
+      is_remedial: true,
+    });
+
+    // stuNoPrior had no prior score -> insert raw_score=0, remedial_score=100, final_score=75, is_remedial=true
+    const remNewSubRes = await publicQuizSubmit({
+      params: { code: remAsg.assignmentCode },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${remAsg.assignmentCode}/submit`, {
+        nis: stuNoPrior.nis,
+        birthDate: '20052012',
+        accessToken: 'REM777',
+        answers: { mc1: 'a', ms1: ['e2', 'e4'] },
+      }),
+    } as any);
+    expect(remNewSubRes.status).toBe(200);
+
+    const [remNewLedger] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asm.id), eq(scores.student_id, stuNoPrior.id)));
+    expect(remNewLedger).toMatchObject({
+      raw_score: 0,
+      remedial_score: 100,
+      final_score: 75,
+      is_remedial: true,
+    });
+
+    // 7. Short-answer quiz enters PENDING_AI -> teacher grades -> GRADED & syncs scores
+    const saTplRes = await createQuizTemplate({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('POST', 'http://localhost/api/quizzes/templates', {
+        title: `Template Esai ${suffix}`,
+        gradeLevel: 8,
+        isShared: false,
+        questions: [
+          {
+            id: 'obj1',
+            type: 'mc',
+            prompt: 'RAM bersifat volatile?',
+            points: 50,
+            options: [
+              { id: 'y', text: 'Benar' },
+              { id: 'n', text: 'Salah' },
+            ],
+            correctOptionId: 'y',
+          },
+          {
+            id: 'sa1',
+            type: 'short_answer',
+            prompt: 'Jelaskan fungsi RAM.',
+            points: 50,
+            rubric: 'SECRET_SA_RUBRIC_999',
+          },
+        ],
+      }),
+    } as any);
+    expect(saTplRes.status).toBe(201);
+    const saTpl = (await saTplRes.json()) as any;
+    expect(saTpl.hasShortAnswer).toBe(true);
+
+    const saAsgRes = await createQuizAssignment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('POST', 'http://localhost/api/quizzes/assignments', {
+        templateId: saTpl.id,
+        classroomId: cls.id,
+        assessmentId: asmShort.id,
+        accessToken: 'ESAI99',
+      }),
+    } as any);
+    expect(saAsgRes.status).toBe(201);
+    const saAsg = (await saAsgRes.json()) as any;
+
+    // Public enter strips rubric
+    const saEnterRes = await publicQuizEnter({
+      params: { code: saAsg.assignmentCode },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${saAsg.assignmentCode}/enter`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'ESAI99',
+      }),
+    } as any);
+    const saEnterText = await saEnterRes.text();
+    expect(saEnterText).not.toContain('rubric');
+    expect(saEnterText).not.toContain('SECRET_SA_RUBRIC_999');
+
+    // Public submit -> PENDING_AI, finalScore null, no premature scores row
+    const saSubRes = await publicQuizSubmit({
+      params: { code: saAsg.assignmentCode },
+      locals: { runtime: { env: { TMS_DB: d1 } } },
+      request: jsonReq('POST', `http://localhost/api/public/quiz/${saAsg.assignmentCode}/submit`, {
+        nis: stuValid.nis,
+        birthDate: '15082012',
+        accessToken: 'ESAI99',
+        answers: { obj1: 'y', sa1: 'Menyimpan data sementara saat komputer aktif.' },
+      }),
+    } as any);
+    expect(saSubRes.status).toBe(200);
+    const saSubData = (await saSubRes.json()) as any;
+    expect(saSubData).toEqual({
+      gradingStatus: 'PENDING_AI',
+      finalScore: null,
+      objectiveScore: 50,
+    });
+
+    const beforeGradeScores = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asmShort.id), eq(scores.student_id, stuValid.id)));
+    expect(beforeGradeScores).toHaveLength(0);
+
+    // Fetch results to get attempt ID
+    const resultsRes = await getQuizAssignmentResults({
+      params: { id: String(saAsg.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+    } as any);
+    expect(resultsRes.status).toBe(200);
+    const resultsData = (await resultsRes.json()) as any;
+    expect(resultsData.stats.pendingCount).toBe(1);
+    const stuRow = resultsData.rows.find((r: any) => r.studentId === stuValid.id);
+    expect(stuRow?.attempt?.gradingStatus).toBe('PENDING_AI');
+
+    // Non-owner teacher cannot grade -> 403
+    expect(
+      (await gradeQuizAttempt({
+        params: { id: String(stuRow.attempt.id) },
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 },
+        request: jsonReq('POST', `http://localhost/api/quizzes/attempts/${stuRow.attempt.id}/grade`, {
+          shortAnswerScores: { sa1: 40 },
+        }),
+      } as any)).status,
+    ).toBe(403);
+
+    // Owner grades attempt -> GRADED, finalScore=90, syncs scores ledger
+    const gradeRes = await gradeQuizAttempt({
+      params: { id: String(stuRow.attempt.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: jsonReq('POST', `http://localhost/api/quizzes/attempts/${stuRow.attempt.id}/grade`, {
+        shortAnswerScores: { sa1: 40 },
+        feedback: 'Penjelasan tepat dan ringkas.',
+      }),
+    } as any);
+    expect(gradeRes.status).toBe(200);
+    const gradedData = (await gradeRes.json()) as any;
+    expect(gradedData.gradingStatus).toBe('GRADED');
+    expect(gradedData.objectiveScore).toBe(50);
+    expect(gradedData.aiScore).toBe(40);
+    expect(gradedData.finalScore).toBe(90);
+    expect(gradedData.gradedAt).toBeTypeOf('number');
+    expect(gradedData.ledgerSynced).toBe(true);
+
+    const [afterGradeScore] = await db
+      .select()
+      .from(scores)
+      .where(and(eq(scores.assessment_id, asmShort.id), eq(scores.student_id, stuValid.id)));
+    expect(afterGradeScore).toMatchObject({
+      raw_score: 90,
+      final_score: 90,
+      is_remedial: false,
+    });
+
+    const [attemptRow] = await db
+      .select()
+      .from(quizAttempts)
+      .where(eq(quizAttempts.id, stuRow.attempt.id));
+    expect(attemptRow.grading_status).toBe('GRADED');
+    expect(attemptRow.final_score).toBe(90);
   });
 });

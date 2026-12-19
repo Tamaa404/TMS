@@ -1,0 +1,58 @@
+---
+import { eq } from 'drizzle-orm';
+import { createDb } from '../../db/client';
+import { classrooms, quizAssignments, quizTemplates } from '../../db/schema';
+import { StudentQuizRunner } from '../../components/StudentQuizRunner';
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const code = String(Astro.params.code ?? '').trim().toUpperCase();
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const [meta] = code
+  ? await db
+      .select({
+        title: quizTemplates.title,
+        classroomName: classrooms.name,
+        isActive: quizAssignments.is_active,
+        expiresAt: quizAssignments.expires_at,
+      })
+      .from(quizAssignments)
+      .innerJoin(quizTemplates, eq(quizAssignments.template_id, quizTemplates.id))
+      .innerJoin(classrooms, eq(quizAssignments.classroom_id, classrooms.id))
+      .where(eq(quizAssignments.assignment_code, code))
+      .limit(1)
+  : [];
+
+const isClosed = meta
+  ? !meta.isActive || (meta.expiresAt !== null && meta.expiresAt <= Date.now())
+  : false;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{meta ? meta.title : 'Kuis Siswa'} | TeacherMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      body { font-family: 'Inter', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', monospace; }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <StudentQuizRunner
+      client:load
+      assignmentCode={code}
+      initialTitle={meta?.title ?? null}
+      initialClassroomName={meta?.classroomName ?? null}
+      initialIsClosed={isClosed}
+    />
+  </body>
+</html>

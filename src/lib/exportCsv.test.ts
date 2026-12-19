@@ -23,8 +23,21 @@ describe('escapeCsvCell', () => {
 
   test('mitigates CSV formula injection by prepending single quote', () => {
     expect(escapeCsvCell('=1+1')).toBe("'=1+1");
+    expect(escapeCsvCell('=SUM(A1)')).toBe("'=SUM(A1)");
     expect(escapeCsvCell('+SUM(A1:B1)')).toBe("'+SUM(A1:B1)");
+    expect(escapeCsvCell('+cmd')).toBe("'+cmd");
     expect(escapeCsvCell('-2')).toBe("'-2");
+    expect(escapeCsvCell('-1+1')).toBe("'-1+1");
     expect(escapeCsvCell('@cmd')).toBe("'@cmd");
+    expect(escapeCsvCell('@foo')).toBe("'@foo");
+    expect(escapeCsvCell('\tfoo')).toBe("'\tfoo");
+    expect(escapeCsvCell('\rfoo')).toBe('"\'\rfoo"');
+  });
+
+  test('keeps valid numeric scores including negative numbers untouched', () => {
+    expect(escapeCsvCell(0)).toBe('0');
+    expect(escapeCsvCell(85.5)).toBe('85.5');
+    expect(escapeCsvCell(-10)).toBe('-10');
+    expect(escapeCsvCell(-2.5)).toBe('-2.5');
   });
 });

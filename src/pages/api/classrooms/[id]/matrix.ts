@@ -8,9 +8,10 @@ import {
   students,
   assessments,
   assessmentCategories,
+  learningObjectives,
   scores,
 } from '../../../../db/schema';
-import { eq, asc, inArray } from 'drizzle-orm';
+import { and, eq, asc, inArray } from 'drizzle-orm';
 import { requireClassroomAccess } from '../../../../lib/guards';
 
 export const GET: APIRoute = async (context) => {
@@ -41,6 +42,7 @@ export const GET: APIRoute = async (context) => {
       id: classrooms.id,
       name: classrooms.name,
       subject: classrooms.subject,
+      grade_level: classrooms.grade_level,
       semester_id: classrooms.semester_id,
       semester_name: semesters.name,
       semester_is_active: semesters.is_active,
@@ -72,23 +74,51 @@ export const GET: APIRoute = async (context) => {
     .where(eq(enrollments.classroom_id, classroomId))
     .orderBy(asc(enrollments.attendance_number));
 
-  // 3. Assessments
+  // 3. Assessments with TP metadata
   const classroomAssessments = await db
     .select({
       id: assessments.id,
       title: assessments.title,
       category_id: assessments.category_id,
       category_name: assessmentCategories.name,
+      category_weight: assessmentCategories.weight,
       passing_score: assessments.passing_score,
       max_score: assessments.max_score,
       order_index: assessments.order_index,
+      tpId: assessments.tp_id,
+      kind: assessments.kind,
+      tpCode: learningObjectives.code,
+      tpElement: learningObjectives.element,
+      tpDescription: learningObjectives.description,
+      tpKktp: learningObjectives.kktp,
     })
     .from(assessments)
     .innerJoin(assessmentCategories, eq(assessments.category_id, assessmentCategories.id))
+    .leftJoin(learningObjectives, eq(assessments.tp_id, learningObjectives.id))
     .where(eq(assessments.classroom_id, classroomId))
     .orderBy(asc(assessments.order_index));
 
-  // 4. Scores
+  // 4. Scoped Learning Objectives (TPs) matching classroom semester and grade level
+  const tps = await db
+    .select({
+      id: learningObjectives.id,
+      semesterId: learningObjectives.semester_id,
+      gradeLevel: learningObjectives.grade_level,
+      code: learningObjectives.code,
+      element: learningObjectives.element,
+      description: learningObjectives.description,
+      kktp: learningObjectives.kktp,
+    })
+    .from(learningObjectives)
+    .where(
+      and(
+        eq(learningObjectives.semester_id, cls.semester_id),
+        eq(learningObjectives.grade_level, cls.grade_level),
+      ),
+    )
+    .orderBy(asc(learningObjectives.code));
+
+  // 5. Scores
   const assessmentIds = classroomAssessments.map((a) => a.id);
   const scoreMap: Record<string, {
     id: number;
@@ -121,6 +151,7 @@ export const GET: APIRoute = async (context) => {
       students: enrolledStudents,
       assessments: classroomAssessments,
       scores: scoreMap,
+      tps,
     }),
     {
       status: 200,

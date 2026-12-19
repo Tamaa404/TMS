@@ -9,9 +9,10 @@ import {
   students,
   assessments,
   assessmentCategories,
+  learningObjectives,
   scores,
 } from '../../db/schema';
-import { eq, asc, inArray } from 'drizzle-orm';
+import { and, eq, asc, inArray } from 'drizzle-orm';
 import { GradeLedger } from '../../components/GradeLedger';
 import { AssessmentColumnManager } from '../../components/AssessmentColumnManager';
 import ClassroomNav from '../../components/ClassroomNav.astro';
@@ -35,6 +36,7 @@ const [cls] = await db
     id: classrooms.id,
     name: classrooms.name,
     subject: classrooms.subject,
+    grade_level: classrooms.grade_level,
     semester_id: classrooms.semester_id,
     semester_name: semesters.name,
     semester_is_active: semesters.is_active,
@@ -75,21 +77,47 @@ const categories = await db
   .from(assessmentCategories)
   .orderBy(asc(assessmentCategories.name));
 
-// 4. Fetch classroom assessments ordered by order_index
+// 4. Fetch classroom assessments ordered by order_index (with TP info)
 const classroomAssessments = await db
   .select({
     id: assessments.id,
     title: assessments.title,
     category_id: assessments.category_id,
     category_name: assessmentCategories.name,
+    category_weight: assessmentCategories.weight,
     passing_score: assessments.passing_score,
     max_score: assessments.max_score,
     order_index: assessments.order_index,
+    tpId: assessments.tp_id,
+    kind: assessments.kind,
+    tpCode: learningObjectives.code,
+    tpElement: learningObjectives.element,
+    tpDescription: learningObjectives.description,
+    tpKktp: learningObjectives.kktp,
   })
   .from(assessments)
   .innerJoin(assessmentCategories, eq(assessments.category_id, assessmentCategories.id))
+  .leftJoin(learningObjectives, eq(assessments.tp_id, learningObjectives.id))
   .where(eq(assessments.classroom_id, classroomId))
   .orderBy(asc(assessments.order_index));
+
+// 4b. Fetch scoped Learning Objectives (TPs) for this classroom's semester and grade level
+const classroomTps = await db
+  .select({
+    id: learningObjectives.id,
+    code: learningObjectives.code,
+    element: learningObjectives.element,
+    description: learningObjectives.description,
+    kktp: learningObjectives.kktp,
+  })
+  .from(learningObjectives)
+  .where(
+    and(
+      eq(learningObjectives.semester_id, cls.semester_id),
+      eq(learningObjectives.grade_level, cls.grade_level),
+    ),
+  )
+  .orderBy(asc(learningObjectives.code));
 
 // 5. Fetch scores for this classroom
 const assessmentIds = classroomAssessments.map((a) => a.id);
@@ -168,6 +196,7 @@ if (assessmentIds.length > 0) {
       isArchived={isArchived}
       categories={categories}
       initialAssessments={classroomAssessments}
+      tps={classroomTps}
     />
 
     {/* Grade Ledger Island */}
@@ -176,9 +205,12 @@ if (assessmentIds.length > 0) {
       classroomId={cls.id}
       classroomName={cls.name}
       subject={cls.subject}
+      academicYear={cls.academic_year_name}
+      semester={cls.semester_name}
       isArchived={isArchived}
       students={enrolledStudents}
       assessments={classroomAssessments}
+      tps={classroomTps}
       initialScores={initialScores}
     />
   </div>

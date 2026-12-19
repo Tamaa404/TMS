@@ -3,6 +3,13 @@ import { eq } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { assessments, assessmentCategories, scores } from '../../../db/schema';
 import { checkAssessmentActive, requireClassroomAccess } from '../../../lib/guards';
+import { validateTpForClassroom } from '../../../lib/teachingLogs';
+
+type AssessmentKind = 'TASK' | 'DAILY_EXAM';
+
+function isValidAssessmentKind(val: unknown): val is AssessmentKind {
+  return val === 'TASK' || val === 'DAILY_EXAM';
+}
 
 export const GET: APIRoute = async ({ locals, params }) => {
   const id = Number(params.id);
@@ -24,10 +31,10 @@ export const GET: APIRoute = async ({ locals, params }) => {
   const accessDenied = await requireClassroomAccess(locals, db, row.classroom_id);
   if (accessDenied) return accessDenied;
 
-  return Response.json(row);
+  return Response.json({ ...row, tpId: row.tp_id });
 };
 
-export const PUT: APIRoute = async ({ locals, params, request }) => {
+const updateAssessment: APIRoute = async ({ locals, params, request }) => {
   const id = Number(params.id);
   if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ error: 'invalid id', code: 'INVALID_ID' }, { status: 400 });
@@ -60,9 +67,46 @@ export const PUT: APIRoute = async ({ locals, params, request }) => {
 
   const existing = guard.assessment!;
   const title = body?.title !== undefined ? String(body.title).trim() : existing.title;
-  const categoryId = body?.category_id !== undefined ? Number(body.category_id) : existing.category_id;
-  const maxScore = body?.max_score !== undefined ? Number(body.max_score) : existing.max_score;
-  const passingScore = body?.passing_score !== undefined ? Number(body.passing_score) : existing.passing_score;
+  const categoryIdRaw = body?.category_id !== undefined ? body.category_id : body?.categoryId;
+  const categoryId = categoryIdRaw !== undefined ? Number(categoryIdRaw) : existing.category_id;
+  const maxScoreRaw = body?.max_score !== undefined ? body.max_score : body?.maxScore;
+  const maxScore = maxScoreRaw !== undefined ? Number(maxScoreRaw) : existing.max_score;
+  const passingScoreRaw = body?.passing_score !== undefined ? body.passing_score : body?.passingScore;
+  const passingScore = passingScoreRaw !== undefined ? Number(passingScoreRaw) : existing.passing_score;
+
+  const hasTpKey = body && ('tpId' in body || 'tp_id' in body);
+  let nextTpId: number | null = existing.tp_id ?? null;
+  if (hasTpKey) {
+    const tpRaw = 'tpId' in body ? body.tpId : body.tp_id;
+    if (tpRaw === null || tpRaw === undefined || String(tpRaw).trim() === '') {
+      nextTpId = null;
+    } else {
+      const parsedTpId = Number(tpRaw);
+      if (!Number.isInteger(parsedTpId) || parsedTpId <= 0) {
+        return Response.json(
+          {
+            error: 'INVALID_TP_SCOPE',
+            code: 'INVALID_TP_SCOPE',
+            message: 'TP tidak sesuai dengan semester dan tingkat kelas ini',
+          },
+          { status: 400 },
+        );
+      }
+      nextTpId = parsedTpId;
+    }
+  }
+
+  let nextKind: AssessmentKind = (existing.kind as AssessmentKind) ?? 'TASK';
+  if (body && 'kind' in body && body.kind !== undefined && body.kind !== null && String(body.kind).trim() !== '') {
+    const candidate = String(body.kind).trim();
+    if (!isValidAssessmentKind(candidate)) {
+      return Response.json(
+        { error: 'INVALID_KIND', code: 'INVALID_KIND', message: 'kind must be TASK or DAILY_EXAM' },
+        { status: 400 },
+      );
+    }
+    nextKind = candidate;
+  }
 
   if (!title) {
     return Response.json({ error: 'title is required', code: 'INVALID_TITLE' }, { status: 422 });
@@ -80,6 +124,31 @@ export const PUT: APIRoute = async ({ locals, params, request }) => {
       { error: `passing_score must be between 0 and max_score (${maxScore})`, code: 'INVALID_PASSING_SCORE' },
       { status: 422 },
     );
+  }
+
+  if (nextKind === 'DAILY_EXAM' && nextTpId === null) {
+    return Response.json(
+      {
+        error: 'DAILY_EXAM_REQUIRES_TP',
+        code: 'DAILY_EXAM_REQUIRES_TP',
+        message: 'Ulangan Harian wajib memilih Tujuan Pembelajaran (TP)',
+      },
+      { status: 400 },
+    );
+  }
+
+  if (nextTpId !== null) {
+    const validTp = await validateTpForClassroom(db, nextTpId, existing.classroom_id);
+    if (!validTp) {
+      return Response.json(
+        {
+          error: 'INVALID_TP_SCOPE',
+          code: 'INVALID_TP_SCOPE',
+          message: 'TP tidak sesuai dengan semester dan tingkat kelas ini',
+        },
+        { status: 400 },
+      );
+    }
   }
 
   if (categoryId !== existing.category_id) {
@@ -102,22 +171,46 @@ export const PUT: APIRoute = async ({ locals, params, request }) => {
         category_id: categoryId,
         max_score: maxScore,
         passing_score: passingScore,
+        tp_id: nextTpId,
+        kind: nextKind,
       })
       .where(eq(assessments.id, id))
       .returning();
 
-    return Response.json(updated);
-  } catch (e: any) {
-    const msg = String(e?.message ?? '');
+    return Response.json({ ...updated, tpId: updated.tp_id });
+  } catch (e: unknown) {
+    const err = e as { message?: string; cause?: { message?: string } };
+    const msg = `${err?.message ?? ''} ${err?.cause?.message ?? ''}`;
     if (msg.includes('UNIQUE')) {
+      if (
+        msg.includes('assessments_classroom_tp_daily_exam_uq') ||
+        msg.includes('assessments.tp_id') ||
+        (nextKind === 'DAILY_EXAM' && nextTpId !== null && !msg.includes('assessments.title'))
+      ) {
+        return Response.json(
+          {
+            error: 'DAILY_EXAM_ALREADY_EXISTS',
+            code: 'DAILY_EXAM_ALREADY_EXISTS',
+            message: 'TP ini sudah memiliki Ulangan Harian di kelas ini',
+          },
+          { status: 409 },
+        );
+      }
       return Response.json(
-        { error: 'title must be unique within the classroom', code: 'DUPLICATE_TITLE' },
+        {
+          error: 'DUPLICATE_TITLE',
+          code: 'DUPLICATE_TITLE',
+          message: 'title must be unique within the classroom',
+        },
         { status: 409 },
       );
     }
     throw e;
   }
 };
+
+export const PUT: APIRoute = updateAssessment;
+export const PATCH: APIRoute = updateAssessment;
 
 export const DELETE: APIRoute = async ({ locals, params }) => {
   const id = Number(params.id);

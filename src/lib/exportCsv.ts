@@ -33,6 +33,11 @@ export function escapeCsvCell(value: string | number | null | undefined): string
     return '';
   }
 
+  // Keep valid numeric values (including negative scores) untouched
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? String(value) : '';
+  }
+
   let str = String(value);
 
   // Prevent CSV Formula Injection (DDE attack mitigation in Excel/Calc)

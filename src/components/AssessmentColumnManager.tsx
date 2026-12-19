@@ -6,14 +6,29 @@ export interface CategoryOption {
   weight: number;
 }
 
+export interface TpOption {
+  id: number;
+  code: string;
+  element: string;
+  description: string;
+  kktp: number;
+}
+
 export interface AssessmentItem {
   id: number;
   title: string;
   category_id: number;
   category_name?: string;
+  category_weight?: number;
   passing_score: number;
   max_score: number;
   order_index: number;
+  tpId?: number | null;
+  kind?: 'TASK' | 'DAILY_EXAM';
+  tpCode?: string | null;
+  tpElement?: string | null;
+  tpDescription?: string | null;
+  tpKktp?: number | null;
 }
 
 export interface AssessmentColumnManagerProps {
@@ -21,6 +36,7 @@ export interface AssessmentColumnManagerProps {
   isArchived: boolean;
   categories: CategoryOption[];
   initialAssessments: AssessmentItem[];
+  tps?: TpOption[];
 }
 
 export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = ({
@@ -28,6 +44,7 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
   isArchived,
   categories,
   initialAssessments,
+  tps = [],
 }) => {
   const [assessments, setAssessments] = useState<AssessmentItem[]>(initialAssessments);
   const [categoryList, setCategoryList] = useState<CategoryOption[]>(categories);
@@ -39,6 +56,8 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
   const [categoryId, setCategoryId] = useState<number>(categories[0]?.id || 0);
   const [passingScore, setPassingScore] = useState<number>(75.0);
   const [maxScore, setMaxScore] = useState<number>(100.0);
+  const [tpId, setTpId] = useState<number | null>(null);
+  const [kind, setKind] = useState<'TASK' | 'DAILY_EXAM'>('TASK');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,11 +75,20 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
     }
   }, [categoryList, categoryId]);
 
+  const existingDailyExam =
+    kind === 'DAILY_EXAM' && tpId !== null
+      ? assessments.find(
+          (a) => a.kind === 'DAILY_EXAM' && a.tpId === tpId && a.id !== editingId,
+        )
+      : undefined;
+
   const resetForm = () => {
     setTitle('');
     setCategoryId(categoryList[0]?.id || 0);
     setPassingScore(75.0);
     setMaxScore(100.0);
+    setTpId(null);
+    setKind('TASK');
     setErrorMsg(null);
     setIsAdding(false);
     setEditingId(null);
@@ -187,6 +215,11 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
       return;
     }
 
+    if (kind === 'DAILY_EXAM' && tpId === null) {
+      setErrorMsg('Ulangan Harian wajib memilih Tujuan Pembelajaran (TP).');
+      return;
+    }
+
     setIsLoading(true);
     setErrorMsg(null);
 
@@ -200,16 +233,31 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
           title: title.trim(),
           passing_score: passingScore,
           max_score: maxScore,
+          tpId,
+          kind,
         }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to create assessment');
+        throw new Error(data.message || data.error || 'Failed to create assessment');
       }
 
       const catName = categoryList.find((c) => c.id === categoryId)?.name;
-      setAssessments((prev) => [...prev, { ...data, category_name: catName }]);
+      const selectedTp = tps.find((t) => t.id === tpId);
+      setAssessments((prev) => [
+        ...prev,
+        {
+          ...data,
+          category_name: catName,
+          tpId,
+          kind,
+          tpCode: selectedTp?.code ?? null,
+          tpElement: selectedTp?.element ?? null,
+          tpDescription: selectedTp?.description ?? null,
+          tpKktp: selectedTp?.kktp ?? null,
+        },
+      ]);
       resetForm();
       window.location.reload();
     } catch (err: any) {
@@ -234,32 +282,53 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
       setErrorMsg(`Passing score must be between 0 and max score (${maxScore})`);
       return;
     }
+    if (kind === 'DAILY_EXAM' && tpId === null) {
+      setErrorMsg('Ulangan Harian wajib memilih Tujuan Pembelajaran (TP).');
+      return;
+    }
 
     setIsLoading(true);
     setErrorMsg(null);
 
     try {
       const res = await fetch(`/api/assessments/${id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: title.trim(),
           category_id: categoryId,
           passing_score: passingScore,
           max_score: maxScore,
+          tpId,
+          kind,
         }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to update assessment');
+        throw new Error(data.message || data.error || 'Failed to update assessment');
       }
 
       const catName = categoryList.find((c) => c.id === categoryId)?.name;
+      const selectedTp = tps.find((t) => t.id === tpId);
       setAssessments((prev) =>
-        prev.map((a) => (a.id === id ? { ...data, category_name: catName } : a))
+        prev.map((a) =>
+          a.id === id
+            ? {
+                ...data,
+                category_name: catName,
+                tpId,
+                kind,
+                tpCode: selectedTp?.code ?? null,
+                tpElement: selectedTp?.element ?? null,
+                tpDescription: selectedTp?.description ?? null,
+                tpKktp: selectedTp?.kktp ?? null,
+              }
+            : a
+        )
       );
       resetForm();
+      window.location.reload();
     } catch (err: any) {
       setErrorMsg(err.message);
     } finally {
@@ -458,6 +527,50 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
               />
             </div>
           </div>
+
+          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div className="md:col-span-2">
+              <label className="block font-medium text-slate-700 mb-1">
+                TP (Tujuan Pembelajaran) {kind === 'DAILY_EXAM' && <span className="text-rose-600">*</span>}
+              </label>
+              <select
+                value={tpId ?? ''}
+                onChange={(e) => setTpId(e.target.value ? Number(e.target.value) : null)}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white outline-none focus:ring-1 focus:ring-indigo-500"
+              >
+                <option value="">-- Tanpa TP --</option>
+                {tps.map((tp) => (
+                  <option key={tp.id} value={tp.id}>
+                    {tp.code} [{tp.element}] — {tp.description} (KKTP {tp.kktp})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium text-slate-700 mb-1">Jenis</label>
+              <select
+                value={kind}
+                onChange={(e) => setKind(e.target.value as 'TASK' | 'DAILY_EXAM')}
+                className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white outline-none focus:ring-1 focus:ring-indigo-500"
+              >
+                <option value="TASK">Tugas / Formatif</option>
+                <option value="DAILY_EXAM">Ulangan Harian</option>
+              </select>
+            </div>
+          </div>
+
+          {kind === 'DAILY_EXAM' && tpId === null && (
+            <div className="mt-2.5 p-2 bg-amber-50 border border-amber-200 text-amber-800 text-[11px] rounded">
+              ⚠️ Ulangan Harian wajib memilih Tujuan Pembelajaran (TP).
+            </div>
+          )}
+
+          {existingDailyExam && (
+            <div className="mt-2.5 p-2 bg-rose-50 border border-rose-200 text-rose-800 text-[11px] rounded">
+              ⚠️ TP ini sudah memiliki Ulangan Harian di kelas ini (<strong>{existingDailyExam.title}</strong>). Pilih jenis <em>Tugas / Formatif</em> atau pilih TP lain.
+            </div>
+          )}
+
           <div className="mt-3 flex justify-end gap-2">
             <button
               type="button"
@@ -485,9 +598,25 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
           assessments.map((asm, idx) => (
             <div
               key={asm.id}
-              className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs"
+              className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs"
             >
               <div className="font-semibold text-slate-800">{asm.title}</div>
+              {asm.tpCode && (
+                <span
+                  className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-100 text-indigo-700 border border-indigo-200"
+                  title={asm.tpDescription ?? asm.tpCode}
+                >
+                  {asm.tpCode}
+                </span>
+              )}
+              {asm.kind === 'DAILY_EXAM' && (
+                <span
+                  className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700 border border-rose-200"
+                  title="Ulangan Harian"
+                >
+                  UH
+                </span>
+              )}
               <div className="text-[11px] text-slate-500">
                 ({asm.category_name || 'Category'} • KKM: {asm.passing_score} / Max: {asm.max_score})
               </div>
@@ -519,6 +648,9 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
                       setCategoryId(asm.category_id);
                       setPassingScore(asm.passing_score);
                       setMaxScore(asm.max_score);
+                      setTpId(asm.tpId ?? null);
+                      setKind(asm.kind ?? 'TASK');
+                      setErrorMsg(null);
                       setIsAdding(false);
                     }}
                     className="text-indigo-600 hover:text-indigo-800 ml-1 font-medium"

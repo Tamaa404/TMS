@@ -28,6 +28,7 @@ import { POST as createAcademicYear } from './pages/api/academic-years/index';
 import { POST as createSemester } from './pages/api/semesters/index';
 import { POST as createCategory } from './pages/api/assessment-categories/index';
 import { GET as getAssessments, POST as createAssessment } from './pages/api/assessments/index';
+import { PATCH as patchAssessment } from './pages/api/assessments/[id]';
 import { GET as getEnrollments } from './pages/api/enrollments/index';
 import { POST as importEnrollments } from './pages/api/enrollments/import';
 import { PATCH as patchStudent } from './pages/api/students/[id]';
@@ -1706,5 +1707,238 @@ describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
     // DELETE log
     expect((await deleteTeachingLog({ params: { id: String(log1.id) }, locals: { runtime: { env: { TMS_DB: d1 } }, user: t2 } } as any)).status).toBe(403);
     expect((await deleteTeachingLog({ params: { id: String(log1.id) }, locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 } } as any)).status).toBe(200);
+  });
+
+  // Ticket T4: Assessment TP integration, DAILY_EXAM rule enforcement, and Matrix TP metadata
+  test('T4 Assessments enforce DAILY_EXAM rules, TP scoping, and Matrix returns TP metadata + scoped tps', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+    const [cat] = await db.select().from(assessmentCategories).limit(1);
+
+    const admin = await createUser(`t4-adm-${suffix}`, 'AdminPass123!', db, { role: 'ADMIN', displayName: 'T4 Admin' });
+    const teacher = await createUser(`t4-tch-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'T4 Teacher' });
+
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8.T4-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: teacher.id,
+    }).returning();
+
+    const [tpA] = await db.insert(learningObjectives).values({
+      semester_id: activeSem.id,
+      grade_level: 8,
+      code: `INF-8.B-${suffix}`,
+      element: 'BK',
+      description: 'Berpikir Komputasional',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+
+    const [tpB] = await db.insert(learningObjectives).values({
+      semester_id: activeSem.id,
+      grade_level: 8,
+      code: `INF-8.A-${suffix}`,
+      element: 'AP',
+      description: 'Algoritma dan Pemrograman',
+      kktp: 80,
+      created_by: admin.id,
+    }).returning();
+
+    const [tpWrongGrade] = await db.insert(learningObjectives).values({
+      semester_id: activeSem.id,
+      grade_level: 9,
+      code: `INF-9.X-${suffix}`,
+      element: 'SK',
+      description: 'Wrong Grade TP',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+
+    const [tpWrongSem] = await db.insert(learningObjectives).values({
+      semester_id: archivedSem.id,
+      grade_level: 8,
+      code: `INF-8.OLD-${suffix}`,
+      element: 'JKI',
+      description: 'Wrong Semester TP',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+
+    const mkReq = (method: string, body: unknown) =>
+      new Request('http://localhost/api/assessments', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // DAILY_EXAM without tpId -> 400 DAILY_EXAM_REQUIRES_TP
+    const missingTpRes = await createAssessment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('POST', {
+        classroom_id: cls.id,
+        category_id: cat.id,
+        title: `UH Tanpa TP ${suffix}`,
+        max_score: 100,
+        passing_score: 75,
+        kind: 'DAILY_EXAM',
+      }),
+    } as any);
+    expect(missingTpRes.status).toBe(400);
+    expect(((await missingTpRes.json()) as any).code).toBe('DAILY_EXAM_REQUIRES_TP');
+
+    // Out-of-scope tpId (wrong grade, wrong semester, nonexistent) -> 400 INVALID_TP_SCOPE
+    for (const badTpId of [tpWrongGrade.id, tpWrongSem.id, 9999999]) {
+      const badRes = await createAssessment({
+        locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+        request: mkReq('POST', {
+          classroom_id: cls.id,
+          category_id: cat.id,
+          title: `Bad TP ${badTpId}-${suffix}`,
+          max_score: 100,
+          passing_score: 75,
+          tpId: badTpId,
+          kind: 'TASK',
+        }),
+      } as any);
+      expect(badRes.status).toBe(400);
+      expect(((await badRes.json()) as any).code).toBe('INVALID_TP_SCOPE');
+    }
+
+    // Multiple TASKs on same TP -> 201
+    const task1Res = await createAssessment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('POST', {
+        classroom_id: cls.id,
+        category_id: cat.id,
+        title: `Tugas 1-${suffix}`,
+        max_score: 100,
+        passing_score: 75,
+        tpId: tpA.id,
+        kind: 'TASK',
+      }),
+    } as any);
+    expect(task1Res.status).toBe(201);
+    const task1 = (await task1Res.json()) as any;
+    expect(task1.tpId).toBe(tpA.id);
+    expect(task1.kind).toBe('TASK');
+
+    const task2Res = await createAssessment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('POST', {
+        classroom_id: cls.id,
+        category_id: cat.id,
+        title: `Tugas 2-${suffix}`,
+        max_score: 100,
+        passing_score: 75,
+        tpId: tpA.id,
+        kind: 'TASK',
+      }),
+    } as any);
+    expect(task2Res.status).toBe(201);
+    const task2 = (await task2Res.json()) as any;
+
+    // 1st DAILY_EXAM on tpA -> 201
+    const uh1Res = await createAssessment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('POST', {
+        classroom_id: cls.id,
+        category_id: cat.id,
+        title: `UH 1-${suffix}`,
+        max_score: 100,
+        passing_score: 75,
+        tpId: tpA.id,
+        kind: 'DAILY_EXAM',
+      }),
+    } as any);
+    expect(uh1Res.status).toBe(201);
+    const uh1 = (await uh1Res.json()) as any;
+    expect(uh1.kind).toBe('DAILY_EXAM');
+
+    // 2nd DAILY_EXAM on same tpA -> 409 DAILY_EXAM_ALREADY_EXISTS
+    const uh2Res = await createAssessment({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('POST', {
+        classroom_id: cls.id,
+        category_id: cat.id,
+        title: `UH 2-${suffix}`,
+        max_score: 100,
+        passing_score: 75,
+        tpId: tpA.id,
+        kind: 'DAILY_EXAM',
+      }),
+    } as any);
+    expect(uh2Res.status).toBe(409);
+    const uh2Body = (await uh2Res.json()) as any;
+    expect(uh2Body.code).toBe('DAILY_EXAM_ALREADY_EXISTS');
+    expect(uh2Body.message).toBe('TP ini sudah memiliki Ulangan Harian di kelas ini');
+
+    // PATCH: promoting task2 to DAILY_EXAM on tpA -> 409 DAILY_EXAM_ALREADY_EXISTS
+    const promoteConflictRes = await patchAssessment({
+      params: { id: String(task2.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('PATCH', { kind: 'DAILY_EXAM' }),
+    } as any);
+    expect(promoteConflictRes.status).toBe(409);
+    expect(((await promoteConflictRes.json()) as any).code).toBe('DAILY_EXAM_ALREADY_EXISTS');
+
+    // PATCH: clearing tpId on uh1 -> 400 DAILY_EXAM_REQUIRES_TP
+    const clearTpRes = await patchAssessment({
+      params: { id: String(uh1.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('PATCH', { tpId: null }),
+    } as any);
+    expect(clearTpRes.status).toBe(400);
+    expect(((await clearTpRes.json()) as any).code).toBe('DAILY_EXAM_REQUIRES_TP');
+
+    // PATCH: moving task2 to out-of-scope tpWrongGrade -> 400 INVALID_TP_SCOPE
+    const badPatchTpRes = await patchAssessment({
+      params: { id: String(task2.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('PATCH', { tpId: tpWrongGrade.id }),
+    } as any);
+    expect(badPatchTpRes.status).toBe(400);
+    expect(((await badPatchTpRes.json()) as any).code).toBe('INVALID_TP_SCOPE');
+
+    // PATCH: moving task2 to valid tpB as DAILY_EXAM succeeds
+    const validPatchRes = await patchAssessment({
+      params: { id: String(task2.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      request: mkReq('PATCH', { tpId: tpB.id, kind: 'DAILY_EXAM' }),
+    } as any);
+    expect(validPatchRes.status).toBe(200);
+    const patchedTask2 = (await validPatchRes.json()) as any;
+    expect(patchedTask2.tpId).toBe(tpB.id);
+    expect(patchedTask2.kind).toBe('DAILY_EXAM');
+
+    // GET /api/classrooms/[id]/matrix returns joined TP info + scoped tps ordered by code ASC
+    const matrixRes = await getMatrix({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+    } as any);
+    expect(matrixRes.status).toBe(200);
+    const matrix = (await matrixRes.json()) as any;
+
+    expect(Array.isArray(matrix.tps)).toBe(true);
+    const matrixTpCodes = matrix.tps.map((t: any) => t.code);
+    expect(matrixTpCodes).toContain(tpA.code);
+    expect(matrixTpCodes).toContain(tpB.code);
+    expect(matrixTpCodes).not.toContain(tpWrongGrade.code);
+    expect(matrixTpCodes).not.toContain(tpWrongSem.code);
+    expect(matrixTpCodes.indexOf(tpB.code)).toBeLessThan(matrixTpCodes.indexOf(tpA.code));
+
+    const matrixUh1 = matrix.assessments.find((a: any) => a.id === uh1.id);
+    expect(matrixUh1).toMatchObject({
+      tpId: tpA.id,
+      kind: 'DAILY_EXAM',
+      tpCode: tpA.code,
+      tpElement: 'BK',
+      tpDescription: 'Berpikir Komputasional',
+      tpKktp: 75,
+      category_weight: cat.weight,
+    });
   });
 });

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { eq, and } from 'drizzle-orm';
 import { createDb } from '../../../db/client';
 import { students, enrollments } from '../../../db/schema';
-import { parseTSV, type ImportRow, type RowError } from '../../../lib/tsv';
+import { parseTSV, parseBirthDate, type ImportRow, type RowError } from '../../../lib/tsv';
 import { checkClassroomActive, requireClassroomAccess } from '../../../lib/guards';
 
 export const POST: APIRoute = async ({ locals, request }) => {
@@ -79,13 +79,28 @@ export const POST: APIRoute = async ({ locals, request }) => {
         continue;
       }
 
+      let birthDate: string | undefined;
+      const rawDob = row?.birthDate ?? row?.birth_date;
+      if (rawDob !== undefined && rawDob !== null && String(rawDob).trim() !== '') {
+        const normalizedDob = parseBirthDate(String(rawDob));
+        if (!normalizedDob) {
+          errors.push({ line, reason: `invalid birth date: ${String(rawDob).trim()}` });
+          continue;
+        }
+        birthDate = normalizedDob;
+      }
+
       if (seenNIS.has(nis)) {
         errors.push({ line, reason: `duplicate NIS: ${nis}` });
         continue;
       }
       seenNIS.add(nis);
 
-      validRows.push({ no, nis, name });
+      const entry: ImportRow = { no, nis, name };
+      if (birthDate !== undefined) {
+        entry.birthDate = birthDate;
+      }
+      validRows.push(entry);
     }
   } else {
     return Response.json(
@@ -101,7 +116,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
   for (let i = 0; i < validRows.length; i++) {
     const row = validRows[i];
     try {
-      // 1. Match or upsert student
+      // 1. Match or upsert student (NEVER wipe existing birth_date when omitted)
       const [existingStudent] = await db
         .select()
         .from(students)
@@ -111,16 +126,27 @@ export const POST: APIRoute = async ({ locals, request }) => {
       let studentId: number;
       if (existingStudent) {
         studentId = existingStudent.id;
+        const updates: Partial<{ name: string; birth_date: string }> = {};
         if (existingStudent.name !== row.name) {
+          updates.name = row.name;
+        }
+        if (row.birthDate !== undefined && existingStudent.birth_date !== row.birthDate) {
+          updates.birth_date = row.birthDate;
+        }
+        if (Object.keys(updates).length > 0) {
           await db
             .update(students)
-            .set({ name: row.name })
+            .set(updates)
             .where(eq(students.id, studentId));
         }
       } else {
         const [newStudent] = await db
           .insert(students)
-          .values({ nis: row.nis, name: row.name })
+          .values({
+            nis: row.nis,
+            name: row.name,
+            ...(row.birthDate !== undefined ? { birth_date: row.birthDate } : {}),
+          })
           .returning();
         studentId = newStudent.id;
       }

@@ -1,0 +1,126 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import { academicYears, classrooms, enrollments, semesters, users } from '../../db/schema';
+import { asc, desc, eq, sql } from 'drizzle-orm';
+import {
+  AdminClassroomsManager,
+  type ClassroomItem,
+  type SemesterOption,
+  type TeacherOption,
+} from '../../components/AdminClassroomsManager';
+
+if (!Astro.locals.user || !Astro.locals.user.isActive || Astro.locals.user.role !== 'ADMIN') {
+  return Astro.redirect('/');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const rawSemesters = await db
+  .select({
+    id: semesters.id,
+    name: semesters.name,
+    termNumber: semesters.term_number,
+    isActive: semesters.is_active,
+    academicYearName: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .orderBy(desc(semesters.is_active), desc(academicYears.name), asc(semesters.term_number));
+
+const semesterOptions: SemesterOption[] = rawSemesters.map((s) => ({
+  id: s.id,
+  name: s.name,
+  academicYearName: s.academicYearName,
+  isActive: Boolean(s.isActive),
+}));
+
+const requestedSemId = Number(Astro.url.searchParams.get('semesterId'));
+const selectedSemester =
+  (requestedSemId && semesterOptions.find((s) => s.id === requestedSemId)) ||
+  semesterOptions.find((s) => s.isActive) ||
+  semesterOptions[0] ||
+  null;
+
+const isArchived = selectedSemester ? !selectedSemester.isActive : false;
+
+let initialClassrooms: ClassroomItem[] = [];
+if (selectedSemester) {
+  const rows = await db
+    .select()
+    .from(classrooms)
+    .where(eq(classrooms.semester_id, selectedSemester.id))
+    .orderBy(asc(classrooms.grade_level), asc(classrooms.name));
+
+  initialClassrooms = await Promise.all(
+    rows.map(async (c) => {
+      const [cnt] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(enrollments)
+        .where(eq(enrollments.classroom_id, c.id));
+      return {
+        id: c.id,
+        semester_id: c.semester_id,
+        name: c.name,
+        subject: c.subject,
+        grade_level: c.grade_level,
+        teacher_id: c.teacher_id ?? null,
+        studentCount: cnt?.count ?? 0,
+      };
+    }),
+  );
+}
+
+// Safe user projection only — never password_hash or salt
+const rawTeachers = await db
+  .select({
+    id: users.id,
+    username: users.username,
+    displayName: users.display_name,
+    role: users.role,
+    isActive: users.is_active,
+  })
+  .from(users)
+  .orderBy(asc(users.display_name), asc(users.username));
+
+const teacherOptions: TeacherOption[] = rawTeachers.map((t) => ({
+  id: t.id,
+  username: t.username,
+  displayName: t.displayName ?? null,
+  role: t.role === 'ADMIN' ? 'ADMIN' : 'TEACHER',
+  isActive: Boolean(t.isActive),
+}));
+
+const activeSem = semesterOptions.find((s) => s.isActive);
+const activeContext = activeSem
+  ? { academicYear: activeSem.academicYearName, semester: activeSem.name }
+  : undefined;
+---
+
+<Layout title="Classroom Assignment" isArchived={isArchived} activeContext={activeContext}>
+  <div class="space-y-6 max-w-6xl mx-auto">
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+      <a href="/admin" class="hover:underline">Admin</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">Classroom Assignment</span>
+    </div>
+
+    <div class="pb-4 border-b border-slate-200">
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+        Classroom Management & Assignment
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Organize Informatika classrooms across Grades VII–IX and assign teacher ownership.
+      </p>
+    </div>
+
+    <AdminClassroomsManager
+      client:load
+      semesters={semesterOptions}
+      selectedSemesterId={selectedSemester?.id ?? null}
+      isArchived={isArchived}
+      initialClassrooms={initialClassrooms}
+      teachers={teacherOptions}
+    />
+  </div>
+</Layout>

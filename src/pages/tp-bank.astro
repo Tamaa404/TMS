@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { createDb } from '../db/client';
+import { academicYears, learningObjectives, semesters } from '../db/schema';
+import { asc, desc, eq } from 'drizzle-orm';
+import {
+  TpBankManager,
+  type TpItem,
+  type TpSemesterOption,
+} from '../components/TpBankManager';
+
+if (!Astro.locals.user || !Astro.locals.user.isActive) {
+  return Astro.redirect('/login');
+}
+
+const isAdmin = Astro.locals.user.role === 'ADMIN';
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const rawSemesters = await db
+  .select({
+    id: semesters.id,
+    name: semesters.name,
+    termNumber: semesters.term_number,
+    isActive: semesters.is_active,
+    academicYearName: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .orderBy(desc(semesters.is_active), desc(academicYears.name), asc(semesters.term_number));
+
+const semesterOptions: TpSemesterOption[] = rawSemesters.map((s) => ({
+  id: s.id,
+  name: s.name,
+  academicYearName: s.academicYearName,
+  isActive: Boolean(s.isActive),
+}));
+
+const activeSem = semesterOptions.find((s) => s.isActive);
+const initialSemester = activeSem ?? semesterOptions[0] ?? null;
+
+const initialTps: TpItem[] = initialSemester
+  ? await db
+      .select()
+      .from(learningObjectives)
+      .where(eq(learningObjectives.semester_id, initialSemester.id))
+      .orderBy(asc(learningObjectives.grade_level), asc(learningObjectives.code))
+  : [];
+
+const activeContext = activeSem
+  ? { academicYear: activeSem.academicYearName, semester: activeSem.name }
+  : undefined;
+---
+
+<Layout title="Bank TP Informatika" activeContext={activeContext}>
+  <div class="space-y-6 max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+          Bank TP MGMP Informatika
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Official curriculum reference of Tujuan Pembelajaran (TP) and KKTP targets for Grades VII–IX.
+        </p>
+      </div>
+      {isAdmin && (
+        <a
+          href="/admin/tp-bank"
+          class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition self-start"
+        >
+          Manage in Admin Console →
+        </a>
+      )}
+    </div>
+
+    <TpBankManager
+      client:load
+      canEdit={false}
+      semesters={semesterOptions}
+      initialSemesterId={initialSemester?.id ?? null}
+      initialTps={initialTps}
+    />
+  </div>
+</Layout>

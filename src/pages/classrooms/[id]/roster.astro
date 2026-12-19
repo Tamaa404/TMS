@@ -4,6 +4,7 @@ import { createDb } from '../../../db/client';
 import { classrooms, semesters, academicYears, enrollments, students } from '../../../db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { TSVImportDialog } from '../../../components/TSVImportDialog';
+import { RosterTable, type RosterEnrollment } from '../../../components/RosterTable';
 import { requireClassroomAccess } from '../../../lib/guards';
 
 const classroomId = Number(Astro.params.id);
@@ -40,12 +41,14 @@ if (!cls) {
 
 const isArchived = !cls.semester_is_active;
 
-const currentEnrollments = await db
+const currentEnrollments: RosterEnrollment[] = await db
   .select({
     id: enrollments.id,
+    student_id: students.id,
     attendance_number: enrollments.attendance_number,
     nis: students.nis,
     name: students.name,
+    birth_date: students.birth_date,
   })
   .from(enrollments)
   .innerJoin(students, eq(enrollments.student_id, students.id))
@@ -85,7 +88,7 @@ const currentEnrollments = await db
       </a>
     </div>
 
-    {/* TSV Import Dialog Island (Requirement 5.1) */}
+    {/* TSV Import Dialog Island */}
     {!isArchived ? (
       <TSVImportDialog client:load classroomId={cls.id} />
     ) : (
@@ -94,73 +97,7 @@ const currentEnrollments = await db
       </div>
     )}
 
-    {/* Current Enrolled Students Table */}
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
-        <h2 class="text-base font-bold text-slate-900">
-          Current Enrolled Students ({currentEnrollments.length})
-        </h2>
-      </div>
-
-      {currentEnrollments.length === 0 ? (
-        <div class="p-8 text-center text-slate-500 text-sm">
-          No students currently enrolled. Use the TSV import tool above to paste your roster.
-        </div>
-      ) : (
-        <table class="w-full text-left border-collapse text-sm">
-          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-            <tr>
-              <th class="py-3 px-4 w-16">No</th>
-              <th class="py-3 px-4 w-32">NIS</th>
-              <th class="py-3 px-4">Student Name</th>
-              {!isArchived && <th class="py-3 px-4 text-right">Action</th>}
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            {currentEnrollments.map((enr) => (
-              <tr class="hover:bg-slate-50">
-                <td class="py-2.5 px-4 font-mono text-slate-600">{enr.attendance_number}</td>
-                <td class="py-2.5 px-4 font-mono text-slate-600">{enr.nis}</td>
-                <td class="py-2.5 px-4 font-medium text-slate-900">{enr.name}</td>
-                {!isArchived && (
-                  <td class="py-2.5 px-4 text-right">
-                    <button
-                      type="button"
-                      data-enrollment-id={enr.id}
-                      class="delete-enr-btn text-xs text-red-600 hover:text-red-800 font-medium"
-                    >
-                      Remove
-                    </button>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+    {/* Current Enrolled Students Table with inline Name & DOB editor */}
+    <RosterTable client:load enrollments={currentEnrollments} isArchived={isArchived} />
   </div>
-
-  <script>
-    document.querySelectorAll('.delete-enr-btn').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        const id = (e.currentTarget as HTMLElement).dataset.enrollmentId;
-        if (!id) return;
-        if (!confirm('Are you sure you want to remove this student from the classroom roster?')) {
-          return;
-        }
-
-        try {
-          const res = await fetch(`/api/enrollments/${id}`, { method: 'DELETE' });
-          if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            throw new Error(data.error || 'Failed to delete enrollment');
-          }
-          window.location.reload();
-        } catch (err: any) {
-          alert(err.message);
-        }
-      });
-    });
-  </script>
 </Layout>

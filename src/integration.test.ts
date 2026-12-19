@@ -12,19 +12,29 @@ import {
   assessments,
   scores,
   users,
+  sessions,
   learningObjectives,
+  teachingLogs,
+  quizTemplates,
 } from './db/schema';
 import { eq, asc } from 'drizzle-orm';
 import { deriveRemedialFlags, computeFinalScoreAfterRemedial } from './lib/remedial';
 import { GET as getMatrix } from './pages/api/classrooms/[id]/matrix';
-import { GET as getClassrooms } from './pages/api/classrooms/index';
+import { GET as getClassrooms, POST as createClassroom } from './pages/api/classrooms/index';
+import { PATCH as patchClassroom } from './pages/api/classrooms/[id]';
 import { POST as createAcademicYear } from './pages/api/academic-years/index';
 import { POST as createSemester } from './pages/api/semesters/index';
 import { POST as createCategory } from './pages/api/assessment-categories/index';
 import { GET as getAssessments, POST as createAssessment } from './pages/api/assessments/index';
 import { GET as getEnrollments } from './pages/api/enrollments/index';
+import { POST as importEnrollments } from './pages/api/enrollments/import';
+import { PATCH as patchStudent } from './pages/api/students/[id]';
 import { GET as getScores } from './pages/api/scores/index';
 import { POST as changePassword } from './pages/api/auth/change-password';
+import { GET as getAdminUsers, POST as createAdminUser } from './pages/api/admin/users/index';
+import { PATCH as patchAdminUser } from './pages/api/admin/users/[id]';
+import { GET as getTps, POST as createTp } from './pages/api/tps/index';
+import { PATCH as patchTp, DELETE as deleteTp } from './pages/api/tps/[id]';
 
 describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
   let proxy: any;
@@ -648,5 +658,512 @@ describe('Integration Tests (Local D1 via Wrangler PlatformProxy)', () => {
     expect(updated.must_change_password).toBe(false);
     expect(await verifyPassword('NewPassword123', updated.password_hash, updated.salt)).toBe(true);
     expect(await verifyPassword('12345678', updated.password_hash, updated.salt)).toBe(false);
+  });
+
+  // Ticket T2: Admin Users CRUD, self-protection, and session revocation on password reset
+  test('T2 Admin Users CRUD, self-demotion/deactivation block, and session revocation', async () => {
+    const { createUser, createSession, validateSession, verifyPassword } = await import('./lib/auth');
+    const suffix = Date.now().toString();
+    const admin = await createUser(`t2-admin-${suffix}`, 'AdminPass123!', db, {
+      displayName: 'T2 Admin',
+      role: 'ADMIN',
+    });
+    const teacher = await createUser(`t2-teacher-${suffix}`, 'TeachPass123!', db, {
+      displayName: 'T2 Teacher',
+      role: 'TEACHER',
+    });
+
+    const mkReq = (method: string, body?: unknown) =>
+      new Request('http://localhost/api/admin/users', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+
+    // Non-admin blocked
+    expect((await getAdminUsers({ locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher } } as any)).status).toBe(403);
+    expect(
+      (
+        await createAdminUser({
+          locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+          request: mkReq('POST', { username: `blocked-${suffix}`, displayName: 'B', password: 'Password123' }),
+        } as any)
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await patchAdminUser({
+          params: { id: teacher.id },
+          locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+          request: mkReq('PATCH', { displayName: 'Nope' }),
+        } as any)
+      ).status,
+    ).toBe(403);
+
+    // Admin creates teacher (mustChangePassword defaults to true, no hash/salt leaked)
+    const weakRes = await createAdminUser({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('POST', { username: `weak-${suffix}`, displayName: 'Weak', password: 'short' }),
+    } as any);
+    expect(weakRes.status).toBe(400);
+
+    const newUsername = `created-guru-${suffix}`;
+    const createRes = await createAdminUser({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('POST', {
+        username: newUsername,
+        displayName: 'Guru Baru',
+        role: 'TEACHER',
+        password: 'InitialPassword123',
+      }),
+    } as any);
+    expect(createRes.status).toBe(201);
+    const createdUser = (await createRes.json()) as Record<string, any>;
+    expect(createdUser.username).toBe(newUsername);
+    expect(createdUser.mustChangePassword).toBe(true);
+    expect(createdUser.password_hash).toBeUndefined();
+    expect(createdUser.passwordHash).toBeUndefined();
+    expect(createdUser.salt).toBeUndefined();
+
+    // Duplicate username -> 409
+    const dupRes = await createAdminUser({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('POST', {
+        username: newUsername,
+        displayName: 'Duplicate',
+        password: 'InitialPassword123',
+      }),
+    } as any);
+    expect(dupRes.status).toBe(409);
+
+    // GET lists safe fields + classroomCount
+    const listRes = await getAdminUsers({ locals: { runtime: { env: { TMS_DB: d1 } }, user: admin } } as any);
+    expect(listRes.status).toBe(200);
+    const list = (await listRes.json()) as Record<string, any>[];
+    const found = list.find((u) => u.id === createdUser.id);
+    expect(found).toBeDefined();
+    expect(found!.classroomCount).toBe(0);
+    expect(found!.password_hash).toBeUndefined();
+    expect(found!.salt).toBeUndefined();
+
+    // Self-deactivation and self-demotion blocked with 400 CANNOT_MODIFY_SELF
+    const selfDeactivate = await patchAdminUser({
+      params: { id: admin.id },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('PATCH', { isActive: false }),
+    } as any);
+    expect(selfDeactivate.status).toBe(400);
+    expect(((await selfDeactivate.json()) as any).error).toBe('CANNOT_MODIFY_SELF');
+
+    const selfDemote = await patchAdminUser({
+      params: { id: admin.id },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('PATCH', { role: 'TEACHER' }),
+    } as any);
+    expect(selfDemote.status).toBe(400);
+    expect(((await selfDemote.json()) as any).error).toBe('CANNOT_MODIFY_SELF');
+
+    // Password reset rehashes, sets must_change_password = true, and revokes all active sessions
+    const sess1 = await createSession(createdUser.id, db);
+    const sess2 = await createSession(createdUser.id, db);
+    expect(await validateSession(sess1, db)).not.toBeNull();
+
+    const resetRes = await patchAdminUser({
+      params: { id: createdUser.id },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('PATCH', { newPassword: 'ResetPassword999' }),
+    } as any);
+    expect(resetRes.status).toBe(200);
+    const resetBody = (await resetRes.json()) as any;
+    expect(resetBody.mustChangePassword).toBe(true);
+    expect(resetBody.salt).toBeUndefined();
+
+    const remainingSessions = await db
+      .select()
+      .from(sessions)
+      .where(eq(sessions.user_id, createdUser.id));
+    expect(remainingSessions).toHaveLength(0);
+    expect(await validateSession(sess1, db)).toBeNull();
+    expect(await validateSession(sess2, db)).toBeNull();
+
+    const [dbResetUser] = await db.select().from(users).where(eq(users.id, createdUser.id)).limit(1);
+    expect(await verifyPassword('ResetPassword999', dbResetUser.password_hash, dbResetUser.salt)).toBe(true);
+  });
+
+  // Ticket T2: Classroom assignment & archived semester guard
+  test('T2 Classroom POST/PATCH enforces Admin-only, gradeLevel 7-9, teacher validation, and SEMESTER_ARCHIVED', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+
+    const admin = await createUser(`cls-adm-${suffix}`, 'AdminPass123!', db, { role: 'ADMIN' });
+    const t1 = await createUser(`cls-t1-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru A' });
+    const t2 = await createUser(`cls-t2-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER', displayName: 'Guru B' });
+
+    const req = (method: string, body: unknown) =>
+      new Request('http://localhost/api/classrooms', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+    // Teacher cannot create classroom
+    const deniedCreate = await createClassroom({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: req('POST', { semesterId: activeSem.id, name: `7A-${suffix}`, gradeLevel: 7 }),
+    } as any);
+    expect(deniedCreate.status).toBe(403);
+
+    // Invalid teacherId -> 422
+    const badTeacher = await createClassroom({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: req('POST', { semesterId: activeSem.id, name: `7Bad-${suffix}`, gradeLevel: 7, teacherId: 'nonexistent-id' }),
+    } as any);
+    expect(badTeacher.status).toBe(422);
+
+    // Admin creates classroom with default subject 'Informatika'
+    const okCreate = await createClassroom({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: req('POST', { semesterId: activeSem.id, name: `7A-${suffix}`, gradeLevel: 7, teacherId: t1.id }),
+    } as any);
+    expect(okCreate.status).toBe(201);
+    const cls = (await okCreate.json()) as any;
+    expect(cls.subject).toBe('Informatika');
+    expect(cls.grade_level).toBe(7);
+    expect(cls.teacher_id).toBe(t1.id);
+
+    // Teacher cannot PATCH classroom
+    const deniedPatch = await patchClassroom({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: t1 },
+      request: req('PATCH', { teacherId: t2.id }),
+    } as any);
+    expect(deniedPatch.status).toBe(403);
+
+    // Admin reassigns teacher and updates gradeLevel
+    const okPatch = await patchClassroom({
+      params: { id: String(cls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: req('PATCH', { name: `9A-${suffix}`, gradeLevel: 9, teacherId: t2.id }),
+    } as any);
+    expect(okPatch.status).toBe(200);
+    const patched = (await okPatch.json()) as any;
+    expect(patched.name).toBe(`9A-${suffix}`);
+    expect(patched.grade_level).toBe(9);
+    expect(patched.teacher_id).toBe(t2.id);
+
+    // Archived semester guard on PATCH
+    const [archivedCls] = await db.insert(classrooms).values({
+      semester_id: archivedSem.id,
+      name: `8Arch-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: t1.id,
+    }).returning();
+
+    const archPatch = await patchClassroom({
+      params: { id: String(archivedCls.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: req('PATCH', { teacherId: t2.id }),
+    } as any);
+    expect(archPatch.status).toBe(403);
+    expect(((await archPatch.json()) as any).code).toBe('SEMESTER_ARCHIVED');
+  });
+
+  // Ticket T2: 4-col TSV import (non-destructive 3-col re-import) & PATCH /api/students/[id]
+  test('T2 4-column TSV import stores canonical DDMMYYYY, 3-column preserves DOB, and PATCH student enforces RBAC', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+
+    const owner = await createUser(`dob-own-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+    const other = await createUser(`dob-oth-${suffix}`, 'Pass1234!', db, { role: 'TEACHER' });
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `8DOB-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 8,
+      teacher_id: owner.id,
+    }).returning();
+
+    const nis1 = `D1${suffix}`;
+    const nis2 = `D2${suffix}`;
+    const nis3 = `D3${suffix}`;
+
+    const tsv4 = [
+      'No\tNo Induk\tNama Siswa\tTanggal Lahir',
+      `1\t${nis1}\tSiswa Satu\t15/08/2012`,
+      `2\t${nis2}\tSiswa Dua\t2012-03-21`,
+      `3\t${nis3}\tSiswa Tiga\t05112011`,
+    ].join('\n');
+
+    const imp4Res = await importEnrollments({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: owner },
+      request: new Request('http://localhost/api/enrollments/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classroom_id: cls.id, tsv: tsv4 }),
+      }),
+    } as any);
+    expect(imp4Res.status).toBe(200);
+    const imp4Data = (await imp4Res.json()) as any;
+    expect(imp4Data.created).toBe(3);
+
+    const [s1] = await db.select().from(students).where(eq(students.nis, nis1)).limit(1);
+    const [s2] = await db.select().from(students).where(eq(students.nis, nis2)).limit(1);
+    const [s3] = await db.select().from(students).where(eq(students.nis, nis3)).limit(1);
+    expect(s1.birth_date).toBe('15082012');
+    expect(s2.birth_date).toBe('21032012');
+    expect(s3.birth_date).toBe('05112011');
+
+    // Re-import legacy 3-column TSV with updated name -> must NOT wipe birth_date
+    const tsv3 = [
+      'No\tNo Induk\tNama Siswa',
+      `1\t${nis1}\tSiswa Satu Updated`,
+    ].join('\n');
+
+    const imp3Res = await importEnrollments({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: owner },
+      request: new Request('http://localhost/api/enrollments/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classroom_id: cls.id, tsv: tsv3 }),
+      }),
+    } as any);
+    expect(imp3Res.status).toBe(200);
+
+    const [s1After] = await db.select().from(students).where(eq(students.id, s1.id)).limit(1);
+    expect(s1After.name).toBe('Siswa Satu Updated');
+    expect(s1After.birth_date).toBe('15082012');
+
+    // PATCH /api/students/[id]: non-owner blocked -> 403
+    const deniedStu = await patchStudent({
+      params: { id: String(s1.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: other },
+      request: new Request(`http://localhost/api/students/${s1.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ birthDate: '01/01/2012' }),
+      }),
+    } as any);
+    expect(deniedStu.status).toBe(403);
+
+    // Invalid calendar date rejected -> 422
+    const badDobStu = await patchStudent({
+      params: { id: String(s1.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: owner },
+      request: new Request(`http://localhost/api/students/${s1.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ birthDate: '29022011' }),
+      }),
+    } as any);
+    expect(badDobStu.status).toBe(422);
+
+    // Owner updates name and normalizes DOB -> 200
+    const okStu = await patchStudent({
+      params: { id: String(s1.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: owner },
+      request: new Request(`http://localhost/api/students/${s1.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Siswa Satu Final', birthDate: '2012-09-07' }),
+      }),
+    } as any);
+    expect(okStu.status).toBe(200);
+    const stuUpdated = (await okStu.json()) as any;
+    expect(stuUpdated.name).toBe('Siswa Satu Final');
+    expect(stuUpdated.birth_date).toBe('07092012');
+  });
+
+  // Ticket T2: MGMP TP Bank CRUD, duplicate code check, Teacher read-only & 409 TP_IN_USE guard
+  test('T2 TP Bank CRUD, filtering, duplicate rejection, teacher read-only, and TP_IN_USE delete guard', async () => {
+    const { createUser } = await import('./lib/auth');
+    const suffix = Date.now().toString().slice(-5);
+    const [activeSem] = await db.select().from(semesters).where(eq(semesters.is_active, true)).limit(1);
+    const [archivedSem] = await db.select().from(semesters).where(eq(semesters.is_active, false)).limit(1);
+    const [cat] = await db.select().from(assessmentCategories).limit(1);
+
+    const admin = await createUser(`tp-adm-${suffix}`, 'AdminPass123!', db, { role: 'ADMIN' });
+    const teacher = await createUser(`tp-tch-${suffix}`, 'TeachPass123!', db, { role: 'TEACHER' });
+
+    const mkReq = (method: string, body?: unknown) =>
+      new Request('http://localhost/api/tps', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+
+    // Teacher blocked from mutating TPs
+    expect(
+      (
+        await createTp({
+          locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+          request: mkReq('POST', {
+            semesterId: activeSem.id,
+            gradeLevel: 7,
+            code: `TP-T-${suffix}`,
+            element: 'BK',
+            description: 'Blocked',
+          }),
+        } as any)
+      ).status,
+    ).toBe(403);
+
+    // Admin creates TP
+    const code = `TP-BK-${suffix}`;
+    const createRes = await createTp({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('POST', {
+        semesterId: activeSem.id,
+        gradeLevel: 7,
+        code,
+        element: 'BK',
+        description: 'Menerapkan berpikir komputasional',
+        kktp: 78,
+      }),
+    } as any);
+    expect(createRes.status).toBe(201);
+    const tp = (await createRes.json()) as any;
+    expect(tp.code).toBe(code);
+    expect(tp.kktp).toBe(78);
+
+    // Duplicate (semester_id, grade_level, code) -> 409
+    const dupRes = await createTp({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('POST', {
+        semesterId: activeSem.id,
+        gradeLevel: 7,
+        code,
+        element: 'BK',
+        description: 'Duplicate',
+      }),
+    } as any);
+    expect(dupRes.status).toBe(409);
+
+    // Teacher can GET and filter
+    const listRes = await getTps({
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+      url: new URL(`http://localhost/api/tps?semesterId=${activeSem.id}&gradeLevel=7&element=BK`),
+    } as any);
+    expect(listRes.status).toBe(200);
+    const filtered = (await listRes.json()) as any[];
+    expect(filtered.some((row) => row.id === tp.id)).toBe(true);
+
+    // Teacher cannot PATCH or DELETE
+    expect(
+      (
+        await patchTp({
+          params: { id: String(tp.id) },
+          locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+          request: mkReq('PATCH', { kktp: 80 }),
+        } as any)
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await deleteTp({
+          params: { id: String(tp.id) },
+          locals: { runtime: { env: { TMS_DB: d1 } }, user: teacher },
+        } as any)
+      ).status,
+    ).toBe(403);
+
+    // Admin PATCH updates description and kktp
+    const patchRes = await patchTp({
+      params: { id: String(tp.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('PATCH', { description: 'Deskripsi diperbarui', kktp: 80 }),
+    } as any);
+    expect(patchRes.status).toBe(200);
+    expect(((await patchRes.json()) as any).kktp).toBe(80);
+
+    // Archived semester TP mutation rejected -> 403 SEMESTER_ARCHIVED
+    const [archTp] = await db.insert(learningObjectives).values({
+      semester_id: archivedSem.id,
+      grade_level: 8,
+      code: `TP-ARCH-${suffix}`,
+      element: 'AP',
+      description: 'Archived TP',
+      kktp: 75,
+      created_by: admin.id,
+    }).returning();
+    const archPatch = await patchTp({
+      params: { id: String(archTp.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+      request: mkReq('PATCH', { kktp: 82 }),
+    } as any);
+    expect(archPatch.status).toBe(403);
+    expect(((await archPatch.json()) as any).code).toBe('SEMESTER_ARCHIVED');
+
+    // Referential delete guards: assessments, teaching_logs, quiz_templates -> 409 TP_IN_USE
+    const [cls] = await db.insert(classrooms).values({
+      semester_id: activeSem.id,
+      name: `7TP-${suffix}`,
+      subject: 'Informatika',
+      grade_level: 7,
+      teacher_id: teacher.id,
+    }).returning();
+
+    const [asmRef] = await db.insert(assessments).values({
+      classroom_id: cls.id,
+      category_id: cat.id,
+      title: `AsmRef-${suffix}`,
+      max_score: 100,
+      passing_score: 75,
+      order_index: 1,
+      tp_id: tp.id,
+      kind: 'TASK',
+    }).returning();
+
+    const delBlockedAsm = await deleteTp({
+      params: { id: String(tp.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(delBlockedAsm.status).toBe(409);
+    expect(((await delBlockedAsm.json()) as any).code).toBe('TP_IN_USE');
+    await db.delete(assessments).where(eq(assessments.id, asmRef.id));
+
+    const [logRef] = await db.insert(teachingLogs).values({
+      classroom_id: cls.id,
+      teacher_id: teacher.id,
+      tp_id: tp.id,
+      meeting_date: '2026-12-19',
+      topic_covered: 'Test topic',
+      created_at: Date.now(),
+    }).returning();
+
+    const delBlockedLog = await deleteTp({
+      params: { id: String(tp.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(delBlockedLog.status).toBe(409);
+    expect(((await delBlockedLog.json()) as any).code).toBe('TP_IN_USE');
+    await db.delete(teachingLogs).where(eq(teachingLogs.id, logRef.id));
+
+    const [quizRef] = await db.insert(quizTemplates).values({
+      created_by: admin.id,
+      grade_level: 7,
+      tp_id: tp.id,
+      title: `QuizRef-${suffix}`,
+      questions_json: '[]',
+      created_at: Date.now(),
+    }).returning();
+
+    const delBlockedQuiz = await deleteTp({
+      params: { id: String(tp.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(delBlockedQuiz.status).toBe(409);
+    expect(((await delBlockedQuiz.json()) as any).code).toBe('TP_IN_USE');
+    await db.delete(quizTemplates).where(eq(quizTemplates.id, quizRef.id));
+
+    // Once unreferenced, DELETE succeeds
+    const delOk = await deleteTp({
+      params: { id: String(tp.id) },
+      locals: { runtime: { env: { TMS_DB: d1 } }, user: admin },
+    } as any);
+    expect(delOk.status).toBe(200);
   });
 });

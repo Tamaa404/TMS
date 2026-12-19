@@ -25,6 +25,7 @@ export const GET: APIRoute = async ({ locals, url }) => {
         id: students.id,
         nis: students.nis,
         name: students.name,
+        birth_date: students.birth_date,
         attendance_number: enrollments.attendance_number,
       })
       .from(enrollments)

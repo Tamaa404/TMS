@@ -56,5 +56,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect('/login');
   }
 
+  // Enforce ADMIN role on /admin pages and /api/admin/* endpoints
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    if (context.locals.user.role !== 'ADMIN' || !context.locals.user.isActive) {
+      return context.redirect('/');
+    }
+  }
+  if (pathname.startsWith('/api/admin/')) {
+    if (context.locals.user.role !== 'ADMIN' || !context.locals.user.isActive) {
+      return new Response(
+        JSON.stringify({ error: 'FORBIDDEN', message: 'Admin privileges required' }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    }
+  }
+
   return next();
 });

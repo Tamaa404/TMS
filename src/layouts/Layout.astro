@@ -17,6 +17,16 @@ const {
   isPublic = false,
   activeContext,
 } = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const currentUser = Astro.locals.user;
+const isAdmin = currentUser?.role === 'ADMIN';
+const navLinkClass = (active: boolean) =>
+  `px-3 py-2 text-sm font-medium rounded-md transition whitespace-nowrap ${
+    active
+      ? 'text-indigo-600 bg-indigo-50/70 font-semibold'
+      : 'text-slate-700 hover:text-indigo-600 hover:bg-slate-50'
+  }`;
 ---
 
 <!doctype html>
@@ -93,19 +103,35 @@ const {
               Student View • Read-Only
             </span>
           ) : (
-            <nav class="hidden md:flex space-x-1 ml-4">
+            <nav class="flex items-center space-x-1 ml-2 sm:ml-4 overflow-x-auto">
               <a
                 href="/"
-                class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition"
+                class={navLinkClass(currentPath === '/')}
               >
                 Dashboard
               </a>
               <a
                 href="/academic-years"
-                class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 rounded-md transition"
+                class={navLinkClass(currentPath.startsWith('/academic-years') || currentPath.startsWith('/semesters'))}
               >
                 Academic Years
               </a>
+              {currentUser && (
+                <a
+                  href="/tp-bank"
+                  class={navLinkClass(currentPath === '/tp-bank')}
+                >
+                  Bank TP
+                </a>
+              )}
+              {isAdmin && (
+                <a
+                  href="/admin"
+                  class={navLinkClass(currentPath === '/admin' || currentPath.startsWith('/admin/'))}
+                >
+                  Admin
+                </a>
+              )}
             </nav>
           )}
         </div>

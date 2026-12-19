@@ -79,7 +79,7 @@ export const TSVImportDialog: React.FC<TSVImportDialogProps> = ({
         <div>
           <h3 className="text-lg font-bold text-slate-900">Bulk Roster Import (TSV Paste)</h3>
           <p className="text-sm text-slate-500">
-            Paste copied rows directly from Excel or Google Sheets. Required format: <code>No</code> (Absen) | <code>No Induk</code> (NIS) | <code>Nama Siswa</code>
+            Paste copied rows directly from Excel or Google Sheets. Accepts 3-column (<code>No</code> | <code>No Induk</code> | <code>Nama Siswa</code>) or 4-column (+ <code>Tanggal Lahir</code> in <code>DDMMYYYY</code>, <code>DD/MM/YYYY</code>, <code>DD-MM-YYYY</code>, or <code>YYYY-MM-DD</code>).
           </p>
         </div>
         {onClose && (
@@ -118,13 +118,20 @@ export const TSVImportDialog: React.FC<TSVImportDialogProps> = ({
               </ul>
             </div>
           )}
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
             <a
               href={`/classrooms/${classroomId}`}
               className="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm rounded-lg transition-colors shadow-sm"
             >
               Return to Grade Ledger →
             </a>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-block px-4 py-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-medium text-sm rounded-lg transition-colors"
+            >
+              Refresh Roster
+            </button>
           </div>
         </div>
       )}
@@ -139,7 +146,7 @@ export const TSVImportDialog: React.FC<TSVImportDialogProps> = ({
               rows={6}
               value={rawText}
               onChange={(e) => handleTextChange(e.target.value)}
-              placeholder={"No\tNo Induk\tNama Siswa\n1\t100234\tBudi Santoso\n2\t100235\tSiti Nurhaliza"}
+              placeholder={"No\tNo Induk\tNama Siswa\tTanggal Lahir\n1\t100234\tBudi Santoso\t15/08/2012\n2\t100235\tSiti Nurhaliza\t2012-03-21\n3\t100236\tAndi Wijaya\t05112011"}
               className="w-full font-mono text-xs p-3 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none"
             />
           </div>
@@ -179,6 +186,7 @@ export const TSVImportDialog: React.FC<TSVImportDialogProps> = ({
                       <th className="py-2 px-3 font-semibold w-12">No</th>
                       <th className="py-2 px-3 font-semibold w-28">NIS</th>
                       <th className="py-2 px-4 font-semibold">Student Name</th>
+                      <th className="py-2 px-3 font-semibold w-40">Tanggal Lahir (DDMMYYYY)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -187,6 +195,13 @@ export const TSVImportDialog: React.FC<TSVImportDialogProps> = ({
                         <td className="py-1.5 px-3 font-mono text-slate-600">{row.no}</td>
                         <td className="py-1.5 px-3 font-mono text-slate-600">{row.nis}</td>
                         <td className="py-1.5 px-4 font-medium text-slate-900">{row.name}</td>
+                        <td className="py-1.5 px-3 font-mono text-slate-600">
+                          {row.birthDate ? (
+                            <span className="text-emerald-700 font-medium">{row.birthDate}</span>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -89,7 +89,7 @@ const isArchived = !sem.is_active;
         </p>
       </div>
 
-      {!isArchived && (
+      {isAdmin && !isArchived && (
         <button
           type="button"
           onclick="document.getElementById('create-classroom-modal').showModal()"
@@ -138,8 +138,8 @@ const isArchived = !sem.is_active;
       </div>
     )}
 
-    {/* Create Classroom Modal Dialog */}
-    {!isArchived && (
+    {/* Create Classroom Modal Dialog (Admin Only) */}
+    {isAdmin && !isArchived && (
       <dialog id="create-classroom-modal" data-semester-id={semesterId} class="backdrop:bg-slate-900/40 rounded-xl p-6 shadow-2xl border border-slate-200 max-w-md w-full">
         <form method="dialog" class="space-y-4">
           <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -164,9 +164,22 @@ const isArchived = !sem.is_active;
               type="text"
               id="new-classroom-subject"
               required
-              placeholder="e.g. Matematika"
+              value="Informatika"
+              placeholder="e.g. Informatika"
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
             />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Grade Level *</label>
+            <select
+              id="new-classroom-grade"
+              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="7">VII (Grade 7)</option>
+              <option value="8" selected>VIII (Grade 8)</option>
+              <option value="9">IX (Grade 9)</option>
+            </select>
           </div>
 
           <div id="classroom-error" class="hidden text-xs text-red-600 p-2 bg-red-50 rounded"></div>
@@ -198,6 +211,7 @@ const isArchived = !sem.is_active;
             const semesterId = Number(modal?.dataset?.semesterId);
             const name = (document.getElementById('new-classroom-name') as HTMLInputElement)?.value?.trim();
             const subject = (document.getElementById('new-classroom-subject') as HTMLInputElement)?.value?.trim();
+            const gradeLevel = Number((document.getElementById('new-classroom-grade') as HTMLSelectElement)?.value || 8);
 
             if (!name || !subject) {
               if (errDiv) {
@@ -223,9 +237,10 @@ const isArchived = !sem.is_active;
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  semester_id: semesterId,
+                  semesterId,
                   name,
                   subject,
+                  gradeLevel,
                 }),
               });
 

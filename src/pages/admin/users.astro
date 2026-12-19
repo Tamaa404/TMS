@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { createDb } from '../../db/client';
+import { academicYears, classrooms, semesters, users } from '../../db/schema';
+import { asc, eq } from 'drizzle-orm';
+import { AdminUsersManager, type AdminUserRow } from '../../components/AdminUsersManager';
+
+if (!Astro.locals.user || !Astro.locals.user.isActive || Astro.locals.user.role !== 'ADMIN') {
+  return Astro.redirect('/');
+}
+
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const [activeSemester] = await db
+  .select({
+    name: semesters.name,
+    academic_year_name: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(semesters.is_active, true))
+  .limit(1);
+
+// Select safe fields ONLY — never password_hash or salt
+const rawUsers = await db
+  .select({
+    id: users.id,
+    username: users.username,
+    displayName: users.display_name,
+    role: users.role,
+    isActive: users.is_active,
+    mustChangePassword: users.must_change_password,
+    createdAt: users.created_at,
+  })
+  .from(users)
+  .orderBy(asc(users.created_at), asc(users.username));
+
+const allClassrooms = await db
+  .select({ teacher_id: classrooms.teacher_id })
+  .from(classrooms);
+
+const counts = new Map<string, number>();
+for (const c of allClassrooms) {
+  if (c.teacher_id) {
+    counts.set(c.teacher_id, (counts.get(c.teacher_id) ?? 0) + 1);
+  }
+}
+
+const initialUsers: AdminUserRow[] = rawUsers.map((u) => ({
+  id: u.id,
+  username: u.username,
+  displayName: u.displayName ?? null,
+  role: u.role === 'ADMIN' ? 'ADMIN' : 'TEACHER',
+  isActive: Boolean(u.isActive),
+  mustChangePassword: Boolean(u.mustChangePassword),
+  createdAt: u.createdAt,
+  classroomCount: counts.get(u.id) ?? 0,
+}));
+
+const activeContext = activeSemester
+  ? { academicYear: activeSemester.academic_year_name, semester: activeSemester.name }
+  : undefined;
+---
+
+<Layout title="Teacher Management" activeContext={activeContext}>
+  <div class="space-y-6 max-w-6xl mx-auto">
+    <div class="flex items-center space-x-2 text-xs text-slate-500">
+      <a href="/admin" class="hover:underline">Admin</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium">Teacher Management</span>
+    </div>
+
+    <div class="pb-4 border-b border-slate-200">
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+        Teacher & User Management
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Manage MGMP Informatika accounts, roles, active status, and password resets.
+      </p>
+    </div>
+
+    <AdminUsersManager
+      client:load
+      initialUsers={initialUsers}
+      currentUserId={Astro.locals.user.id}
+    />
+  </div>
+</Layout>

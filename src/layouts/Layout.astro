@@ -152,6 +152,12 @@ const mobileNavLinkClass = (active: boolean) =>
                   >
                     Kuis
                   </a>
+                  <a
+                    href="/question-bank"
+                    class={navLinkClass(currentPath === '/question-bank' || currentPath.startsWith('/question-bank/'))}
+                  >
+                    Bank Soal
+                  </a>
                 </>
               )}
               {isAdmin && (
@@ -279,6 +285,12 @@ const mobileNavLinkClass = (active: boolean) =>
                   class={mobileNavLinkClass(currentPath === '/quizzes' || currentPath.startsWith('/quizzes/'))}
                 >
                   Kuis
+                </a>
+                <a
+                  href="/question-bank"
+                  class={mobileNavLinkClass(currentPath === '/question-bank' || currentPath.startsWith('/question-bank/'))}
+                >
+                  Bank Soal
                 </a>
               </>
             )}

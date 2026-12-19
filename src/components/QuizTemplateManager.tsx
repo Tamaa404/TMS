@@ -1,6 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { GRADE_LEVELS, GRADE_ROMAN } from '../lib/tp';
+import { GRADE_LEVELS, GRADE_ROMAN, type TpElement } from '../lib/tp';
 import type { QuizQuestion } from '../lib/quiz';
+import {
+  DIFFICULTY_LABELS,
+  QUESTION_BANK_TOPICS,
+  QUESTION_DIFFICULTIES,
+  TP_ELEMENT_TO_TOPIC,
+  type QuestionDifficulty,
+  type QuestionVisibility,
+} from '../lib/questionBank';
+import { QuestionBankPickerModal } from './QuestionBankPickerModal';
 
 export interface QuizTemplateItem {
   id: number;
@@ -180,6 +189,16 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
   const [formError, setFormError] = useState<string | null>(null);
   const [savingTemplate, setSavingTemplate] = useState(false);
 
+  // Bank Soal integration state
+  const [showBankPicker, setShowBankPicker] = useState(false);
+  const [exportTemplate, setExportTemplate] = useState<QuizTemplateItem | null>(null);
+  const [exportTopic, setExportTopic] = useState<string>(QUESTION_BANK_TOPICS[0]);
+  const [exportDifficulty, setExportDifficulty] = useState<QuestionDifficulty>('sedang');
+  const [exportVisibility, setExportVisibility] = useState<QuestionVisibility>('mgmp');
+  const [exportTags, setExportTags] = useState('');
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportingToBank, setExportingToBank] = useState(false);
+
   // Assign Modal state
   const [assignTemplate, setAssignTemplate] = useState<QuizTemplateItem | null>(null);
   const [assignClassroomId, setAssignClassroomId] = useState<string>(
@@ -339,6 +358,81 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
     } catch {
       setBanner({ type: 'error', text: 'Gagal menyalin template karena masalah jaringan.' });
     }
+  };
+
+  const openExportToBankModal = (tpl: QuizTemplateItem) => {
+    const mappedTopic =
+      tpl.tpElement && tpl.tpElement in TP_ELEMENT_TO_TOPIC
+        ? TP_ELEMENT_TO_TOPIC[tpl.tpElement as TpElement]
+        : QUESTION_BANK_TOPICS[0];
+    setExportTemplate(tpl);
+    setExportTopic(mappedTopic);
+    setExportDifficulty('sedang');
+    setExportVisibility(tpl.isShared ? 'mgmp' : 'private');
+    setExportTags(tpl.tpCode ?? '');
+    setExportError(null);
+  };
+
+  const handleExportToBank = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!exportTemplate) return;
+    setExportError(null);
+    setExportingToBank(true);
+    try {
+      const res = await fetch(`/api/question-bank/from-template/${exportTemplate.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: exportTopic.trim(),
+          difficulty: exportDifficulty,
+          visibility: exportVisibility,
+          gradeLevel: String(exportTemplate.gradeLevel),
+          tags: exportTags.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setExportError(data.message || data.error || 'Gagal menyimpan ke Bank Soal.');
+        return;
+      }
+      setExportTemplate(null);
+      setBanner({
+        type: 'success',
+        text: `${data.exported} soal dari "${data.templateTitle}" berhasil disimpan ke Bank Soal.`,
+      });
+    } catch {
+      setExportError('Terjadi kesalahan jaringan saat mengekspor ke Bank Soal.');
+    } finally {
+      setExportingToBank(false);
+    }
+  };
+
+  const isBlankDefaultQuestion = (q: QuizQuestion): boolean => {
+    if (q.prompt.trim() !== '') return false;
+    if (q.type === 'mc' || q.type === 'ms') {
+      return q.options.every((o) => o.text.trim() === '');
+    }
+    if (q.type === 'matching') {
+      return (
+        q.leftItems.every((l) => l.text.trim() === '') &&
+        q.rightItems.every((r) => r.text.trim() === '')
+      );
+    }
+    return (q.rubric ?? '').trim() === '';
+  };
+
+  const handleImportFromBank = (importedQuestions: QuizQuestion[]) => {
+    if (importedQuestions.length === 0) {
+      setShowBankPicker(false);
+      return;
+    }
+    setFormQuestions((prev) => {
+      if (prev.length === 1 && isBlankDefaultQuestion(prev[0])) {
+        return importedQuestions;
+      }
+      return [...prev, ...importedQuestions];
+    });
+    setShowBankPicker(false);
   };
 
   const handleDeleteTemplate = async (tpl: QuizTemplateItem) => {
@@ -544,6 +638,13 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
                   className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg border border-slate-200 transition"
                 >
                   Salin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openExportToBankModal(tpl)}
+                  className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium rounded-lg border border-emerald-200 transition"
+                >
+                  Simpan ke Bank Soal
                 </button>
                 {canEdit && (
                   <>
@@ -1287,6 +1388,13 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
                       + {TYPE_BADGE[t].label}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowBankPicker(true)}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition ml-auto"
+                  >
+                    📚 Ambil dari Bank Soal
+                  </button>
                 </div>
               </div>
 
@@ -1304,6 +1412,128 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
                   className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm"
                 >
                   {savingTemplate ? 'Menyimpan...' : 'Simpan Template'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Question Bank Picker Modal (Snapshot-on-Import) */}
+      {showBuilder && showBankPicker && (
+        <QuestionBankPickerModal
+          defaultGradeLevel={String(formGrade)}
+          onClose={() => setShowBankPicker(false)}
+          onImport={handleImportFromBank}
+        />
+      )}
+
+      {/* Export Template to Question Bank Modal */}
+      {exportTemplate && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900">
+                  Simpan ke Bank Soal
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Ekspor {exportTemplate.questionCount} soal dari &ldquo;{exportTemplate.title}&rdquo;
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExportTemplate(null)}
+                className="text-slate-400 hover:text-slate-700 text-sm font-semibold"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleExportToBank} className="p-6 space-y-4">
+              {exportError && (
+                <div className="px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                  {exportError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Topik / Elemen
+                </label>
+                <input
+                  type="text"
+                  required
+                  list="tpl-export-topic-list"
+                  value={exportTopic}
+                  onChange={(e) => setExportTopic(e.target.value)}
+                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                />
+                <datalist id="tpl-export-topic-list">
+                  {QUESTION_BANK_TOPICS.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Tingkat Kesulitan
+                  </label>
+                  <select
+                    value={exportDifficulty}
+                    onChange={(e) => setExportDifficulty(e.target.value as QuestionDifficulty)}
+                    className="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  >
+                    {QUESTION_DIFFICULTIES.map((d) => (
+                      <option key={d} value={d}>
+                        {DIFFICULTY_LABELS[d]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Visibilitas
+                  </label>
+                  <select
+                    value={exportVisibility}
+                    onChange={(e) => setExportVisibility(e.target.value as QuestionVisibility)}
+                    className="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white"
+                  >
+                    <option value="private">Privat</option>
+                    <option value="mgmp">Bagikan MGMP</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Tags (opsional)
+                </label>
+                <input
+                  type="text"
+                  value={exportTags}
+                  onChange={(e) => setExportTags(e.target.value)}
+                  placeholder="Contoh: TP-BK-1, uts"
+                  className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setExportTemplate(null)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={exportingToBank}
+                  className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm"
+                >
+                  {exportingToBank ? 'Menyimpan...' : 'Ekspor ke Bank Soal'}
                 </button>
               </div>
             </form>

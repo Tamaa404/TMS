@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { createDb } from '../db/client';
+import {
+  academicYears,
+  questionBank,
+  semesters,
+  users,
+} from '../db/schema';
+import { asc, desc, eq, or, sql } from 'drizzle-orm';
+import {
+  serializeQuestionBankRow,
+  type QuestionBankItem,
+  type QuestionBankRow,
+} from '../lib/questionBank';
+import { QuestionBankManager } from '../components/QuestionBankManager';
+
+if (!Astro.locals.user || !Astro.locals.user.isActive) {
+  return Astro.redirect('/login');
+}
+
+const currentUser = Astro.locals.user;
+const isAdmin = currentUser.role === 'ADMIN';
+const db = createDb(Astro.locals.runtime.env.TMS_DB);
+
+const [activeSem] = await db
+  .select({
+    id: semesters.id,
+    name: semesters.name,
+    academicYearName: academicYears.name,
+  })
+  .from(semesters)
+  .innerJoin(academicYears, eq(semesters.academic_year_id, academicYears.id))
+  .where(eq(semesters.is_active, true))
+  .limit(1);
+
+const activeContext = activeSem
+  ? { academicYear: activeSem.academicYearName, semester: activeSem.name }
+  : undefined;
+
+const limit = 20;
+const accessClause = or(
+  eq(questionBank.owner_id, currentUser.id),
+  eq(questionBank.visibility, 'mgmp'),
+);
+
+const [countResult] = await db
+  .select({ total: sql<number>`count(*)` })
+  .from(questionBank)
+  .where(accessClause);
+
+const total = Number(countResult?.total ?? 0);
+const totalPages = Math.max(1, Math.ceil(total / limit));
+
+const rawRows = await db
+  .select({
+    bank: questionBank,
+    ownerDisplayName: users.display_name,
+    ownerUsername: users.username,
+  })
+  .from(questionBank)
+  .leftJoin(users, eq(questionBank.owner_id, users.id))
+  .where(accessClause)
+  .orderBy(desc(questionBank.updated_at), desc(questionBank.created_at))
+  .limit(limit)
+  .offset(0);
+
+const initialItems: QuestionBankItem[] = rawRows.map((row) =>
+  serializeQuestionBankRow(
+    row.bank as QuestionBankRow,
+    row.ownerDisplayName || row.ownerUsername || 'Unknown',
+  ),
+);
+
+const topicRows = await db
+  .selectDistinct({ topic: questionBank.topic })
+  .from(questionBank)
+  .where(accessClause)
+  .orderBy(asc(questionBank.topic));
+
+const initialTopics = topicRows.map((t) => t.topic).filter(Boolean);
+---
+
+<Layout title="Bank Data Soal" activeContext={activeContext}>
+  <div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
+          Bank Data Soal (MGMP &amp; Pribadi)
+        </h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Kelola butir soal yang dapat digunakan ulang di berbagai template kuis dengan filter topik, tipe, kesulitan, dan impor massal TSV/JSON.
+        </p>
+      </div>
+      <a
+        href="/quizzes"
+        class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold rounded-lg shadow-sm transition self-start sm:self-center whitespace-nowrap"
+      >
+        ← Bank Kuis
+      </a>
+    </div>
+
+    <QuestionBankManager
+      client:load
+      currentUserId={currentUser.id}
+      isAdmin={isAdmin}
+      initialItems={initialItems}
+      initialPagination={{
+        page: 1,
+        limit,
+        total,
+        totalPages,
+      }}
+      initialTopics={initialTopics}
+    />
+  </div>
+</Layout>

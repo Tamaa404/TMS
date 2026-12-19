@@ -218,6 +218,32 @@ export const quizAttempts = sqliteTable('quiz_attempts', {
   grading_status_idx: index('quiz_attempts_grading_status_idx').on(t.grading_status),
 }));
 
+// Reusable Question Bank table
+export const questionBank = sqliteTable('question_bank', {
+  id:              text('id').primaryKey(),
+  owner_id:        text('owner_id').notNull().references(() => users.id),
+  visibility:      text('visibility').$type<'private' | 'mgmp'>().notNull().default('private'),
+  grade_level:     text('grade_level').default('8'),
+  topic:           text('topic').notNull(),
+  difficulty:      text('difficulty').$type<'mudah' | 'sedang' | 'sulit'>().notNull().default('sedang'),
+  question_type:   text('question_type').$type<'mc' | 'ms' | 'matching' | 'short_answer'>().notNull(),
+  prompt:          text('prompt').notNull(),
+  options_json:    text('options_json'),
+  answer_key_json: text('answer_key_json').notNull(),
+  points:          integer('points').notNull().default(10),
+  tags:            text('tags').notNull().default(''),
+  usage_count:     integer('usage_count').notNull().default(0),
+  created_at:      integer('created_at').notNull(),
+  updated_at:      integer('updated_at').notNull(),
+}, (t) => ({
+  owner_visibility_idx: index('question_bank_owner_visibility_idx').on(t.owner_id, t.visibility),
+  topic_difficulty_type_idx: index('question_bank_topic_difficulty_type_idx').on(
+    t.topic,
+    t.difficulty,
+    t.question_type,
+  ),
+}));
+
 // Combined schema object for use with Drizzle client
 export const schema = {
   academicYears,
@@ -237,4 +263,5 @@ export const schema = {
   quizTemplates,
   quizAssignments,
   quizAttempts,
+  questionBank,
 };

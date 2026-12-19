@@ -1,6 +1,8 @@
 import { defineMiddleware } from 'astro:middleware';
+import { and, asc, eq } from 'drizzle-orm';
 import { createDb } from './db/client';
-import { validateSession, SESSION_COOKIE_NAME } from './lib/auth';
+import { users } from './db/schema';
+import { constantTimeEqual, validateSession, SESSION_COOKIE_NAME } from './lib/auth';
 import { isPublicRoute } from './lib/publicRoutes';
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -18,7 +20,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const publicRoute = isPublicRoute(pathname);
 
   const sessionId = context.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const d1 = context.locals.runtime?.env?.TMS_DB;
+  const env = context.locals.runtime?.env;
+  const d1 = env?.TMS_DB;
 
   if (d1 && sessionId) {
     try {
@@ -42,6 +45,84 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // Public routes allowed without authentication
   if (publicRoute) {
     return next();
+  }
+
+  // Scoped Bearer API key auth for non-auth, non-public /api/* routes (bot/CLI automation)
+  if (
+    !context.locals.user &&
+    pathname.startsWith('/api/') &&
+    !pathname.startsWith('/api/auth/')
+  ) {
+    const authHeader = context.request.headers.get('Authorization');
+    if (authHeader && /^Bearer(?:\s|$)/i.test(authHeader)) {
+      const token = authHeader.slice(6).trim();
+      const expectedKey = env?.TMS_API_KEY?.trim() ?? '';
+
+      if (!expectedKey || !token || !constantTimeEqual(token, expectedKey)) {
+        return new Response(
+          JSON.stringify({ error: 'UNAUTHORIZED', message: 'Invalid API key' }),
+          {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
+      }
+
+      if (!d1) {
+        return new Response(
+          JSON.stringify({ error: 'UNAUTHORIZED', message: 'Database unavailable' }),
+          {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
+      }
+
+      try {
+        const db = createDb(d1);
+        const adminRow = await db
+          .select({
+            id: users.id,
+            username: users.username,
+            display_name: users.display_name,
+            role: users.role,
+            is_active: users.is_active,
+          })
+          .from(users)
+          .where(and(eq(users.role, 'ADMIN'), eq(users.is_active, true)))
+          .orderBy(asc(users.id))
+          .limit(1)
+          .get();
+
+        if (!adminRow) {
+          return new Response(
+            JSON.stringify({ error: 'UNAUTHORIZED', message: 'No active admin user available' }),
+            {
+              status: 401,
+              headers: { 'Content-Type': 'application/json' },
+            },
+          );
+        }
+
+        context.locals.user = {
+          id: adminRow.id,
+          username: adminRow.username,
+          displayName: adminRow.display_name ?? null,
+          role: 'ADMIN',
+          isActive: true,
+          mustChangePassword: false,
+        };
+      } catch (err) {
+        console.error('Bearer API key auth error:', err);
+        return new Response(
+          JSON.stringify({ error: 'UNAUTHORIZED', message: 'Authentication failed' }),
+          {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        );
+      }
+    }
   }
 
   // Enforce authentication on all protected routes

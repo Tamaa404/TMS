@@ -5,6 +5,7 @@ type Runtime = import('@astrojs/cloudflare').Runtime<Env>;
 
 interface Env {
   TMS_DB: D1Database;
+  TMS_API_KEY?: string;
 }
 
 declare namespace App {

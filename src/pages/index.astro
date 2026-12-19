@@ -245,8 +245,16 @@ const activeContext = activeSemester
 
         {activeClassrooms.length === 0 ? (
           <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
-            <p class="font-medium text-slate-700">No classrooms created for this semester yet.</p>
-            <p class="text-sm mt-1">Click "+ New Classroom" to create your first class section.</p>
+            {isAdmin ? (
+              <>
+                <p class="font-medium text-slate-700">No classrooms created for this semester yet.</p>
+                <p class="text-sm mt-1">Click "+ New Classroom" to create your first class section.</p>
+              </>
+            ) : (
+              <p class="font-medium text-slate-700">
+                Belum ada kelas yang ditugaskan untuk semester ini. Hubungi Admin MGMP.
+              </p>
+            )}
           </div>
         ) : (
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

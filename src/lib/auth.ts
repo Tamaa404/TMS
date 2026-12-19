@@ -42,6 +42,21 @@ export function hexToBuffer(hex: string): Uint8Array {
 }
 
 /**
+ * Constant-time UTF-8 string comparison using a byte-XOR loop (no Node crypto).
+ */
+export function constantTimeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const aBytes = enc.encode(a);
+  const bBytes = enc.encode(b);
+  const maxLen = Math.max(aBytes.length, bBytes.length);
+  let diff = aBytes.length ^ bBytes.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (aBytes[i] ?? 0) ^ (bBytes[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+/**
  * Hash a password using PBKDF2-SHA256 with a unique random salt via Web Crypto API.
  */
 export async function hashPassword(password: string): Promise<{ hash: string; salt: string }> {
@@ -102,14 +117,7 @@ export async function verifyPassword(
   );
 
   const derivedHash = bufferToHex(derivedBits);
-  if (derivedHash.length !== expectedHash.length) return false;
-
-  // Constant-time string comparison
-  let result = 0;
-  for (let i = 0; i < derivedHash.length; i++) {
-    result |= derivedHash.charCodeAt(i) ^ expectedHash.charCodeAt(i);
-  }
-  return result === 0;
+  return constantTimeEqual(derivedHash, expectedHash);
 }
 
 /**

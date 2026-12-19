@@ -35,10 +35,10 @@
     "sharp@0.33.5": true,
     "workerd@1.20260114.0": true,
     "workerd@1.20250508.0": true,
-    "esbuild@0.27.0": true,
-    "esbuild@0.15.18": true,
-    "esbuild@0.25.4": true,
-    "es5-ext@0.10.64": true
+    "es5-ext@0.10.64": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.18.20": true
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",

@@ -54,18 +54,29 @@ const SCENARIOS =
 export const options = {
   scenarios: SCENARIOS,
   thresholds: {
+    http_reqs: ['count>0'],
     http_status_5xx: ['count==0'],
     http_req_duration: ['p(95)<1500'],
   },
 };
 
 export default function () {
-  const offset = Number(__ENV.STUDENT_OFFSET || 0);
-  const vuIdx = exec.vu.idInScenario - 1;
-  const student = cfg.students[(offset + vuIdx) % cfg.students.length];
+  const len = cfg.students.length;
+  if (len === 0) {
+    throw new Error('loadtest-config.json contains no students.');
+  }
+
+  const parsedOffset = Number(__ENV.STUDENT_OFFSET || 0);
+  const safeOffset = Number.isFinite(parsedOffset) ? Math.floor(parsedOffset) : 0;
+  const rawIdx =
+    exec && exec.scenario && typeof exec.scenario.iterationInTest === 'number'
+      ? exec.scenario.iterationInTest
+      : __VU - 1;
+  const studentIdx = (((safeOffset + rawIdx) % len) + len) % len;
+  const student = cfg.students[studentIdx];
 
   const answers = Object.assign({}, cfg.sampleAnswers, {
-    lt_q9: `Jawaban abstraksi dari ${student.nis} (wave offset ${offset}).`,
+    lt_q9: `Jawaban abstraksi dari ${student.nis} (wave offset ${safeOffset}).`,
     lt_q10: `Contoh algoritma oleh ${student.nis} pada iterasi ${exec.scenario.name}.`,
   });
 

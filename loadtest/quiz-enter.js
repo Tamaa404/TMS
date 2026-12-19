@@ -24,6 +24,7 @@ const STAGES =
 export const options = {
   stages: STAGES,
   thresholds: {
+    http_reqs: ['count>0'],
     http_status_5xx: ['count==0'],
     http_req_duration: ['p(95)<1500'],
   },

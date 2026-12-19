@@ -8,7 +8,7 @@
  *   npx tsx loadtest/cleanup-loadtest.ts [--local | --remote --allow-remote] [--keep-config]
  */
 
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -76,20 +76,45 @@ function getWranglerEnv(): NodeJS.ProcessEnv {
   };
 }
 
+function getWranglerBin(rootDir: string): string {
+  return path.join(rootDir, 'node_modules', 'wrangler', 'bin', 'wrangler.js');
+}
+
+function stripExplicitTransactions(sql: string): string {
+  return sql
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*(BEGIN(\s+(DEFERRED|IMMEDIATE|EXCLUSIVE))?(\s+TRANSACTION)?|COMMIT(\s+TRANSACTION)?|END(\s+TRANSACTION)?|ROLLBACK(\s+TRANSACTION)?)\s*;?\s*$/i.test(line))
+    .join('\n');
+}
+
 function runD1File(rootDir: string, target: '--local' | '--remote', sqlContent: string): void {
   const tmpFile = path.join(os.tmpdir(), `tms-lt-clean-${crypto.randomUUID()}.sql`);
-  fs.writeFileSync(tmpFile, `${sqlContent}\n`, 'utf8');
+  const sanitizedSql = stripExplicitTransactions(sqlContent);
+  fs.writeFileSync(tmpFile, `${sanitizedSql}\n`, 'utf8');
   try {
-    execFileSync(
-      'npx',
-      ['wrangler', 'd1', 'execute', 'TMS_DB', target, '--file', tmpFile],
+    const res = spawnSync(
+      process.execPath,
+      [getWranglerBin(rootDir), 'd1', 'execute', 'TMS_DB', target, '--yes', '--file', tmpFile],
       {
         cwd: rootDir,
-        stdio: 'inherit',
-        shell: process.platform === 'win32',
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        shell: false,
         env: getWranglerEnv(),
       },
     );
+    if (res.stdout) process.stdout.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+    if (res.error) {
+      throw res.error;
+    }
+    if (res.status !== 0) {
+      const combined = `${res.stdout ?? ''}\n${res.stderr ?? ''}`;
+      if (!/A FileHandle object was closed during garbage collection/i.test(combined)) {
+        throw new Error(`wrangler d1 execute (${target} --file) failed with exit code ${res.status}`);
+      }
+      console.warn('Warning: Wrangler exited with Node 26 FileHandle GC error; verifying actual D1 row counts...');
+    }
   } finally {
     if (fs.existsSync(tmpFile)) {
       fs.unlinkSync(tmpFile);
@@ -98,28 +123,42 @@ function runD1File(rootDir: string, target: '--local' | '--remote', sqlContent: 
 }
 
 function queryD1Json(rootDir: string, target: '--local' | '--remote', sqlQuery: string): any[] {
-  const tmpFile = path.join(os.tmpdir(), `tms-lt-verify-${crypto.randomUUID()}.sql`);
-  fs.writeFileSync(tmpFile, `${sqlQuery}\n`, 'utf8');
+  const res = spawnSync(
+    process.execPath,
+    [getWranglerBin(rootDir), 'd1', 'execute', 'TMS_DB', target, '--yes', '--json', '--command', sqlQuery],
+    {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      shell: false,
+      env: getWranglerEnv(),
+    },
+  );
+  if (res.error) {
+    if (res.stdout) process.stderr.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+    throw res.error;
+  }
+  if (res.status !== 0) {
+    if (res.stdout) process.stderr.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+    throw new Error(`wrangler d1 execute (${target} --json --command) failed with exit code ${res.status}`);
+  }
+  const stdout = res.stdout ?? '';
+  const jsonStart = stdout.indexOf('[');
+  const jsonEnd = stdout.lastIndexOf(']');
+  if (jsonStart === -1 || jsonEnd === -1 || jsonEnd < jsonStart) {
+    if (res.stdout) process.stderr.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+    throw new Error('Could not locate JSON array in wrangler d1 execute output.');
+  }
   try {
-    const out = execFileSync(
-      'npx',
-      ['wrangler', 'd1', 'execute', 'TMS_DB', target, '--json', '--file', tmpFile],
-      {
-        cwd: rootDir,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-        shell: process.platform === 'win32',
-        env: getWranglerEnv(),
-      },
-    );
-    const jsonStart = out.indexOf('[');
-    if (jsonStart === -1) return [];
-    const parsed = JSON.parse(out.slice(jsonStart));
+    const parsed = JSON.parse(stdout.slice(jsonStart, jsonEnd + 1));
     return parsed?.[0]?.results ?? [];
-  } finally {
-    if (fs.existsSync(tmpFile)) {
-      fs.unlinkSync(tmpFile);
-    }
+  } catch (err) {
+    if (res.stdout) process.stderr.write(res.stdout);
+    if (res.stderr) process.stderr.write(res.stderr);
+    throw new Error(`Failed to parse wrangler JSON output: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 

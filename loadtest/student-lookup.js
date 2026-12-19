@@ -24,6 +24,7 @@ const SCENARIOS =
 export const options = {
   scenarios: SCENARIOS,
   thresholds: {
+    http_reqs: ['count>0'],
     http_status_5xx: ['count==0'],
     http_req_duration: ['p(95)<1500'],
   },

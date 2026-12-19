@@ -80,9 +80,10 @@ export function buildSummary(scriptName, profile, baseUrl, data) {
   const c5xx = metricCount(data, 'http_status_5xx');
   const cNetErr = metricCount(data, 'http_status_network_err');
 
+  const passReqs = totalReqs > 0;
   const pass5xx = c5xx === 0;
   const passP95 = p95 !== null && p95 < 1500;
-  const overallPass = pass5xx && passP95;
+  const overallPass = passReqs && pass5xx && passP95;
   const avgReqPer10s = rps * 10;
 
   const lines = [
@@ -91,7 +92,7 @@ export function buildSummary(scriptName, profile, baseUrl, data) {
     `  TMS k6 Summary: ${scriptName}  [profile=${profile}]`,
     `  Target: ${baseUrl}`,
     `============================================================`,
-    `  Total Requests : ${totalReqs}`,
+    `  Total Requests : ${totalReqs}   [threshold > 0 -> ${passReqs ? 'PASS' : 'FAIL'}]`,
     `  Throughput     : ${rps.toFixed(2)} req/s  (~${avgReqPer10s.toFixed(1)} req / 10s avg)`,
     `  Latency (avg)  : ${fmtMs(avg)}`,
     `  Latency (p50)  : ${fmtMs(p50)}`,
@@ -133,6 +134,7 @@ export function buildSummary(scriptName, profile, baseUrl, data) {
           networkErr: cNetErr,
         },
         thresholds: {
+          nonZeroRequests: passReqs,
           zero5xx: pass5xx,
           p95Under1500ms: passP95,
           overall: overallPass,

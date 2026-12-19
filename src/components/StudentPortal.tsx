@@ -378,7 +378,7 @@ export const StudentPortal: React.FC = () => {
                 type="button"
                 onClick={() => setActiveTab('grades')}
                 className={`py-2 text-xs font-bold rounded-lg transition ${
-                  activeTab === 'grades' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                  activeTab === 'grades' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
                 }`}
               >
                 Nilai &amp; TP
@@ -387,7 +387,7 @@ export const StudentPortal: React.FC = () => {
                 type="button"
                 onClick={() => setActiveTab('attendance')}
                 className={`py-2 text-xs font-bold rounded-lg transition ${
-                  activeTab === 'attendance' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                  activeTab === 'attendance' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
                 }`}
               >
                 Absensi
@@ -396,7 +396,7 @@ export const StudentPortal: React.FC = () => {
                 type="button"
                 onClick={() => setActiveTab('quizzes')}
                 className={`py-2 text-xs font-bold rounded-lg transition ${
-                  activeTab === 'quizzes' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
+                  activeTab === 'quizzes' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'
                 }`}
               >
                 Kuis ({current.quizzes.length})
@@ -492,7 +492,11 @@ export const StudentPortal: React.FC = () => {
                               </div>
                               <div className="text-xs text-slate-500 flex flex-wrap gap-x-2 gap-y-0.5">
                                 <span>{asm.categoryName}</span>
-                                {asm.tpCode && <span>• TP {asm.tpCode}</span>}
+                                {asm.tpCode && (
+                                  <span>
+                                    • {/^TP/i.test(asm.tpCode) ? asm.tpCode : `TP ${asm.tpCode}`}
+                                  </span>
+                                )}
                                 <span>• KKTP {asm.passingScore}</span>
                                 {asm.remedialScore !== null && (
                                   <span>

@@ -33,6 +33,30 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
   const [accessToken, setAccessToken] = useState('');
   const [entering, setEntering] = useState(false);
   const [entryError, setEntryError] = useState<string | null>(null);
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+
+  // Detect any saved draft for this quiz code on entry screen (without storing credentials)
+  useEffect(() => {
+    if (stage !== 'entry') return;
+    const prefix = `tms_quiz_${assignmentCode}_`;
+    try {
+      let found = false;
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (!key || !key.startsWith(prefix)) continue;
+        const raw = window.localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+          found = true;
+          break;
+        }
+      }
+      setHasSavedDraft(found);
+    } catch {
+      setHasSavedDraft(false);
+    }
+  }, [stage, assignmentCode]);
 
   // Active quiz state
   const [quizTitle, setQuizTitle] = useState(initialTitle ?? 'Kuis');
@@ -264,6 +288,12 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
             </div>
           ) : (
             <form onSubmit={handleEnter} className="p-6 space-y-4">
+              {hasSavedDraft && (
+                <div className="px-3.5 py-2.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-xs font-medium">
+                  Ada draf tersimpan di perangkat ini — masukkan kembali NIS, Tanggal Lahir, dan Token untuk melanjutkan.
+                </div>
+              )}
+
               {entryError && (
                 <div className="px-3.5 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
                   {entryError}
@@ -316,7 +346,7 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
                   value={accessToken}
                   onChange={(e) => setAccessToken(e.target.value.toUpperCase())}
                   placeholder="Contoh: AB12CD"
-                  className="w-full text-base font-mono font-bold uppercase tracking-[0.2em] border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full text-base font-mono font-bold uppercase tracking-[0.2em] placeholder:normal-case placeholder:tracking-normal placeholder:font-sans placeholder:font-normal border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -383,7 +413,7 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
   return (
     <div className="min-h-screen bg-slate-50 pb-24">
       {/* Sticky Mobile Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 shadow-xs">
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 shadow-sm">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
@@ -414,7 +444,7 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
         {questions.map((q, idx) => (
           <section
             key={q.id}
-            className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4"
+            className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">
@@ -545,6 +575,14 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
                           </option>
                         ))}
                       </select>
+                      {map[left.id] && (() => {
+                        const selectedRight = q.rightItems.find((r) => r.id === map[left.id]);
+                        return selectedRight ? (
+                          <div className="sm:hidden text-xs text-indigo-900 bg-indigo-50/70 border border-indigo-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                            <span className="font-semibold">Dipilih:</span> {selectedRight.text}
+                          </div>
+                        ) : null;
+                      })()}
                     </div>
                   );
                 })}

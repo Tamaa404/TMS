@@ -113,7 +113,7 @@ export const StudentCardView: React.FC<StudentCardViewProps> = ({
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="bg-white rounded-xl shadow-xs border border-slate-200 p-4 space-y-3">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -196,7 +196,7 @@ export const StudentCardView: React.FC<StudentCardViewProps> = ({
             return (
               <div
                 key={student.id}
-                className={`bg-white rounded-xl border transition shadow-xs overflow-hidden ${
+                className={`bg-white rounded-xl border transition shadow-sm overflow-hidden ${
                   isExpanded ? 'border-indigo-300 ring-2 ring-indigo-50/50' : 'border-slate-200 hover:border-slate-300'
                 }`}
               >

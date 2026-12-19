@@ -272,8 +272,8 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
         </div>
       )}
 
-      {/* Roster Attendance Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+      {/* Roster Attendance List (Cards on mobile, Table on md+) */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">Memuat data absensi...</div>
         ) : data.roster.length === 0 ? (
@@ -285,21 +285,9 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
             .
           </div>
         ) : (
-          <table className="w-full text-left border-collapse text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-              <tr>
-                <th className="py-3 px-4 w-12 text-center">No</th>
-                <th className="py-3 px-4 min-w-[200px]">Nama Siswa</th>
-                <th className="py-3 px-4 w-48">Status (Default H)</th>
-                <th className="py-3 px-4 min-w-[180px]">Catatan</th>
-                {showSummary && (
-                  <th className="py-3 px-4 w-44 text-center">
-                    Rekap Semester ({data.totalMeetings}x)
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+          <>
+            {/* Mobile Stacked Cards (<md) */}
+            <div className="md:hidden divide-y divide-slate-200">
               {data.roster.map((stu) => {
                 const entry = entries[stu.studentId] ?? {
                   status: 'H' as AttendanceStatus,
@@ -307,55 +295,26 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
                 };
                 const isAbsent = entry.status !== 'H';
                 return (
-                  <tr
+                  <div
                     key={stu.studentId}
-                    className={`transition ${
-                      isAbsent ? 'bg-amber-50/30 hover:bg-amber-50/50' : 'hover:bg-slate-50'
+                    className={`p-4 space-y-3 transition ${
+                      isAbsent ? 'bg-amber-50/40' : 'bg-white'
                     }`}
                   >
-                    <td className="py-2.5 px-4 text-center font-mono text-xs text-slate-500">
-                      {stu.attendanceNumber}
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <div className="font-semibold text-slate-900">{stu.name}</div>
-                      <div className="text-[11px] font-mono text-slate-400">NIS: {stu.nis}</div>
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 gap-0.5">
-                        {ATTENDANCE_STATUSES.map((st) => {
-                          const active = entry.status === st;
-                          return (
-                            <button
-                              key={st}
-                              type="button"
-                              disabled={isArchived}
-                              title={STATUS_META[st].label}
-                              onClick={() => handleStatusChange(stu.studentId, st)}
-                              className={`w-9 py-1 text-xs font-bold rounded-md border transition ${
-                                active
-                                  ? STATUS_META[st].activeClass
-                                  : 'bg-transparent border-transparent text-slate-500 hover:bg-white hover:text-slate-800'
-                              } disabled:cursor-not-allowed`}
-                            >
-                              {st}
-                            </button>
-                          );
-                        })}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-slate-900">
+                          <span className="font-mono text-xs text-slate-400 mr-1.5">
+                            {stu.attendanceNumber}.
+                          </span>
+                          {stu.name}
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                          NIS: {stu.nis}
+                        </div>
                       </div>
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <input
-                        type="text"
-                        disabled={isArchived || !isAbsent}
-                        value={isAbsent ? entry.note : ''}
-                        onChange={(e) => handleNoteChange(stu.studentId, e.target.value)}
-                        placeholder={isAbsent ? 'Keterangan singkat...' : '—'}
-                        className="w-full px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white disabled:bg-slate-50 disabled:text-slate-400 outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
-                    </td>
-                    {showSummary && (
-                      <td className="py-2.5 px-4 text-center">
-                        <div className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold">
+                      {showSummary && (
+                        <div className="flex flex-wrap justify-end gap-1 font-mono text-[10px] font-semibold shrink-0">
                           <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700" title="Hadir">
                             H:{stu.summary.H}
                           </span>
@@ -369,17 +328,143 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
                             A:{stu.summary.A}
                           </span>
                         </div>
-                      </td>
-                    )}
-                  </tr>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {ATTENDANCE_STATUSES.map((st) => {
+                        const active = entry.status === st;
+                        return (
+                          <button
+                            key={st}
+                            type="button"
+                            disabled={isArchived}
+                            title={STATUS_META[st].label}
+                            onClick={() => handleStatusChange(stu.studentId, st)}
+                            className={`py-2 text-xs font-bold rounded-lg border transition ${
+                              active
+                                ? STATUS_META[st].activeClass
+                                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                            } disabled:cursor-not-allowed`}
+                          >
+                            {st}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <input
+                      type="text"
+                      disabled={isArchived || !isAbsent}
+                      value={isAbsent ? entry.note : ''}
+                      onChange={(e) => handleNoteChange(stu.studentId, e.target.value)}
+                      placeholder={isAbsent ? 'Catatan / keterangan singkat...' : 'Catatan (aktif jika S / I / A)'}
+                      className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white disabled:bg-slate-50 disabled:text-slate-400 outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
+            </div>
+
+            {/* Desktop Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th className="py-3 px-4 w-12 text-center">No</th>
+                    <th className="py-3 px-4 min-w-[200px]">Nama Siswa</th>
+                    <th className="py-3 px-4 w-48">Status (Default H)</th>
+                    <th className="py-3 px-4 min-w-[180px]">Catatan</th>
+                    {showSummary && (
+                      <th className="py-3 px-4 w-44 text-center">
+                        Rekap Semester ({data.totalMeetings}x)
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {data.roster.map((stu) => {
+                    const entry = entries[stu.studentId] ?? {
+                      status: 'H' as AttendanceStatus,
+                      note: '',
+                    };
+                    const isAbsent = entry.status !== 'H';
+                    return (
+                      <tr
+                        key={stu.studentId}
+                        className={`transition ${
+                          isAbsent ? 'bg-amber-50/30 hover:bg-amber-50/50' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <td className="py-2.5 px-4 text-center font-mono text-xs text-slate-500">
+                          {stu.attendanceNumber}
+                        </td>
+                        <td className="py-2.5 px-4">
+                          <div className="font-semibold text-slate-900">{stu.name}</div>
+                          <div className="text-[11px] font-mono text-slate-400">NIS: {stu.nis}</div>
+                        </td>
+                        <td className="py-2.5 px-4">
+                          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 gap-0.5">
+                            {ATTENDANCE_STATUSES.map((st) => {
+                              const active = entry.status === st;
+                              return (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  disabled={isArchived}
+                                  title={STATUS_META[st].label}
+                                  onClick={() => handleStatusChange(stu.studentId, st)}
+                                  className={`w-9 py-1 text-xs font-bold rounded-md border transition ${
+                                    active
+                                      ? STATUS_META[st].activeClass
+                                      : 'bg-transparent border-transparent text-slate-500 hover:bg-white hover:text-slate-800'
+                                  } disabled:cursor-not-allowed`}
+                                >
+                                  {st}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-4">
+                          <input
+                            type="text"
+                            disabled={isArchived || !isAbsent}
+                            value={isAbsent ? entry.note : ''}
+                            onChange={(e) => handleNoteChange(stu.studentId, e.target.value)}
+                            placeholder={isAbsent ? 'Keterangan singkat...' : '—'}
+                            className="w-full px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white disabled:bg-slate-50 disabled:text-slate-400 outline-none focus:ring-2 focus:ring-indigo-500"
+                          />
+                        </td>
+                        {showSummary && (
+                          <td className="py-2.5 px-4 text-center">
+                            <div className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold">
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700" title="Hadir">
+                                H:{stu.summary.H}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700" title="Sakit">
+                                S:{stu.summary.S}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700" title="Izin">
+                                I:{stu.summary.I}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700" title="Alpha">
+                                A:{stu.summary.A}
+                              </span>
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {!isArchived && data.roster.length > 0 && (
-          <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+          <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <span className="text-xs text-slate-500">
               Mode hemat data: hanya siswa berstatus S, I, atau A yang disimpan ke database.
             </span>
@@ -387,7 +472,7 @@ export const AttendanceManager: React.FC<AttendanceManagerProps> = ({
               type="button"
               disabled={saving || loading}
               onClick={handleSave}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm transition"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-sm transition whitespace-nowrap shrink-0 self-end sm:self-auto"
             >
               {saving ? 'Menyimpan...' : 'Simpan Absensi'}
             </button>

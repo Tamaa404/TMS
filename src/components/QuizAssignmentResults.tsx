@@ -239,10 +239,26 @@ export const QuizAssignmentResults: React.FC<QuizAssignmentResultsProps> = ({
       return opt ? `${opt.text}${ans === q.correctOptionId ? ' ✓' : ' ✗'}` : String(ans);
     }
     if (q.type === 'ms') {
-      if (!Array.isArray(ans) || ans.length === 0) return '(Tidak dijawab)';
-      return ans
-        .map((id) => q.options.find((o) => o.id === id)?.text ?? String(id))
+      const correctSet = new Set(q.correctOptionIds);
+      const pickedIds = Array.isArray(ans)
+        ? Array.from(new Set(ans.filter((v): v is string => typeof v === 'string')))
+        : [];
+      const pickedSet = new Set(pickedIds);
+      const missed = q.correctOptionIds
+        .filter((id) => !pickedSet.has(id))
+        .map((id) => q.options.find((o) => o.id === id)?.text ?? id);
+      if (pickedIds.length === 0) {
+        return missed.length > 0
+          ? `(Tidak dijawab) | Terlewat: ${missed.join(', ')}`
+          : '(Tidak dijawab)';
+      }
+      const pickedText = pickedIds
+        .map((id) => {
+          const label = q.options.find((o) => o.id === id)?.text ?? String(id);
+          return `${label}${correctSet.has(id) ? ' ✓' : ' ✗'}`;
+        })
         .join(', ');
+      return missed.length > 0 ? `${pickedText} | Terlewat: ${missed.join(', ')}` : pickedText;
     }
     if (q.type === 'matching') {
       if (typeof ans !== 'object' || Array.isArray(ans)) return '(Tidak dijawab)';
@@ -405,7 +421,7 @@ export const QuizAssignmentResults: React.FC<QuizAssignmentResultsProps> = ({
                     <tr key={row.studentId} className="hover:bg-slate-50/70">
                       <td className="px-4 py-3 text-slate-500 tabular-nums">{row.attendanceNumber}</td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-700">{row.nis}</td>
-                      <td className="px-4 py-3 font-medium text-slate-900">{row.name}</td>
+                      <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">{row.name}</td>
                       <td className="px-4 py-3">
                         {att ? (
                           <span
@@ -452,7 +468,7 @@ export const QuizAssignmentResults: React.FC<QuizAssignmentResultsProps> = ({
 
       {/* Inline Grading Drawer */}
       {gradingRow && gradingRow.attempt && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex justify-end">
           <div className="bg-white w-full max-w-xl h-full overflow-y-auto shadow-2xl border-l border-slate-200 flex flex-col">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between sticky top-0 z-10">
               <div>

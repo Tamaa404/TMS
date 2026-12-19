@@ -749,7 +749,7 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
 
       {/* Template Builder Modal */}
       {showBuilder && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-start justify-center overflow-y-auto p-4 sm:p-6">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4 sm:p-6">
           <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-4xl my-4 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
               <div>
@@ -1313,7 +1313,7 @@ export const QuizTemplateManager: React.FC<QuizTemplateManagerProps> = ({
 
       {/* Assign to Classroom Modal */}
       {assignTemplate && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <div>

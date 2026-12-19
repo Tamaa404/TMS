@@ -385,7 +385,7 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <h3 className="text-base font-bold text-slate-900">Assessment Columns</h3>
           <p className="text-xs text-slate-500">
@@ -393,7 +393,7 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
           </p>
         </div>
         {!isArchived && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setIsCategoryModalOpen(true)}
@@ -452,7 +452,7 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
                   type="button"
                   onClick={handleSeedDefaultCategories}
                   disabled={isSavingCat}
-                  className="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded font-medium text-xs shadow-xs transition"
+                  className="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded font-medium text-xs shadow-sm transition"
                 >
                   ✨ Quick Add Standard Categories
                 </button>
@@ -674,7 +674,7 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
 
       {/* Categories Management Modal */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -711,7 +711,7 @@ export const AssessmentColumnManager: React.FC<AssessmentColumnManagerProps> = (
                     type="button"
                     onClick={handleSeedDefaultCategories}
                     disabled={isSavingCat}
-                    className="mt-2.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium shadow-xs transition"
+                    className="mt-2.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium shadow-sm transition"
                   >
                     ✨ Add Standard Categories (Tugas, Ulangan, UTS, UAS)
                   </button>

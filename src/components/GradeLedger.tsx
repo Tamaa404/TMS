@@ -367,7 +367,7 @@ export const GradeLedger: React.FC<GradeLedgerProps> = ({
             type="button"
             onClick={handleExportXlsx}
             disabled={students.length === 0 || isExportingXlsx}
-            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs border border-emerald-700 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs border border-emerald-700 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer"
             title="Export multi-sheet Excel workbook (Nilai Detail + Rekap TP & Rapor)"
           >
             <span>📗</span>
@@ -379,7 +379,7 @@ export const GradeLedger: React.FC<GradeLedgerProps> = ({
             type="button"
             onClick={handleExportCsv}
             disabled={students.length === 0}
-            className="px-3 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold text-xs border border-slate-300 rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 font-semibold text-xs border border-slate-300 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer"
             title="Export grade ledger to CSV (UTF-8 BOM, Excel compatible)"
           >
             <span>📥</span>
@@ -407,11 +407,11 @@ export const GradeLedger: React.FC<GradeLedgerProps> = ({
       </div>
 
       {/* View Toggle Tabs */}
-      <div className="px-6 pt-2 border-b border-slate-200 bg-white flex items-center gap-2">
+      <div className="px-4 sm:px-6 pt-2 border-b border-slate-200 bg-white flex items-center gap-2 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveView('ledger')}
-          className={`px-3.5 py-2 text-xs font-bold border-b-2 transition flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 text-xs font-bold border-b-2 transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeView === 'ledger'
               ? 'border-indigo-600 text-indigo-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -423,7 +423,7 @@ export const GradeLedger: React.FC<GradeLedgerProps> = ({
         <button
           type="button"
           onClick={() => setActiveView('rapor')}
-          className={`px-3.5 py-2 text-xs font-bold border-b-2 transition flex items-center gap-1.5 ${
+          className={`px-3.5 py-2 text-xs font-bold border-b-2 transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
             activeView === 'rapor'
               ? 'border-indigo-600 text-indigo-700'
               : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -673,7 +673,7 @@ export const GradeLedger: React.FC<GradeLedgerProps> = ({
                 type="button"
                 onClick={() => handleScrollBy(-220)}
                 disabled={!canScrollLeft}
-                className={`px-3 py-1 rounded-md border flex items-center gap-1.5 font-medium transition text-xs shadow-xs ${
+                className={`px-3 py-1 rounded-md border flex items-center gap-1.5 font-medium transition text-xs shadow-sm ${
                   canScrollLeft
                     ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300 cursor-pointer'
                     : 'bg-slate-100/80 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
@@ -687,7 +687,7 @@ export const GradeLedger: React.FC<GradeLedgerProps> = ({
                 type="button"
                 onClick={() => handleScrollBy(220)}
                 disabled={!canScrollRight}
-                className={`px-3 py-1 rounded-md border flex items-center gap-1.5 font-medium transition text-xs shadow-xs ${
+                className={`px-3 py-1 rounded-md border flex items-center gap-1.5 font-medium transition text-xs shadow-sm ${
                   canScrollRight
                     ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300 cursor-pointer'
                     : 'bg-slate-100/80 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'

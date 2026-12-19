@@ -108,32 +108,41 @@ export const QuizProjectorView: React.FC<QuizProjectorViewProps> = ({
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-6 sm:p-10">
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
-              {classroomName} • {classroomSubject}
-            </span>
-            {isRemedial && (
-              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                Remedial
-              </span>
-            )}
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 ${
-                isActive
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                  : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-              }`}
-            >
-              <span
-                className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`}
-              />
-              {isActive ? 'Sesi Dibuka' : 'Sesi Ditutup'}
-            </span>
+        <div className="flex items-center gap-4">
+          <div className="shrink-0 rounded-xl bg-white/95 p-1.5 shadow-sm">
+            <img
+              src="/logo-smpn1kuta.png"
+              alt="Logo SMP Negeri 1 Kuta"
+              className="h-10 w-10 sm:h-12 sm:w-12 object-contain"
+            />
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mt-2 text-white">
-            {templateTitle}
-          </h1>
+          <div>
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+                {classroomName} • {classroomSubject}
+              </span>
+              {isRemedial && (
+                <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  Remedial
+                </span>
+              )}
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 ${
+                  isActive
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                }`}
+              >
+                <span
+                  className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}`}
+                />
+                {isActive ? 'Sesi Dibuka' : 'Sesi Ditutup'}
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight mt-2 text-white">
+              {templateTitle}
+            </h1>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">

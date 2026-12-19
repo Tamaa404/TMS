@@ -12,7 +12,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (
     pathname.startsWith('/_astro/') ||
     pathname.startsWith('/favicon.') ||
-    pathname === '/robots.txt'
+    pathname === '/robots.txt' ||
+    (!pathname.startsWith('/api/') && /\.(png|svg|ico)$/i.test(pathname))
   ) {
     return next();
   }

@@ -157,8 +157,12 @@ export const StudentPortal: React.FC = () => {
         <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
           <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div className="bg-indigo-600 text-white px-6 py-6 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-black text-xl mx-auto mb-3">
-                T
+              <div className="inline-flex items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm mx-auto mb-3">
+                <img
+                  src="/logo-smpn1kuta.png"
+                  alt="Logo SMP Negeri 1 Kuta"
+                  className="h-12 w-12 object-contain"
+                />
               </div>
               <h1 className="text-xl font-extrabold tracking-tight">Portal Nilai &amp; Absensi Siswa</h1>
               <p className="text-xs text-indigo-100 mt-1">
@@ -243,13 +247,20 @@ export const StudentPortal: React.FC = () => {
       {/* Top Identity Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
-              {data.student.name}
-            </div>
-            <div className="text-xs text-slate-500 truncate">
-              NIS {data.student.nis}
-              {current ? ` • ${current.classroomName} • ${current.subject}` : ''}
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/logo-smpn1kuta.png"
+              alt="Logo SMP Negeri 1 Kuta"
+              className="h-8 w-8 object-contain shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                {data.student.name}
+              </div>
+              <div className="text-xs text-slate-500 truncate">
+                NIS {data.student.nis}
+                {current ? ` • ${current.classroomName} • ${current.subject}` : ''}
+              </div>
             </div>
           </div>
           <button

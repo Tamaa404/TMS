@@ -322,3 +322,61 @@ describe('middleware Bearer API key authentication', () => {
     }
   });
 });
+
+describe('middleware static image asset bypass', () => {
+  beforeEach(() => {
+    mockValidateSession.mockReset();
+    mockAdminGet.mockReset();
+  });
+
+  test('serves non-API .png, .svg, and .ico requests without auth or redirects', async () => {
+    for (const assetPath of [
+      '/logo-smpn1kuta.png',
+      '/icon.svg',
+      '/favicon.ico',
+      '/assets/Logo.PNG',
+    ]) {
+      const { context, redirect } = makeContext(assetPath, { sessionCookie: null });
+      const next = vi.fn(async () => new Response('asset', { status: 200 }));
+      const res = await (onRequest as any)(context, next);
+
+      expect(res.status).toBe(200);
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(redirect).not.toHaveBeenCalled();
+      expect(mockValidateSession).not.toHaveBeenCalled();
+    }
+  });
+
+  test('does not redirect /logo-smpn1kuta.png when mustChangePassword is true', async () => {
+    mockValidateSession.mockResolvedValue({
+      user: {
+        id: 'u1',
+        username: 'guru',
+        displayName: 'Guru',
+        role: 'TEACHER',
+        isActive: true,
+        mustChangePassword: true,
+      },
+    });
+
+    const { context, redirect } = makeContext('/logo-smpn1kuta.png');
+    const next = vi.fn(async () => new Response('logo', { status: 200 }));
+    const res = await (onRequest as any)(context, next);
+
+    expect(res.status).toBe(200);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(redirect).not.toHaveBeenCalled();
+    expect(mockValidateSession).not.toHaveBeenCalled();
+  });
+
+  test('does NOT bypass auth for /api/* paths ending in image extensions', async () => {
+    const { context } = makeContext('/api/export.png', { sessionCookie: null });
+    const next = vi.fn(async () => new Response('ok', { status: 200 }));
+    const res = await (onRequest as any)(context, next);
+
+    expect(res.status).toBe(401);
+    expect(next).not.toHaveBeenCalled();
+    const data = await res.json();
+    expect(data.error).toBe('UNAUTHORIZED');
+  });
+});

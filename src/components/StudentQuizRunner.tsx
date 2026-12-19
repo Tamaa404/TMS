@@ -231,14 +231,23 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-          <div className="bg-indigo-600 text-white px-6 py-5">
-            <div className="text-xs font-semibold uppercase tracking-wider text-indigo-100">
-              {classroomName ? `Kelas ${classroomName}` : 'Kuis Siswa'}
+          <div className="bg-indigo-600 text-white px-6 py-5 flex items-start gap-3.5">
+            <div className="shrink-0 rounded-xl bg-white/95 p-1.5 shadow-sm">
+              <img
+                src="/logo-smpn1kuta.png"
+                alt="Logo SMP Negeri 1 Kuta"
+                className="h-12 w-12 object-contain"
+              />
             </div>
-            <h1 className="text-xl font-extrabold mt-1 leading-snug">
-              {initialTitle ?? 'Kuis tidak ditemukan'}
-            </h1>
-            <div className="text-xs font-mono text-indigo-200 mt-1">Kode: {assignmentCode}</div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold uppercase tracking-wider text-indigo-100">
+                {classroomName ? `Kelas ${classroomName}` : 'Kuis Siswa'}
+              </div>
+              <h1 className="text-xl font-extrabold mt-1 leading-snug">
+                {initialTitle ?? 'Kuis tidak ditemukan'}
+              </h1>
+              <div className="text-xs font-mono text-indigo-200 mt-1">Kode: {assignmentCode}</div>
+            </div>
           </div>
 
           {!initialTitle ? (
@@ -376,10 +385,17 @@ export const StudentQuizRunner: React.FC<StudentQuizRunnerProps> = ({
       {/* Sticky Mobile Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 shadow-xs">
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-sm font-extrabold text-slate-900 truncate">{quizTitle}</div>
-            <div className="text-[11px] text-slate-500 truncate">
-              {studentName} • {classroomName}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="/logo-smpn1kuta.png"
+              alt="Logo SMP Negeri 1 Kuta"
+              className="h-8 w-8 object-contain shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="text-sm font-extrabold text-slate-900 truncate">{quizTitle}</div>
+              <div className="text-[11px] text-slate-500 truncate">
+                {studentName} • {classroomName}
+              </div>
             </div>
           </div>
           <div className="shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums">
